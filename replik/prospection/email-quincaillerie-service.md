@@ -19,7 +19,8 @@ Afin de vous donner un aperçu concret, nous avons réalisé une maquette person
 - un site professionnel à vos couleurs, adapté au téléphone et à l'ordinateur ;
 - la présentation de vos rayons, de vos services, de vos horaires et de vos coordonnées ;
 - la mise en ligne avec votre propre nom de domaine (ex. quincaillerie-service.fr) ;
-- l'hébergement, la sécurité et les mises à jour de votre contenu ;
+- **un espace de gestion simple pour modifier vous-même votre site** (horaires, rayons, articles, prix, photos), depuis votre téléphone ou votre ordinateur, sans aucune compétence technique ;
+- l'hébergement, la sécurité et un accompagnement si vous avez besoin d'aide ;
 - en option, un espace de commande en ligne réservé à vos clients professionnels.
 
 Nous nous chargeons de l'ensemble : vous n'avez aucune démarche technique à effectuer.
