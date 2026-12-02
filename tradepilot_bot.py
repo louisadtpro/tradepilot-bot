@@ -18,7 +18,7 @@ BOT_TOKEN      = os.environ.get("BOT_TOKEN", "COLLE_TON_TOKEN_ICI")
 
 GUILD_ID       = 1518723776823558184
 VENTES_CH      = 1519256169338638346   # #ventes-dashboard
-WEBHOOK_RESULTATS = "https://discord.com/api/webhooks/1519788846844346419/kfuhsYBsdsORjyeiSdH7oqwp-qWaQeMYz30j8TQYOmqBkuFbruX3D7NW-ilVa5lw3sTw"
+WEBHOOK_RESULTATS = os.environ.get("WEBHOOK_RESULTATS", "")
 ARRIVANTS_CH   = 1522177979709526056   # salon bienvenue
 LOGS_CH        = 1522505084318122155   # logs tickets
 
@@ -273,6 +273,17 @@ class TradePilotBot(commands.Bot):
 
 bot = TradePilotBot()
 app = Flask(__name__)
+
+# Secret partagé pour les endpoints appelés par Make.com / le VPS MT5.
+# À définir dans Railway (API_SECRET) et à envoyer dans le header "X-API-Key".
+API_SECRET = os.environ.get("API_SECRET", "")
+if not API_SECRET:
+    print("⚠️ API_SECRET non défini : /achat, /parrainage et POST /stats sont ouverts à tous")
+
+def api_key_ok():
+    if not API_SECRET:
+        return True
+    return secrets.compare_digest(request.headers.get("X-API-Key", ""), API_SECRET)
 app.secret_key = os.environ.get('FLASK_SECRET', secrets.token_hex(32))
 
 
@@ -1101,6 +1112,8 @@ STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
 @app.route("/parrainage", methods=["POST"])
 def parrainage():
     """Appelee par Make.com quand un achat contient un code parrainage"""
+    if not api_key_ok():
+        return jsonify({"error": "unauthorized"}), 401
     data = request.get_json()
     parrain_discord_id = data.get("parrain_id")    # ID Discord du parrain
     filleul_name = data.get("filleul_name", "quelqu'un")  # Nom du nouveau client
@@ -1244,6 +1257,8 @@ _mt5_stats = {}
 
 @app.route("/stats", methods=["POST"])
 def update_stats():
+    if not api_key_ok():
+        return jsonify({"error": "unauthorized"}), 401
     data = request.json or {}
     _mt5_stats.update(data)
     _mt5_stats["updated_at"] = datetime.utcnow().strftime("%d/%m/%Y %H:%M UTC")
@@ -1255,6 +1270,8 @@ def get_stats():
 
 @app.route("/achat", methods=["POST"])
 def achat():
+    if not api_key_ok():
+        return jsonify({"error": "unauthorized"}), 401
     data = request.json or {}
     discord_id = data.get("discord_id")
     product    = data.get("product")
@@ -1583,7 +1600,8 @@ async def rapport_hebdo():
     }
 
     try:
-        http_requests.post(WEBHOOK_RESULTATS, json=payload)
+        if WEBHOOK_RESULTATS:
+            http_requests.post(WEBHOOK_RESULTATS, json=payload)
         print("✅ Rapport hebdo envoye")
     except Exception as e:
         print(f"❌ Erreur rapport hebdo : {e}")

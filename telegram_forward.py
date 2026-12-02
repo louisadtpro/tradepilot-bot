@@ -3,8 +3,8 @@ import os
 from telethon import TelegramClient, events
 
 # ─── CONFIG ──────────────────────────────────────────────
-API_ID    = 36503830
-API_HASH  = '0381f472b39c7dd3215e032fafc300d7'
+API_ID    = int(os.environ["TG_API_ID"])
+API_HASH  = os.environ["TG_API_HASH"]
 SESSION   = 'tradepilot_forward'
 
 # Channel source (où tu reçois les signaux)
