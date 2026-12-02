@@ -4,349 +4,204 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Quincaillerie Service — Calais, depuis 2003</title>
-<meta name="description" content="Quincaillerie à Calais depuis 2003 : visserie, outillage, serrurerie, électricité, plomberie. Particuliers et professionnels. Commande en ligne pour les pros.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Quincaillerie Service — Calais</title>
 <style>
-  /* Direction : quincaillerie d'atelier — papier, encre, rouge émail, laiton. Style éditorial / imprimé. */
-  :root {
-    --papier:#F2EEE5; --papier-2:#E8E2D4; --kraft:#D8C8A6; --encre:#171717; --gris:#5A554C; --trait:#C9C1AF;
-    --rouge:#B8321A; --laiton:#A07F45; --vert:#2E6B3F;
-    --f-enseigne:"Barlow Condensed",Impact,sans-serif; --f-texte:"Barlow",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
-  }
+  :root { --bleu:#1F5FA8; --nuit:#0E2747; --orange:#F28C28; --txt:#14202e; --gris:#5d6b7a; --ligne:#e4e8ee; --fond:#f5f7fa; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  html { scroll-behavior:smooth; }
-  html, body { overflow-x:clip; }
-  body { font-family:var(--f-texte); font-size:17px; line-height:1.55; color:var(--encre); background:var(--papier); }
-  a { color:inherit; }
-  :focus-visible { outline:3px solid var(--rouge); outline-offset:3px; }
-  .wrap { width:100%; max-width:1200px; margin:auto; padding:0 24px; }
-  .mono { font-family:var(--f-mono); font-size:13px; letter-spacing:.3px; }
-  .ic { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--txt); background:#fff; line-height:1.5; }
+  svg.i { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .bandeau { background:#111; color:#ddd; font-size:13px; text-align:center; padding:8px 12px; }
+  .bandeau b { color:var(--orange); }
+  .wrap { max-width:1180px; margin:auto; padding:0 24px; }
 
-  .bandeau { background:var(--encre); color:#CFC8B8; font-size:13px; text-align:center; padding:7px 16px; }
-  .bandeau b { color:#fff; }
+  header { position:sticky; top:0; z-index:5; background:rgba(255,255,255,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--ligne); }
+  header .wrap { display:flex; align-items:center; justify-content:space-between; height:70px; }
+  .logo { display:flex; align-items:center; gap:10px; font-weight:800; font-size:19px; letter-spacing:-.3px; }
+  .logo .m { width:36px; height:36px; border-radius:10px; background:var(--bleu); color:#fff; display:grid; place-items:center; }
+  .logo span { color:var(--bleu); }
+  nav { display:flex; gap:28px; font-size:15px; color:var(--gris); }
+  .btn { display:inline-flex; align-items:center; gap:8px; border-radius:12px; padding:13px 20px; font-weight:700; font-size:15px; text-decoration:none; border:0; cursor:pointer; }
+  .btn.p { background:var(--bleu); color:#fff; box-shadow:0 8px 20px -8px rgba(31,95,168,.6); }
+  .btn.o { background:var(--orange); color:#fff; }
+  .btn.g { background:#fff; color:var(--txt); border:1px solid var(--ligne); }
+  header .btn { padding:10px 16px; }
 
-  /* En-tête façon enseigne */
-  header { border-bottom:2px solid var(--encre); background:var(--papier); position:sticky; top:0; z-index:20; }
-  header .wrap { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:72px; }
-  .enseigne { text-decoration:none; line-height:1; }
-  .enseigne b { display:block; font-family:var(--f-enseigne); font-weight:800; font-size:26px; letter-spacing:.5px; text-transform:uppercase; }
-  .enseigne span { font-family:var(--f-mono); font-size:11px; color:var(--gris); letter-spacing:1px; text-transform:uppercase; }
-  nav ul { display:flex; gap:26px; list-style:none; }
-  nav a { text-decoration:none; font-weight:600; font-size:15px; padding:8px 0; border-bottom:2px solid transparent; }
-  nav a:hover { border-color:var(--rouge); }
+  .hero { position:relative; overflow:hidden; background:linear-gradient(160deg,#fff 0%,#eef4fb 100%); }
+  .hero:before { content:""; position:absolute; inset:0; background-image:linear-gradient(var(--ligne) 1px,transparent 1px),linear-gradient(90deg,var(--ligne) 1px,transparent 1px); background-size:44px 44px; opacity:.45; mask-image:radial-gradient(circle at 75% 40%,#000 0%,transparent 65%); }
+  .hero .wrap { position:relative; display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:center; padding-top:72px; padding-bottom:80px; }
+  .pill { display:inline-flex; align-items:center; gap:8px; background:#fff; border:1px solid var(--ligne); border-radius:30px; padding:6px 14px 6px 8px; font-size:13px; font-weight:600; color:var(--gris); }
+  .pill i { width:8px; height:8px; border-radius:50%; background:#22a35a; box-shadow:0 0 0 4px #22a35a22; }
+  h1 { font-size:54px; line-height:1.05; letter-spacing:-1.5px; margin:20px 0 18px; }
+  h1 em { font-style:normal; color:var(--bleu); }
+  .sous { font-size:18px; color:var(--gris); max-width:520px; margin-bottom:30px; }
+  .cta { display:flex; gap:12px; flex-wrap:wrap; }
+  .chiffres { display:flex; gap:36px; margin-top:40px; }
+  .chiffres b { display:block; font-size:28px; letter-spacing:-.5px; }
+  .chiffres span { font-size:13px; color:var(--gris); }
 
-  .btn { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:50px; padding:0 22px; border:2px solid var(--encre); border-radius:2px; font-family:var(--f-enseigne); font-weight:700; font-size:19px; letter-spacing:.6px; text-transform:uppercase; text-decoration:none; cursor:pointer; transition:transform .15s, box-shadow .15s, background .15s; }
-  .btn-rouge { background:var(--rouge); color:#fff; border-color:var(--rouge); }
-  .btn-encre { background:var(--encre); color:var(--papier); }
-  .btn-vide { background:transparent; color:var(--encre); }
-  .btn:hover { transform:translate(-2px,-2px); box-shadow:3px 3px 0 var(--encre); }
-  .btn:active { transform:none; box-shadow:none; }
-  header .btn { min-height:44px; font-size:17px; padding:0 16px; }
+  .visuel { position:relative; height:420px; }
+  .carte { position:absolute; background:#fff; border:1px solid var(--ligne); border-radius:18px; box-shadow:0 24px 50px -20px rgba(14,39,71,.25); }
+  .c1 { inset:20px 30px 60px 0; padding:24px; background:var(--nuit); color:#fff; border:0; overflow:hidden; }
+  .c1 h3 { font-size:15px; opacity:.7; font-weight:600; margin-bottom:14px; }
+  .rayons-mini { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .rayons-mini div { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:14px; display:flex; gap:10px; align-items:center; font-size:14px; font-weight:600; }
+  .rayons-mini svg { color:var(--orange); }
+  .c2 { right:0; bottom:0; width:270px; padding:16px 18px; }
+  .c2 .t { font-size:12px; color:var(--gris); font-weight:600; text-transform:uppercase; letter-spacing:.5px; }
+  .c2 .l { display:flex; justify-content:space-between; font-size:14px; margin-top:8px; }
+  .c2 .ok { margin-top:12px; background:#e9f7ef; color:#1d7f46; border-radius:10px; padding:8px 10px; font-size:13px; font-weight:700; display:flex; gap:6px; align-items:center; }
+  .c3 { left:-14px; bottom:24px; padding:12px 16px; display:flex; gap:12px; align-items:center; font-size:14px; }
+  .c3 .r { width:38px; height:38px; border-radius:10px; background:#fff3e6; color:var(--orange); display:grid; place-items:center; }
+  .c3 b { display:block; }
+  .c3 span { color:var(--gris); font-size:13px; }
 
-  /* Hero */
-  .hero .wrap { display:grid; grid-template-columns:1.15fr .85fr; gap:40px; align-items:center; padding-top:56px; padding-bottom:56px; }
-  .adresse-ligne { display:flex; flex-wrap:wrap; gap:6px 14px; color:var(--gris); margin-bottom:18px; }
-  .adresse-ligne span:not(:last-child):after { content:"—"; margin-left:14px; color:var(--trait); }
-  .hero h1 { font-family:var(--f-enseigne); font-weight:800; text-transform:uppercase; font-size:clamp(64px, 9vw, 124px); line-height:.86; letter-spacing:-.5px; margin-bottom:26px; }
-  .hero h1 .ligne { display:block; overflow:hidden; padding-bottom:.04em; }
-  .hero h1 .ligne > span { display:block; }
-  .hero h1 .rouge { color:var(--rouge); }
-  .hero p.sous { font-size:19px; max-width:520px; color:#2E2B26; margin-bottom:30px; }
-  .actions { display:flex; flex-wrap:wrap; gap:12px; }
+  section.rayons { padding:84px 0; }
+  .titre { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:34px; gap:20px; }
+  .titre h2 { font-size:36px; letter-spacing:-1px; }
+  .titre p { color:var(--gris); max-width:380px; }
+  .grille { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .ray { border:1px solid var(--ligne); border-radius:18px; padding:24px; transition:.2s; background:#fff; }
+  .ray:hover { border-color:var(--bleu); transform:translateY(-3px); box-shadow:0 16px 30px -18px rgba(31,95,168,.5); }
+  .ray .ic { width:48px; height:48px; border-radius:14px; background:#eaf1fa; color:var(--bleu); display:grid; place-items:center; margin-bottom:16px; }
+  .ray h3 { font-size:18px; margin-bottom:6px; }
+  .ray p { color:var(--gris); font-size:15px; }
 
-  .plan { position:relative; border:2px solid var(--encre); background:var(--papier); padding:18px 18px 12px; }
-  .plan:before { content:""; position:absolute; inset:8px; border:1px solid var(--trait); pointer-events:none; }
-  .plan svg { width:100%; height:auto; display:block; position:relative; }
-  .plan .trait { fill:none; stroke:var(--encre); stroke-width:2; }
-  .plan .fin { fill:none; stroke:var(--encre); stroke-width:1; }
-  .plan .axe { fill:none; stroke:var(--rouge); stroke-width:1; stroke-dasharray:14 4 2 4; }
-  .plan .cote { fill:none; stroke:var(--rouge); stroke-width:1; }
-  .plan text { font-family:var(--f-mono); font-size:13px; fill:var(--rouge); }
-  .plan figcaption { position:relative; display:flex; justify-content:space-between; gap:10px; border-top:1px solid var(--encre); margin-top:8px; padding-top:8px; }
-  .plan figcaption b { color:var(--vert); }
+  .pro { background:var(--nuit); color:#fff; border-radius:28px; padding:48px; display:grid; grid-template-columns:1.2fr .8fr; gap:40px; align-items:center; margin-bottom:84px; position:relative; overflow:hidden; }
+  .pro:after { content:""; position:absolute; width:380px; height:380px; right:-120px; top:-140px; background:radial-gradient(var(--bleu),transparent 70%); opacity:.7; }
+  .pro .tag { color:var(--orange); font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:1px; }
+  .pro h2 { font-size:34px; letter-spacing:-1px; margin:10px 0 12px; }
+  .pro p { opacity:.75; margin-bottom:24px; }
+  .pro ul { list-style:none; display:grid; gap:12px; position:relative; z-index:1; }
+  .pro li { display:flex; gap:10px; align-items:center; background:rgba(255,255,255,.06); border-radius:12px; padding:12px 14px; font-weight:600; font-size:15px; }
+  .pro li svg { color:var(--orange); }
 
-  /* Mètre ruban */
-  .metre { height:46px; border-top:2px solid var(--encre); border-bottom:2px solid var(--encre); background-color:#E9C74A;
-    background-image:repeating-linear-gradient(90deg, var(--encre) 0 1px, transparent 1px 10px), repeating-linear-gradient(90deg, var(--encre) 0 2px, transparent 2px 50px), repeating-linear-gradient(90deg, var(--encre) 0 2px, transparent 2px 100px);
-    background-size:100% 10px, 100% 18px, 100% 26px; background-repeat:repeat-x; background-position:0 0; overflow:hidden; white-space:nowrap; }
-  .metre span { display:inline-block; width:100px; padding:20px 0 0 5px; font-family:var(--f-mono); font-weight:600; font-size:13px; }
+  .infos { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; padding-bottom:84px; }
+  .bloc { background:var(--fond); border-radius:18px; padding:24px; }
+  .bloc h3 { display:flex; gap:8px; align-items:center; font-size:16px; margin-bottom:12px; }
+  .bloc h3 svg { color:var(--bleu); }
+  .h { display:flex; justify-content:space-between; font-size:15px; padding:6px 0; border-bottom:1px dashed var(--ligne); }
+  .h:last-child { border:0; }
+  footer { border-top:1px solid var(--ligne); padding:26px 0; color:var(--gris); font-size:14px; }
 
-  /* Sections numérotées */
-  section.bloc { padding:84px 0; }
-  .titre-sec { display:grid; grid-template-columns:auto 1fr; gap:6px 22px; align-items:end; border-bottom:2px solid var(--encre); padding-bottom:16px; margin-bottom:36px; }
-  .titre-sec .num { font-family:var(--f-enseigne); font-weight:800; font-size:64px; line-height:.8; color:var(--rouge); }
-  .titre-sec h2 { font-family:var(--f-enseigne); font-weight:800; text-transform:uppercase; font-size:clamp(34px,4.4vw,54px); line-height:.9; }
-  .titre-sec p { grid-column:2; color:var(--gris); max-width:620px; }
-
-  /* Meuble à tiroirs */
-  .meuble { background:#2A2520; padding:14px; border:2px solid var(--encre); display:grid; grid-template-columns:repeat(3,1fr); gap:14px; box-shadow:0 22px 40px -28px rgba(0,0,0,.6); }
-  .tiroir { position:relative; background:var(--kraft); border:2px solid #1E1A16; padding:22px 20px 20px; min-height:200px; transition:transform .2s ease-out, box-shadow .2s ease-out; box-shadow:inset 0 -6px 0 rgba(0,0,0,.08), inset 0 2px 0 rgba(255,255,255,.35); }
-  .tiroir:hover { transform:translateY(-4px); box-shadow:inset 0 -6px 0 rgba(0,0,0,.08), 0 10px 0 -2px #1E1A16; }
-  .etiquette { display:block; background:#FBF8F1; border:3px solid var(--laiton); border-radius:3px; padding:10px 12px; text-align:center; box-shadow:inset 0 0 0 1px rgba(0,0,0,.15); }
-  .etiquette b { display:block; font-family:var(--f-enseigne); font-weight:800; font-size:24px; text-transform:uppercase; line-height:1; }
-  .etiquette small { font-family:var(--f-mono); font-size:11px; color:var(--gris); }
-  .poignee { width:86px; height:14px; margin:18px auto 14px; border-radius:8px; background:linear-gradient(#C9A562,#8A6A33); box-shadow:0 3px 0 #5E4720; }
-  .tiroir p { font-size:15px; color:#3B342B; text-align:center; }
-
-  /* Bon de commande */
-  .pro-grille { display:grid; grid-template-columns:.9fr 1.1fr; gap:56px; align-items:center; }
-  .pro-texte p { font-size:18px; color:#2E2B26; margin-bottom:18px; }
-  .pro-texte ul { list-style:none; margin:0 0 28px; border-top:1px solid var(--encre); }
-  .pro-texte li { display:flex; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid var(--trait); font-weight:600; }
-  .pro-texte li .mono { color:var(--rouge); font-weight:600; }
-  .bon { position:relative; background:#FFFDF7; border:1px solid #CFC6B2; padding:26px 26px 92px; transform:rotate(-1.2deg); box-shadow:6px 8px 0 -1px var(--papier-2), 6px 8px 0 0 #CFC6B2, 0 24px 40px -26px rgba(0,0,0,.45); }
-  .bon:before { content:""; position:absolute; left:0; right:0; top:-1px; height:10px; background:radial-gradient(circle at 6px -2px, var(--papier) 6px, transparent 6.5px) repeat-x; background-size:16px 10px; }
-  .bon-tete { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid var(--encre); padding-bottom:10px; margin-bottom:6px; }
-  .bon-tete b { font-family:var(--f-enseigne); font-weight:800; font-size:26px; text-transform:uppercase; line-height:1; }
-  .bon table { width:100%; border-collapse:collapse; font-family:var(--f-mono); font-size:13px; }
-  .bon th { text-align:left; font-weight:600; color:var(--gris); padding:8px 4px; border-bottom:1px solid var(--encre); }
-  .bon td { padding:9px 4px; border-bottom:1px dotted #B9AF99; }
-  .bon td:last-child, .bon th:last-child { text-align:right; white-space:nowrap; }
-  .bon .total td { border-bottom:0; font-weight:600; padding-top:12px; }
-  .tampon { position:absolute; right:30px; bottom:20px; transform:rotate(-12deg); border:3px solid var(--rouge); color:var(--rouge); padding:6px 14px; font-family:var(--f-enseigne); font-weight:800; font-size:26px; text-transform:uppercase; letter-spacing:1px; line-height:1; opacity:.88; mix-blend-mode:multiply; }
-  .tampon small { display:block; font-family:var(--f-mono); font-size:10px; letter-spacing:.5px; font-weight:600; }
-
-  /* Horaires : panneau de porte */
-  .acces { display:grid; grid-template-columns:.85fr 1.15fr; gap:24px; }
-  .porte { background:var(--encre); color:#F4F1EA; padding:30px 28px; border:2px solid var(--encre); }
-  .porte .ouvert { display:inline-block; font-family:var(--f-enseigne); font-weight:800; font-size:20px; letter-spacing:2px; border:2px solid #F4F1EA; padding:2px 12px; margin-bottom:18px; }
-  .porte h3 { font-family:var(--f-enseigne); font-weight:800; font-size:40px; text-transform:uppercase; line-height:1; margin-bottom:18px; }
-  .jour { display:flex; justify-content:space-between; gap:14px; padding:10px 0; border-bottom:1px solid #3A3631; font-family:var(--f-mono); font-size:15px; }
-  .jour:last-of-type { border:0; }
-  .jour .ferme { color:#9C958A; }
-  .porte .coord { margin-top:24px; padding-top:20px; border-top:2px solid #F4F1EA; }
-  .porte .coord p { margin-bottom:4px; }
-  .porte .coord a { color:#fff; font-weight:600; }
-  .porte .actions { margin-top:20px; }
-  .porte .btn-vide { color:#F4F1EA; border-color:#F4F1EA; }
-  .porte .btn:hover { box-shadow:3px 3px 0 var(--rouge); }
-  .carte { border:2px solid var(--encre); min-height:380px; background:var(--papier-2); position:relative; }
-  .carte iframe { position:absolute; inset:0; width:100%; height:100%; border:0; filter:grayscale(.35) contrast(1.05); }
-
-  footer { border-top:2px solid var(--encre); padding:24px 0 30px; }
-  footer .wrap { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; color:var(--gris); }
-
-  .barre { display:none; }
-
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } .tiroir:hover, .btn:hover { transform:none; } }
-
-  @media (max-width:900px) {
-    nav { display:none; }
-    .hero .wrap { grid-template-columns:1fr; padding-top:34px; padding-bottom:40px; gap:34px; }
-    .meuble { grid-template-columns:repeat(2,1fr); gap:10px; padding:10px; }
-    .tiroir { min-height:0; padding:16px 12px; }
-    .etiquette b { font-size:20px; }
-    .pro-grille, .acces { grid-template-columns:1fr; gap:36px; }
-    .titre-sec { grid-template-columns:1fr; }
-    .titre-sec p { grid-column:1; }
-    .titre-sec .num { font-size:44px; }
-    section.bloc { padding:60px 0; }
-    header .btn .txt { display:none; }
-    body { padding-bottom:78px; }
-    .barre { display:grid; grid-template-columns:1fr 1fr; gap:10px; position:fixed; left:0; right:0; bottom:0; z-index:30; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); background:var(--papier); border-top:2px solid var(--encre); }
-  }
-  @media (max-width:480px) {
-    .wrap { padding:0 16px; }
-    .tiroir p { display:none; }
-    .poignee { width:60px; margin:12px auto 0; }
-    .bon { padding:20px 14px 84px; }
-    .porte { padding:24px 18px; }
-    .jour { font-size:13px; }
-    .jour span { white-space:nowrap; }
-    .bon table { font-size:12px; }
-    .tampon { font-size:20px; right:12px; }
+  @media (max-width:860px) {
+    nav, header .btn span { display:none; }
+    .hero .wrap { grid-template-columns:1fr; padding-top:40px; padding-bottom:48px; gap:30px; }
+    h1 { font-size:38px; }
+    .sous { font-size:16px; }
+    .chiffres { gap:20px; margin-top:28px; }
+    .chiffres b { font-size:21px; white-space:nowrap; }
+    .chiffres span { font-size:12px; }
+    .visuel { height:360px; }
+    .c1 { inset:0 0 70px 0; }
+    .c2 { width:230px; }
+    .c3 { display:none; }
+    .titre { flex-direction:column; align-items:flex-start; }
+    .titre h2 { font-size:28px; }
+    .grille { grid-template-columns:1fr; }
+    .pro { grid-template-columns:1fr; padding:30px 22px; border-radius:22px; }
+    .pro h2 { font-size:26px; }
+    .infos { grid-template-columns:1fr; }
   }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="boite" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+  <symbol id="cle" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+  <symbol id="serrure" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol>
+  <symbol id="eclair" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="goutte" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+  <symbol id="pinceau" viewBox="0 0 24 24"><path d="M18.4 2.6a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.4-9.4z"/><path d="M7 17c-1.5 0-3 1-3 3 0 .8-.5 1.5-1 2 2.5 0 5-1 5-3.5"/></symbol>
   <symbol id="tel" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
   <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
-  <symbol id="fleche" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="horloge" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="caddie" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="camion" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+  <symbol id="facture" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6"/><path d="M16 12h-6"/><path d="M12 16h-2"/></symbol>
 </svg>
 
 <div class="bandeau">Maquette proposée par <b>Réplik</b> — exemple non officiel, réalisé à partir des informations publiques du magasin.</div>
 
-<header>
-  <div class="wrap">
-    <a class="enseigne" href="#"><b>Quincaillerie Service</b><span>Calais · depuis 2003</span></a>
-    <nav aria-label="Navigation principale"><ul>
-      <li><a href="#rayons">Les rayons</a></li>
-      <li><a href="#pro">Comptoir pro</a></li>
-      <li><a href="#acces">Horaires & accès</a></li>
-    </ul></nav>
-    <a class="btn btn-encre" href="tel:+33321966823" aria-label="Appeler le 03 21 96 68 23"><svg class="ic" aria-hidden="true"><use href="#tel"/></svg><span class="txt">03 21 96 68 23</span></a>
-  </div>
-</header>
+<header><div class="wrap">
+  <div class="logo"><div class="m"><svg class="i"><use href="#cle"/></svg></div>Quincaillerie <span>Service</span></div>
+  <nav><a>Rayons</a><a>Espace pro</a><a>Horaires</a><a>Contact</a></nav>
+  <a class="btn p" href="tel:+33321966823"><svg class="i"><use href="#tel"/></svg><span>03 21 96 68 23</span></a>
+</div></header>
 
-<main>
-<section class="hero" aria-labelledby="titre">
-  <div class="wrap">
-    <div>
-      <div class="adresse-ligne mono"><span>N° 289</span><span>Rue Pierre Clostermann</span><span>Calais</span></div>
-      <h1 id="titre">
-        <span class="ligne"><span>La vis,</span></span>
-        <span class="ligne"><span>l'outil,</span></span>
-        <span class="ligne"><span class="rouge">le conseil.</span></span>
-      </h1>
-      <p class="sous">Depuis 2003, on sert les bricoleurs et les artisans du Calaisis. Vous venez avec votre pièce cassée, vous repartez avec la bonne. Et on vous explique comment la poser.</p>
-      <div class="actions">
-        <a class="btn btn-rouge" href="tel:+33321966823"><svg class="ic" aria-hidden="true"><use href="#tel"/></svg>Appeler le magasin</a>
-        <a class="btn btn-vide" href="https://www.google.com/maps/dir/?api=1&destination=289+rue+Pierre+Clostermann%2C+62100+Calais" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#pin"/></svg>Itinéraire</a>
-      </div>
+<section class="hero"><div class="wrap">
+  <div>
+    <div class="pill"><i></i>Depuis 2003 à Calais</div>
+    <h1>Le bon outil.<br><em>Le bon conseil.</em></h1>
+    <p class="sous">Outillage, visserie, serrurerie, électricité, plomberie : particuliers et professionnels trouvent chez nous la bonne pièce, sans perdre de temps.</p>
+    <div class="cta">
+      <a class="btn p" href="tel:+33321966823"><svg class="i"><use href="#tel"/></svg>Nous appeler</a>
+      <a class="btn g" href="https://www.google.com/maps/dir/?api=1&destination=289+rue+Pierre+Clostermann%2C+62100+Calais" target="_blank" rel="noopener"><svg class="i"><use href="#pin"/></svg>Itinéraire</a>
     </div>
-
-    <figure class="plan">
-      <svg viewBox="0 0 420 470" role="img" aria-label="Dessin technique d'une vis à tête hexagonale M8 de 60 mm">
-        <defs>
-          <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#B8321A"/></marker>
-        </defs>
-        <path class="axe dessin" d="M210 60 V 452"/>
-        <!-- tête hexagonale -->
-        <path class="trait dessin" d="M150 80 H270 V128 H150 Z"/>
-        <path class="fin dessin" d="M180 80 V128 M240 80 V128"/>
-        <path class="fin dessin" d="M150 88 Q210 72 270 88"/>
-        <!-- tige -->
-        <path class="trait dessin" d="M182 128 V400 L190 414 H230 L238 400 V128"/>
-        <!-- filetage -->
-        <path class="fin dessin" d="M182 190 L238 182 M182 204 L238 196 M182 218 L238 210 M182 232 L238 224 M182 246 L238 238 M182 260 L238 252 M182 274 L238 266 M182 288 L238 280 M182 302 L238 294 M182 316 L238 308 M182 330 L238 322 M182 344 L238 336 M182 358 L238 350 M182 372 L238 364 M182 386 L238 378 M182 400 L238 392"/>
-        <path class="fin dessin" d="M188 186 V410 M232 186 V410" stroke-dasharray="3 4"/>
-        <!-- cotes -->
-        <path class="cote dessin" d="M150 66 V 42 M270 66 V 42"/>
-        <path class="cote dessin" d="M152 50 H268" marker-start="url(#f)" marker-end="url(#f)"/>
-        <text x="202" y="40">13</text>
-        <path class="cote dessin" d="M246 128 H330 M246 414 H330"/>
-        <path class="cote dessin" d="M318 130 V412" marker-start="url(#f)" marker-end="url(#f)"/>
-        <text x="326" y="276">60</text>
-        <path class="cote dessin" d="M182 420 V 446 M238 420 V 446"/>
-        <path class="cote dessin" d="M184 438 H236" marker-start="url(#f)" marker-end="url(#f)"/>
-        <text x="194" y="464">M8</text>
-        <text x="40" y="104">TÊTE H</text>
-        <path class="cote dessin" d="M98 100 H146" marker-end="url(#f)"/>
-        <text x="40" y="300">FILET</text>
-        <path class="cote dessin" d="M92 296 H178" marker-end="url(#f)"/>
-      </svg>
-      <figcaption class="mono"><span>Fig. 1 — Vis H M8×60, acier zingué</span><b>● En rayon</b></figcaption>
-    </figure>
-  </div>
-</section>
-
-<div class="metre" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span><span>90</span><span>100</span><span>110</span><span>120</span><span>130</span><span>140</span><span>150</span><span>160</span><span>170</span><span>180</span><span>190</span></div>
-
-<section class="bloc" id="rayons" aria-labelledby="t-rayons">
-  <div class="wrap">
-    <div class="titre-sec rv"><span class="num">01</span><h2 id="t-rayons">Les rayons</h2><p>Ce qu'il y a dans les tiroirs. Et si ce n'y est pas, on vous le commande.</p></div>
-    <div class="meuble">
-      <article class="tiroir rv"><span class="etiquette"><b>Visserie</b><small>& fixation</small></span><div class="poignee"></div><p>Vis, boulons, chevilles, clous, rivets. À l'unité ou en boîte.</p></article>
-      <article class="tiroir rv"><span class="etiquette"><b>Outillage</b><small>main & électro</small></span><div class="poignee"></div><p>Outils à main, électroportatif, forets, disques, consommables.</p></article>
-      <article class="tiroir rv"><span class="etiquette"><b>Serrurerie</b><small>& ferrures</small></span><div class="poignee"></div><p>Serrures, cylindres, cadenas, paumelles, ferme-portes.</p></article>
-      <article class="tiroir rv"><span class="etiquette"><b>Électricité</b><small>& éclairage</small></span><div class="poignee"></div><p>Câbles, prises, interrupteurs, ampoules, rallonges.</p></article>
-      <article class="tiroir rv"><span class="etiquette"><b>Plomberie</b><small>& sanitaire</small></span><div class="poignee"></div><p>Raccords, robinetterie, joints, flexibles.</p></article>
-      <article class="tiroir rv"><span class="etiquette"><b>Droguerie</b><small>& entretien</small></span><div class="poignee"></div><p>Colles, mastics, peinture, produits d'entretien.</p></article>
+    <div class="chiffres">
+      <div><b>20+ ans</b><span>d'expérience</span></div>
+      <div><b>6 rayons</b><span>en magasin</span></div>
+      <div><b>Pros</b><span>commande en ligne</span></div>
     </div>
   </div>
-</section>
-
-<section class="bloc" id="pro" aria-labelledby="t-pro" style="padding-top:0">
-  <div class="wrap">
-    <div class="titre-sec rv"><span class="num">02</span><h2 id="t-pro">Le comptoir pro</h2><p>Artisans, entreprises : passez commande en ligne, on prépare pendant que vous êtes sur le chantier.</p></div>
-    <div class="pro-grille">
-      <div class="pro-texte rv">
-        <p>Vos références habituelles, vos prix, votre historique. Vous commandez quand vous voulez, même le soir. On vous prévient quand c'est prêt.</p>
-        <ul>
-          <li><span class="mono">2 h</span>Commande prête au comptoir</li>
-          <li><span class="mono">→</span>Retrait au magasin ou livraison chantier</li>
-          <li><span class="mono">€</span>Facturé sur votre compte, comme d'habitude</li>
-        </ul>
-        <a class="btn btn-encre" href="commande-pro/">Ouvrir l'espace pro<svg class="ic" aria-hidden="true"><use href="#fleche"/></svg></a>
-      </div>
-      <div class="bon rv" aria-label="Exemple de bon de commande">
-        <div class="bon-tete"><b>Bon de commande</b><span class="mono">N° 2026-0418<br>Client : Ets Exemple</span></div>
-        <table>
-          <thead><tr><th>Réf.</th><th>Désignation</th><th>Qté</th><th>Prix HT</th></tr></thead>
-          <tbody>
-            <tr><td>VIS-5x60</td><td>Vis agglo 5×60 (×200)</td><td>4</td><td>45,60</td></tr>
-            <tr><td>CHV-8</td><td>Cheville nylon Ø8 (×100)</td><td>2</td><td>14,40</td></tr>
-            <tr><td>TIG-M8</td><td>Tige filetée M8, 1 m</td><td>6</td><td>11,70</td></tr>
-            <tr class="total"><td></td><td>Total HT</td><td></td><td>71,70 €</td></tr>
-          </tbody>
-        </table>
-        <div class="tampon">Prête<small>au comptoir · 2 h</small></div>
+  <div class="visuel">
+    <div class="carte c1">
+      <h3>Nos rayons</h3>
+      <div class="rayons-mini">
+        <div><svg class="i"><use href="#boite"/></svg>Visserie</div>
+        <div><svg class="i"><use href="#cle"/></svg>Outillage</div>
+        <div><svg class="i"><use href="#serrure"/></svg>Serrurerie</div>
+        <div><svg class="i"><use href="#eclair"/></svg>Électricité</div>
+        <div><svg class="i"><use href="#goutte"/></svg>Plomberie</div>
+        <div><svg class="i"><use href="#pinceau"/></svg>Droguerie</div>
       </div>
     </div>
-  </div>
-</section>
-
-<section class="bloc" id="acces" aria-labelledby="t-acces" style="padding-top:0">
-  <div class="wrap">
-    <div class="titre-sec rv"><span class="num">03</span><h2 id="t-acces">Horaires & accès</h2></div>
-    <div class="acces">
-      <div class="porte rv">
-        <span class="ouvert">OUVERT</span>
-        <h3>Horaires</h3>
-        <div class="jour"><span>Lundi → Vendredi</span><span>8h–12h · 16h–18h</span></div>
-        <div class="jour"><span>Samedi</span><span class="ferme">Fermé</span></div>
-        <div class="jour"><span>Dimanche</span><span class="ferme">Fermé</span></div>
-        <div class="coord">
-          <p>289 rue Pierre Clostermann, 62100 Calais</p>
-          <p><a href="tel:+33321966823">03 21 96 68 23</a></p>
-          <div class="actions">
-            <a class="btn btn-rouge" href="tel:+33321966823"><svg class="ic" aria-hidden="true"><use href="#tel"/></svg>Appeler</a>
-            <a class="btn btn-vide" href="https://www.google.com/maps/dir/?api=1&destination=289+rue+Pierre+Clostermann%2C+62100+Calais" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#pin"/></svg>Itinéraire</a>
-          </div>
-        </div>
-      </div>
-      <div class="carte rv"><iframe title="Plan d'accès — 289 rue Pierre Clostermann, Calais" loading="lazy" src="https://www.google.com/maps?q=289+rue+Pierre+Clostermann%2C+62100+Calais&output=embed"></iframe></div>
+    <div class="carte c2">
+      <div class="t">Commande pro · Ets Exemple</div>
+      <div class="l"><span>Cheville nylon Ø8 ×2</span><b>14,40 €</b></div>
+      <div class="l"><span>Vis agglo 5×60 ×4</span><b>45,60 €</b></div>
+      <div class="ok"><svg class="i" style="width:16px;height:16px"><use href="#check"/></svg>Prête au comptoir dans 2 h</div>
     </div>
+    <div class="carte c3"><div class="r"><svg class="i"><use href="#horloge"/></svg></div><div><b>Ouvert aujourd'hui</b><span>8h – 12h · 16h – 18h</span></div></div>
   </div>
-</section>
-</main>
+</div></section>
 
-<footer><div class="wrap mono"><span>Quincaillerie Service — 289 rue Pierre Clostermann, 62100 Calais</span><span>Site : Réplik</span></div></footer>
+<section class="rayons"><div class="wrap">
+  <div class="titre"><h2>Tout pour vos travaux</h2><p>Un aperçu de ce que vous trouverez en magasin. Une pièce introuvable ? On vous la commande.</p></div>
+  <div class="grille">
+    <div class="ray"><div class="ic"><svg class="i"><use href="#boite"/></svg></div><h3>Visserie & fixation</h3><p>Vis, boulons, chevilles, clous, rivets, à l'unité ou en boîte.</p></div>
+    <div class="ray"><div class="ic"><svg class="i"><use href="#cle"/></svg></div><h3>Outillage</h3><p>Outils à main, électroportatif, consommables.</p></div>
+    <div class="ray"><div class="ic"><svg class="i"><use href="#serrure"/></svg></div><h3>Serrurerie</h3><p>Serrures, cylindres, cadenas, ferrures de porte.</p></div>
+    <div class="ray"><div class="ic"><svg class="i"><use href="#eclair"/></svg></div><h3>Électricité</h3><p>Câbles, prises, interrupteurs, ampoules, rallonges.</p></div>
+    <div class="ray"><div class="ic"><svg class="i"><use href="#goutte"/></svg></div><h3>Plomberie</h3><p>Raccords, robinetterie, joints, flexibles.</p></div>
+    <div class="ray"><div class="ic"><svg class="i"><use href="#pinceau"/></svg></div><h3>Droguerie & entretien</h3><p>Colles, mastics, peinture, produits d'entretien.</p></div>
+  </div>
+</div></section>
 
-<div class="barre">
-  <a class="btn btn-rouge" href="tel:+33321966823"><svg class="ic" aria-hidden="true"><use href="#tel"/></svg>Appeler</a>
-  <a class="btn btn-vide" href="https://www.google.com/maps/dir/?api=1&destination=289+rue+Pierre+Clostermann%2C+62100+Calais" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#pin"/></svg>Itinéraire</a>
+<div class="wrap"><section class="pro">
+  <div style="position:relative;z-index:1">
+    <div class="tag">Professionnels</div>
+    <h2>Commandez en ligne,<br>on prépare.</h2>
+    <p>Votre espace pro : votre catalogue, vos prix, vos commandes 24 h/24. Vous passez récupérer, ou on livre sur le chantier.</p>
+    <a class="btn o" href="commande-pro/"><svg class="i"><use href="#caddie"/></svg>Accéder à l'espace pro</a>
+  </div>
+  <ul>
+    <li><svg class="i"><use href="#check"/></svg>Commande prête en 2 h</li>
+    <li><svg class="i"><use href="#camion"/></svg>Retrait comptoir ou livraison chantier</li>
+    <li><svg class="i"><use href="#facture"/></svg>Facturation sur votre compte</li>
+  </ul>
+</section></div>
+
+<div class="wrap infos">
+  <div class="bloc"><h3><svg class="i"><use href="#horloge"/></svg>Horaires</h3>
+    <div class="h"><span>Lundi – Vendredi</span><b>8h – 12h · 16h – 18h</b></div>
+    <div class="h"><span>Samedi</span><span>Fermé</span></div>
+    <div class="h"><span>Dimanche</span><span>Fermé</span></div>
+  </div>
+  <div class="bloc"><h3><svg class="i"><use href="#pin"/></svg>Adresse</h3><p>289 rue Pierre Clostermann<br>62100 Calais</p><br><a class="btn g" href="https://www.google.com/maps/dir/?api=1&destination=289+rue+Pierre+Clostermann%2C+62100+Calais" target="_blank" rel="noopener">Itinéraire</a></div>
+  <div class="bloc"><h3><svg class="i"><use href="#tel"/></svg>Contact</h3><p>03 21 96 68 23</p><br><a class="btn p" href="tel:+33321966823">Appeler</a></div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
-<script>
-  // Animations GSAP (gsap-core, gsap-timeline, gsap-scrolltrigger). Sans GSAP, tout reste visible.
-  window.addEventListener('DOMContentLoaded', () => {
-    if (!window.gsap || !window.ScrollTrigger) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const mm = gsap.matchMedia();
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      // Le dessin technique se trace
-      const traits = gsap.utils.toArray('.plan .dessin');
-      traits.forEach(t => { const l = t.getTotalLength(); gsap.set(t, { strokeDasharray: l, strokeDashoffset: l }); });
-
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      tl.from('.adresse-ligne', { autoAlpha: 0, y: 10, duration: 0.4 })
-        .from('.hero h1 .ligne > span', { yPercent: 105, duration: 0.7, stagger: 0.09 }, '-=0.15')
-        .from('.hero .sous', { autoAlpha: 0, y: 14, duration: 0.5 }, '-=0.35')
-        .from('.hero .actions .btn', { autoAlpha: 0, y: 10, stagger: 0.07, duration: 0.4 }, '-=0.3')
-        .from('.plan', { autoAlpha: 0, duration: 0.4 }, 0.15)
-        .to(traits, { strokeDashoffset: 0, duration: 1.1, ease: 'power1.inOut', stagger: 0.04,
-                      onComplete: () => traits.forEach(t => gsap.set(t, { clearProps: 'strokeDasharray,strokeDashoffset' })) }, 0.3)
-        .from('.plan text, .plan figcaption', { autoAlpha: 0, duration: 0.4, stagger: 0.03 }, '-=0.5');
-
-      // Sections : apparition au défilement, groupée, une seule fois
-      gsap.set('.rv', { autoAlpha: 0, y: 18 });
-      ScrollTrigger.batch('.rv', { start: 'top 88%', once: true,
-        onEnter: els => gsap.to(els, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.07, ease: 'power2.out', overwrite: true }) });
-
-      // Le tampon « Prête » s'appose quand le bon arrive à l'écran
-      gsap.from('.tampon', { scale: 1.8, autoAlpha: 0, rotation: -4, duration: 0.35, ease: 'power4.in', delay: 0.35,
-        scrollTrigger: { trigger: '.bon', start: 'top 75%', once: true } });
-    });
-    document.fonts && document.fonts.ready.then(() => ScrollTrigger.refresh());
-  });
-</script>
+<footer><div class="wrap">© Quincaillerie Service · Calais</div></footer>
 </body>
 </html>
