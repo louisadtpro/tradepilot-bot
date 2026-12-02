@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Votre projet de site — Réplik</title>
+<style>
+  :root { --c:#E8572A; --txt:#1b1b1b; --gris:#6b6b6b; --ligne:#e3e1dc; --fond:#f6f4f1; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--fond); color:var(--txt); line-height:1.45; }
+  .wrap { max-width:680px; margin:auto; padding:28px 16px 60px; }
+  .marque { font-weight:800; font-size:20px; margin-bottom:18px; }
+  .marque span { color:var(--c); }
+  h1 { font-size:26px; margin-bottom:8px; }
+  .intro { color:var(--gris); margin-bottom:22px; }
+  fieldset { border:0; background:#fff; border-radius:16px; padding:18px; margin-bottom:14px; border:1px solid var(--ligne); }
+  legend { font-weight:800; font-size:17px; padding:0; margin-bottom:6px; float:left; width:100%; }
+  legend + * { clear:both; }
+  label { display:block; font-weight:600; font-size:14px; margin:14px 0 6px; }
+  .aide { font-weight:400; color:var(--gris); font-size:13px; }
+  input[type=text], input[type=email], input[type=tel], textarea, select { width:100%; padding:12px; border:1px solid var(--ligne); border-radius:10px; font-size:16px; font-family:inherit; background:#fff; }
+  .options { display:grid; gap:8px; }
+  .options label { margin:0; font-weight:500; border:1px solid var(--ligne); border-radius:10px; padding:11px 12px; cursor:pointer; display:flex; gap:10px; align-items:flex-start; }
+  .options input { margin-top:3px; accent-color:var(--c); }
+  .cache { display:none; }
+  button { width:100%; background:var(--c); color:#fff; border:0; border-radius:12px; padding:16px; font-size:17px; font-weight:800; cursor:pointer; margin-top:6px; }
+  .rgpd { font-size:12px; color:var(--gris); margin-top:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="marque">Réplik<span>.</span></div>
+  <h1>Votre projet de site</h1>
+  <p class="intro">5 minutes pour nous décrire votre commerce et ce dont vous avez besoin. On vous renvoie une proposition et un prix précis par email, sous 48 h. Aucun engagement.</p>
+
+  <form name="questionnaire" method="POST" action="/merci/" data-netlify="true" netlify-honeypot="piege">
+    <input type="hidden" name="form-name" value="questionnaire">
+    <p class="cache"><label>Ne pas remplir <input name="piege"></label></p>
+
+    <fieldset>
+      <legend>1. Votre commerce</legend>
+      <label>Nom du commerce *</label><input type="text" name="commerce" required>
+      <label>Activité *</label><input type="text" name="activite" placeholder="Ex. quincaillerie, restaurant, coiffeur, garage…" required>
+      <label>Adresse *</label><input type="text" name="adresse" placeholder="Rue, code postal, ville" required>
+      <label>Téléphone du commerce</label><input type="tel" name="telephone">
+      <label>Horaires d'ouverture</label><textarea name="horaires" rows="3" placeholder="Ex. Lun–Ven 8h–12h / 14h–18h, Sam 9h–12h"></textarea>
+      <label>Avez-vous déjà un site, une page Facebook, Instagram ou Google ? <span class="aide">Collez les liens</span></label><textarea name="liens_existants" rows="2"></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. Ce que vous voulez</legend>
+      <div class="options" id="type">
+        <label><input type="radio" name="type_site" value="Vitrine" required> <span><b>Un site vitrine</b><br><span class="aide">Présenter le commerce, horaires, contact, avis, photos.</span></span></label>
+        <label><input type="radio" name="type_site" value="Commande pro"> <span><b>Un site de commande pour les professionnels</b><br><span class="aide">Vos clients pros commandent en ligne, vous préparez.</span></span></label>
+        <label><input type="radio" name="type_site" value="Boutique particuliers"> <span><b>Une boutique en ligne pour les particuliers</b><br><span class="aide">Vente et paiement en ligne.</span></span></label>
+        <label><input type="radio" name="type_site" value="Je ne sais pas"> <span><b>Je ne sais pas encore</b><br><span class="aide">On vous conseille.</span></span></label>
+      </div>
+    </fieldset>
+
+    <fieldset id="commande" class="cache">
+      <legend>3. Votre catalogue et vos commandes</legend>
+      <label>Combien d'articles voulez-vous mettre en ligne ?</label>
+      <select name="nb_articles"><option value="">—</option><option>Moins de 100</option><option>100 à 500</option><option>500 à 2 000</option><option>Plus de 2 000</option><option>Je ne sais pas</option></select>
+      <label>Avez-vous la liste de vos articles dans un fichier ?</label>
+      <select name="fichier_articles"><option value="">—</option><option>Oui, un fichier Excel / CSV</option><option>Oui, dans mon logiciel de caisse ou de gestion (lequel ?)</option><option>Catalogue papier ou PDF fournisseur</option><option>Non</option></select>
+      <label>Logiciel de caisse ou de gestion utilisé <span class="aide">(facultatif)</span></label><input type="text" name="logiciel">
+      <label>Les prix sont-ils les mêmes pour tous vos clients ?</label>
+      <select name="prix"><option value="">—</option><option>Oui, mêmes prix pour tous</option><option>Non, des remises différentes selon les clients</option><option>Prix pros et prix particuliers différents</option></select>
+      <label>Comment vos clients paient-ils ?</label>
+      <select name="paiement"><option value="">—</option><option>Sur compte, avec facture (comme aujourd'hui)</option><option>Par carte en ligne</option><option>Les deux</option></select>
+      <label>Comment récupèrent-ils leur commande ?</label>
+      <select name="reception"><option value="">—</option><option>Retrait au comptoir</option><option>Livraison</option><option>Les deux</option></select>
+      <label>Comment voulez-vous être prévenu d'une nouvelle commande ?</label>
+      <select name="alerte"><option value="">—</option><option>Email</option><option>SMS</option><option>Email et SMS</option></select>
+      <label>Combien de clients pros pourraient commander en ligne ?</label><input type="text" name="nb_clients_pros" placeholder="Environ">
+    </fieldset>
+
+    <fieldset>
+      <legend id="t-contenu">3. Le contenu</legend>
+      <label>Ce que vous vendez ou proposez <span class="aide">(vos produits, services, spécialités)</span></label><textarea name="offre" rows="3"></textarea>
+      <label>Ce qui vous différencie <span class="aide">(conseil, rapidité, prix, ancienneté…)</span></label><textarea name="points_forts" rows="2"></textarea>
+      <label>Avez-vous des photos et un logo ?</label>
+      <select name="photos"><option value="">—</option><option>Oui, photos et logo</option><option>Des photos, pas de logo</option><option>Non, il faudra les faire</option></select>
+      <label>Des couleurs ou un style préférés ?</label><input type="text" name="style">
+      <label>Nom de domaine souhaité <span class="aide">(ex. moncommerce.fr, facultatif)</span></label><input type="text" name="domaine">
+    </fieldset>
+
+    <fieldset>
+      <legend id="t-contact">4. Pour vous répondre</legend>
+      <label>Votre prénom et nom *</label><input type="text" name="nom" required>
+      <label>Votre email *</label><input type="email" name="email" required>
+      <label>Pour quand voulez-vous le site ?</label>
+      <select name="delai"><option value="">—</option><option>Dès que possible</option><option>Dans le mois</option><option>Dans les 3 mois</option><option>Pas pressé</option></select>
+      <label>Autre chose à nous dire ?</label><textarea name="message" rows="3"></textarea>
+    </fieldset>
+
+    <button type="submit">Envoyer ma demande</button>
+    <p class="rgpd">Vos réponses servent uniquement à préparer votre proposition. Elles ne sont ni revendues ni partagées.</p>
+  </form>
+</div>
+<script>
+  const bloc = document.getElementById("commande");
+  document.querySelectorAll("input[name=type_site]").forEach(r => r.addEventListener("change", () => {
+    const pro = document.querySelector("input[name=type_site]:checked").value;
+    const montrer = pro === "Commande pro" || pro === "Boutique particuliers";
+    bloc.classList.toggle("cache", !montrer);
+    document.getElementById("t-contenu").textContent = (montrer ? "4" : "3") + ". Le contenu";
+    document.getElementById("t-contact").textContent = (montrer ? "5" : "4") + ". Pour vous répondre";
+  }));
+</script>
+</body>
+</html>
