@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QG Réplik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: le carnet de bord d'un jeune studio, net et rapide, fait pour agir.
+   IDEA: un tableau de prospection, comme un registre de commandes en atelier.
+   PICTURE: la file "À faire aujourd'hui" et le pipeline par étape, en tête.
+   COLOUR and TYPE: orange Réplik #E8572A, encre, blanc ; Space Grotesk + Inter.
+   LAYOUT: chiffres clés, actions du jour, pipeline filtrable, fiche en panneau. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--zone:light-dark(#f6f4f1,#1c1c1c);--ink:light-dark(#171717,#f2f2f2);--mute:light-dark(#6b6b6b,#a3a3a3);--ligne:light-dark(#e6e2dc,#2e2e2e);--c:#E8572A;--c2:light-dark(#fff1ec,#3a2018);--ok:#1d8a4a;--warn:#b26b00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif}
+.tete{background:var(--ink);color:var(--bg);padding:18px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.tete h1{margin:0;font-size:24px;line-height:1.05}.tete h1 span{color:var(--c)}
+.tete p{margin:0;color:color-mix(in srgb,var(--bg) 70%,transparent);font-size:14px;flex:1 1 220px}
+.btn{font:600 15px Inter,sans-serif;border:0;border-radius:10px;padding:11px 16px;min-height:44px;cursor:pointer;background:var(--c);color:#fff}
+.btn.sec{background:var(--zone);color:var(--ink);border:1px solid var(--ligne)}
+.btn.lien{background:none;color:var(--c);padding:6px 0;min-height:auto}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:16px max(3vw,14px) 60px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.kpi>div{background:var(--zone);border-radius:14px;padding:14px}
+.kpi .num{font-size:clamp(24px,5vw,32px);font-weight:700;line-height:1.1;white-space:nowrap}
+.kpi small{color:var(--mute);font-size:13px}
+.kpi>.fort{background:var(--c);color:#fff}.kpi .fort small{color:#ffe3d8}
+h2{font-size:20px;margin:22px 0 10px}
+.jour{display:grid;gap:8px}
+.tache{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;border:1px solid var(--ligne);border-left:4px solid var(--c);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.tache.retard{border-left-color:#c0392b}
+.tache b{flex:1 1 180px}.tache span{color:var(--mute);font-size:14px}
+.vide{color:var(--mute);padding:14px;background:var(--zone);border-radius:12px}
+.outils{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}
+.outils input{flex:1 1 220px}
+.etapes{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.etapes button{flex:none;font:500 14px Inter,sans-serif;border:1px solid var(--ligne);background:var(--bg);color:var(--ink);border-radius:20px;padding:8px 13px;min-height:40px;cursor:pointer;white-space:nowrap}
+.etapes button.actif{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.etapes i{font-style:normal;color:var(--mute);margin-left:4px}
+.etapes button.actif i{color:inherit;opacity:.7}
+.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.carte{border:1px solid var(--ligne);border-radius:14px;padding:14px;background:var(--bg);cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:inherit}
+.carte:hover{border-color:var(--c)}
+.carte h3{margin:0;font-size:17px;line-height:1.2}
+.carte .meta{color:var(--mute);font-size:14px}
+.badge{display:inline-block;font-size:12px;font-weight:600;border-radius:20px;padding:3px 9px;background:var(--zone);white-space:nowrap}
+.b-Client{background:#dcf3e5;color:#13673a}.b-Intéressé,.b-Devis{background:var(--c2);color:var(--c)}.b-Perdu{background:#f3dcdc;color:#8a1d1d}
+.ligne2{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14px}
+.prix{font-weight:600;white-space:nowrap}
+input,select,textarea{width:100%;font:16px Inter,sans-serif;padding:11px;border:1px solid var(--ligne);border-radius:10px;background:var(--bg);color:var(--ink)}
+/* Panneau fiche */
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:9}
+.panneau{position:fixed;top:0;right:0;height:100%;width:min(520px,100%);background:var(--bg);z-index:10;transform:translateX(105%);transition:transform .22s;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.15)}
+.ouvert .voile{display:block}.ouvert .panneau{transform:none}
+.p-tete{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--ligne)}
+.p-tete h3{margin:0;font-size:19px}
+.p-corps{flex:1;overflow-y:auto;padding:4px 16px 24px}
+.grille{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+.grille .large{grid-column:1/-1}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+.p-pied{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid var(--ligne)}
+.p-pied .btn{flex:1 1 auto}
+.rapides{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.rapides button{font:500 13px Inter,sans-serif;border:1px solid var(--ligne);background:var(--zone);color:var(--ink);border-radius:8px;padding:8px 10px;min-height:38px;cursor:pointer}
+.histo{margin:6px 0 0;padding:0;list-style:none;font-size:14px}
+.histo li{padding:7px 0;border-bottom:1px solid var(--ligne)}.histo time{color:var(--mute);margin-right:8px;white-space:nowrap}
+.confirm{background:#fbe9e9;color:#8a1d1d;border-radius:10px;padding:10px;font-size:14px;display:none;margin:8px 16px 0}
+.etat{font-size:13px;color:var(--mute);margin-top:6px}
+.alerte{background:var(--c2);border-radius:12px;padding:14px;margin-bottom:14px}
+@media(max-width:600px){.grille{grid-template-columns:minmax(0,1fr)}.tete h1{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.panneau{transition:none}}
+</style>
+</head>
+<body>
+<header class="tete">
+  <h1>QG Réplik<span>.</span></h1>
+  <p>Tes prospects, tes clients, tes relances et ton argent, au même endroit.</p>
+  <button class="btn" id="b-nouveau">+ Ajouter un commerce</button>
+</header>
+
+<main>
+  <div id="alerte"></div>
+  <section class="kpi" id="kpi" aria-label="Chiffres clés"></section>
+
+  <h2>À faire aujourd'hui</h2>
+  <div class="jour" id="jour"><div class="vide">Chargement…</div></div>
+
+  <h2>Tous les commerces</h2>
+  <div class="outils">
+    <input type="search" id="q" placeholder="Rechercher un nom, une ville, une activité…" aria-label="Rechercher">
+  </div>
+  <div class="etapes" id="etapes"></div>
+  <div class="liste" id="liste"></div>
+  <p class="etat" id="etat"></p>
+</main>
+
+<div id="fiche">
+  <div class="voile" id="voile"></div>
+  <aside class="panneau" aria-label="Fiche commerce">
+    <div class="p-tete"><h3 id="f-titre">Nouveau commerce</h3><button class="btn sec" id="b-fermer" aria-label="Fermer">Fermer</button></div>
+    <div class="confirm" id="confirm">Supprimer définitivement ce commerce ? <button class="btn lien" id="b-oui">Oui, supprimer</button> · <button class="btn lien" id="b-non">Annuler</button></div>
+    <form class="p-corps" id="form">
+      <div class="grille">
+        <div class="large"><label for="f-nom">Nom du commerce</label><input id="f-nom" required></div>
+        <div><label for="f-activite">Activité</label><input id="f-activite" placeholder="Quincaillerie, resto…"></div>
+        <div><label for="f-ville">Ville</label><input id="f-ville" value="Calais"></div>
+        <div><label for="f-statut">Étape</label><select id="f-statut"></select></div>
+        <div><label for="f-offre">Offre</label><select id="f-offre"><option>Site vitrine</option><option>Commande pro</option><option>Boutique en ligne</option><option>À définir</option></select></div>
+        <div><label for="f-contact">Gérant</label><input id="f-contact"></div>
+        <div><label for="f-tel">Téléphone</label><input id="f-tel" type="tel"></div>
+        <div class="large"><label for="f-email">Email</label><input id="f-email" type="email"></div>
+        <div><label for="f-prix">Prix du site (€)</label><input id="f-prix" type="number" min="0" inputmode="numeric"></div>
+        <div><label for="f-mois">Abonnement (€/mois)</label><input id="f-mois" type="number" min="0" inputmode="numeric"></div>
+        <div><label for="f-encaisse">Déjà encaissé (€)</label><input id="f-encaisse" type="number" min="0" inputmode="numeric"></div>
+        <div><label for="f-action">Prochaine action le</label><input id="f-action" type="date"></div>
+        <div class="large"><label for="f-maquette">Lien de la maquette</label><input id="f-maquette" type="url" placeholder="https://…"></div>
+        <div class="large"><label for="f-notes">Notes</label><textarea id="f-notes" rows="3" placeholder="Ce qu'il veut, ce qu'il a dit, objections…"></textarea></div>
+      </div>
+      <div id="bloc-rapide">
+        <label>Actions rapides</label>
+        <div class="rapides" id="rapides"></div>
+        <label>Historique</label>
+        <ul class="histo" id="histo"></ul>
+      </div>
+    </form>
+    <div class="p-pied">
+      <button class="btn" id="b-sauver">Enregistrer</button>
+      <button class="btn sec" id="b-suppr">Supprimer</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+{
+const ETAPES = ["À contacter","Contacté","Relancé","Intéressé","Devis envoyé","Client","Perdu"];
+const RAPIDES = [
+  ["Email envoyé", "Contacté", 4],
+  ["Relance faite", "Relancé", 6],
+  ["Il a répondu, intéressé", "Intéressé", 2],
+  ["Devis envoyé", "Devis envoyé", 3],
+  ["Acompte reçu, client", "Client", 0],
+  ["STOP / pas intéressé", "Perdu", 0],
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const euros = n => (Number(n)||0).toLocaleString("fr-FR") + " €";
+const auj = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const plus = j => { const d = new Date(); d.setDate(d.getDate()+j); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const dateFr = s => s ? s.split("-").reverse().join("/") : "";
+
+let db = null, tous = [], filtre = "Tout", courant = null;
+
+$("f-statut").innerHTML = ETAPES.map(e => `<option>${e}</option>`).join("");
+
+function kpi() {
+  const n = e => tous.filter(c => c.statut === e).length;
+  const clients = tous.filter(c => c.statut === "Client");
+  const encaisse = tous.reduce((s,c) => s + (Number(c.encaisse)||0), 0);
+  const mensuel = clients.reduce((s,c) => s + (Number(c.mois)||0), 0);
+  const enCours = tous.filter(c => ["Intéressé","Devis envoyé"].includes(c.statut)).reduce((s,c) => s + (Number(c.prix)||0), 0);
+  $("kpi").innerHTML = `
+    <div class="fort"><div class="num">${euros(encaisse)}</div><small>encaissé</small></div>
+    <div><div class="num">${euros(mensuel)}</div><small>par mois (abonnements)</small></div>
+    <div><div class="num">${clients.length}</div><small>clients</small></div>
+    <div><div class="num">${n("Intéressé")+n("Devis envoyé")}</div><small>en discussion · ${euros(enCours)}</small></div>
+    <div><div class="num">${n("Contacté")+n("Relancé")}</div><small>contactés, sans réponse</small></div>
+    <div><div class="num">${n("À contacter")}</div><small>à contacter</small></div>`;
+}
+
+function jour() {
+  const t = auj();
+  const a = tous.filter(c => c.action && c.action <= t && !["Client","Perdu"].includes(c.statut))
+               .sort((x,y) => x.action.localeCompare(y.action));
+  const nouveaux = tous.filter(c => c.statut === "À contacter" && !c.action);
+  const lignes = a.map(c => `<div class="tache ${c.action < t ? "retard":""}"><b>${esc(c.nom)}</b><span>${esc(conseil(c))}${c.action < t ? " · en retard depuis le "+dateFr(c.action) : ""}</span><button class="btn sec" data-id="${esc(c.id)}">Ouvrir</button></div>`);
+  if (nouveaux.length) lignes.push(`<div class="tache"><b>${nouveaux.length} commerce${nouveaux.length>1?"s":""} à contacter</b><span>Envoie le premier email</span><button class="btn sec" data-etape="À contacter">Voir</button></div>`);
+  $("jour").innerHTML = lignes.join("") || `<div class="vide">Rien à faire aujourd'hui. Ajoute de nouveaux commerces à démarcher.</div>`;
+}
+
+function conseil(c) {
+  return ({"À contacter":"Envoyer le premier email","Contacté":"Faire la relance 1","Relancé":"Faire la dernière relance","Intéressé":"Envoyer le devis","Devis envoyé":"Relancer pour le devis"})[c.statut] || "Faire le point";
+}
+
+function etapes() {
+  const nb = e => e === "Tout" ? tous.length : tous.filter(c => c.statut === e).length;
+  $("etapes").innerHTML = ["Tout", ...ETAPES].map(e => `<button class="${e===filtre?"actif":""}" data-etape="${e}">${e}<i>${nb(e)}</i></button>`).join("");
+}
+
+function liste() {
+  const q = $("q").value.toLowerCase().trim();
+  const r = tous.filter(c => (filtre === "Tout" || c.statut === filtre) &&
+    (!q || [c.nom,c.ville,c.activite,c.contact,c.notes].join(" ").toLowerCase().includes(q)))
+    .sort((a,b) => (b.maj||"").localeCompare(a.maj||""));
+  $("liste").innerHTML = r.map(c => `
+    <button class="carte" data-id="${esc(c.id)}">
+      <div class="ligne2"><span class="badge b-${esc((c.statut||"").split(" ")[0])}">${esc(c.statut)}</span><span class="meta">${esc(c.offre||"")}</span></div>
+      <h3>${esc(c.nom)}</h3>
+      <div class="meta">${esc([c.activite,c.ville].filter(Boolean).join(" · "))}</div>
+      <div class="ligne2"><span class="meta">${c.action && !["Client","Perdu"].includes(c.statut) ? "Prochaine action : "+dateFr(c.action) : ""}</span><span class="prix">${c.prix ? euros(c.prix) : ""}${c.mois ? " + "+euros(c.mois)+"/mois" : ""}</span></div>
+    </button>`).join("") || `<div class="vide">Aucun commerce ici pour l'instant.</div>`;
+}
+
+function tout() { kpi(); jour(); etapes(); liste(); }
+
+const CH = ["nom","activite","ville","statut","offre","contact","tel","email","prix","mois","encaisse","action","maquette","notes"];
+function ouvrir(c) {
+  courant = c ? {...c} : {id:null, statut:"À contacter", offre:"Site vitrine", ville:"Calais", prix:390, mois:25, histo:[]};
+  $("f-titre").textContent = c ? c.nom : "Nouveau commerce";
+  CH.forEach(k => $("f-"+k).value = courant[k] ?? "");
+  $("bloc-rapide").style.display = c ? "" : "none";
+  $("rapides").innerHTML = RAPIDES.map((r,i) => `<button type="button" data-r="${i}">${r[0]}</button>`).join("");
+  $("histo").innerHTML = (courant.histo||[]).slice().reverse().map(h => `<li><time>${dateFr(h.d)}</time>${esc(h.t)}</li>`).join("") || `<li class="etat">Aucune action enregistrée.</li>`;
+  $("b-suppr").style.display = c ? "" : "none";
+  $("confirm").style.display = "none";
+  $("fiche").className = "ouvert";
+  setTimeout(() => $("f-nom").focus(), 50);
+}
+function fermer() { $("fiche").className = ""; courant = null; }
+
+async function sauver(extra) {
+  if (!db) return;
+  const c = {...courant};
+  CH.forEach(k => c[k] = $("f-"+k).value.trim());
+  ["prix","mois","encaisse"].forEach(k => c[k] = c[k] === "" ? "" : Number(c[k]));
+  if (!c.nom) { $("f-nom").focus(); return; }
+  if (extra) Object.assign(c, extra);
+  if (!c.id) { c.id = "c" + Date.now(); c.histo = [{d:auj(), t:"Ajouté au QG"}]; }
+  c.maj = new Date().toISOString();
+  const id = c.id; delete c.id;
+  $("b-sauver").disabled = true;
+  try { await db.collection("contacts").doc(id).set(c); fermer(); }
+  catch (e) { $("etat").textContent = "Enregistrement impossible : " + (e && e.message || e); }
+  finally { $("b-sauver").disabled = false; }
+}
+
+function rapide(i) {
+  const [texte, statut, jours] = RAPIDES[i];
+  const histo = [...(courant.histo||[]), {d:auj(), t:texte}];
+  const extra = {statut, histo, action: jours ? plus(jours) : ""};
+  if (statut === "Client" && !$("f-encaisse").value && $("f-prix").value) extra.encaisse = Math.round(Number($("f-prix").value) * 0.4);
+  sauver(extra);
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-id],[data-etape],[data-r]");
+  if (!b) return;
+  if (b.dataset.r !== undefined) return rapide(Number(b.dataset.r));
+  if (b.dataset.etape) { filtre = b.dataset.etape; etapes(); liste(); $("etapes").scrollIntoView({behavior:"smooth", block:"start"}); return; }
+  const c = tous.find(x => x.id === b.dataset.id); if (c) ouvrir(c);
+});
+$("b-nouveau").onclick = () => ouvrir(null);
+$("b-fermer").onclick = fermer; $("voile").onclick = fermer;
+$("b-sauver").onclick = () => sauver();
+$("form").onsubmit = e => { e.preventDefault(); sauver(); };
+$("b-suppr").onclick = () => $("confirm").style.display = "block";
+$("b-non").onclick = () => $("confirm").style.display = "none";
+$("b-oui").onclick = async () => { try { await db.collection("contacts").doc(courant.id).delete(); fermer(); } catch (e) { $("etat").textContent = "Suppression impossible."; } };
+$("q").oninput = liste;
+document.addEventListener("keydown", e => { if (e.key === "Escape") fermer(); });
+
+tout();
+const minuteur = setTimeout(() => { if (!db) $("alerte").innerHTML = `<div class="alerte">Tes données ne se chargent pas. Ouvre cette page depuis claude.ai, connecté à ton compte.</div>`; }, 10000);
+(window.claude ? claude.use("db") : Promise.resolve(null)).then(d => {
+  db = d;
+  if (!db) { clearTimeout(minuteur); $("alerte").innerHTML = `<div class="alerte">Connecte-toi à claude.ai pour voir et enregistrer tes commerces.</div>`; return; }
+  db.collection("contacts").onSnapshot(snap => {
+    clearTimeout(minuteur); $("alerte").innerHTML = "";
+    const docs = snap.docs || snap || [];
+    tous = docs.map(d => ({id: d.id, ...(typeof d.data === "function" ? d.data() : d.data || {})}));
+    tout();
+  }, err => { clearTimeout(minuteur); $("alerte").innerHTML = `<div class="alerte">Chargement impossible : ${esc(err && err.message || err)}</div>`; });
+}).catch(() => {});
+}
+</script>
+</body>
+</html>
