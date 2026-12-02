@@ -2,6 +2,7 @@
 
 **De :** replikfr@gmail.com
 **Objet :** Quincaillerie Service — proposition de site internet
+**Pièce jointe :** `pieces-jointes/Maquette-Quincaillerie-Service.pdf`
 
 ---
 
@@ -11,9 +12,8 @@ Réplik accompagne les commerces de proximité dans leur présence en ligne : cr
 
 En recherchant Quincaillerie Service sur internet, nous avons constaté que votre magasin ne dispose pas encore de site. Or, aujourd'hui, la majorité des clients, particuliers comme artisans, consultent Google avant de se déplacer ou de passer commande.
 
-Afin de vous donner un aperçu concret, nous avons réalisé une maquette personnalisée de ce que pourrait être votre site :
+Afin de vous donner un aperçu concret, nous avons réalisé une maquette personnalisée de ce que pourrait être votre site. Vous la trouverez en pièce jointe (PDF, 4 pages).
 
-👉 [lien de la maquette]
 
 **Notre offre comprend :**
 - un site professionnel à vos couleurs, adapté au téléphone et à l'ordinateur ;
