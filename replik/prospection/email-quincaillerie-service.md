@@ -5,7 +5,7 @@
 
 ---
 
-Madame, Monsieur,
+Bonjour Monsieur Dellal,
 
 Réplik accompagne les commerces de proximité dans leur présence en ligne : création de sites internet, référencement sur Google et commande en ligne pour les professionnels.
 
@@ -27,7 +27,7 @@ Nous nous chargeons de l'ensemble : vous n'avez aucune démarche technique à ef
 
 Seriez-vous intéressé par cette proposition ? Il vous suffit de répondre à cet email : nous vous adresserons un devis détaillé sous 48 heures.
 
-Dans l'attente de votre retour, nous vous prions d'agréer, Madame, Monsieur, nos salutations distinguées.
+Dans l'attente de votre retour, nous vous prions d'agréer, Monsieur, nos salutations distinguées.
 
 **L'équipe Réplik**
 Création de sites internet pour les commerces
