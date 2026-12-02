@@ -1,11 +1,11 @@
-# Modèle de devis — Réplique
+# Modèle de devis — Replik
 
 À recopier dans un document (Word, Google Docs, ou un outil de facturation gratuit)
 et à envoyer en PDF. Les mentions marquées ⚖️ sont obligatoires pour une micro-entreprise.
 
 ---
 
-**Réplique**
+**Replik**
 [Prénom NOM] — EI ⚖️ *(ton vrai nom, suivi de « EI » ou « Entrepreneur individuel »)*
 [Adresse de domiciliation] ⚖️
 SIRET : [numéro] ⚖️

@@ -1,8 +1,8 @@
-# Réplique — Emails de prospection
+# Replik — Emails de prospection
 
 Règles à respecter pour chaque envoi :
 - **20 à 30 emails par jour au maximum**, chacun personnalisé (nom du commerce + lien vers SA maquette).
-- Envoyer depuis l'adresse de la marque (ex. contact@replique.fr), jamais en copie à plusieurs commerces.
+- Envoyer depuis l'adresse de la marque (ex. contact@replik.fr), jamais en copie à plusieurs commerces.
 - Toujours garder la dernière ligne « répondez STOP ». Si quelqu'un répond STOP, on le note et on ne le recontacte plus jamais.
 - 2 relances maximum, puis on arrête.
 - Pas d'email trouvable ? Même texte en message privé Instagram ou Facebook.
@@ -27,7 +27,7 @@ Les éléments entre [crochets] sont à remplacer.
 > Si ça vous plaît, je peux le mettre en ligne en quelques jours avec vos photos. Je m'occupe de tout, vous n'avez rien de technique à faire.
 >
 > Bonne journée,
-> [Prénom] — Réplique
+> [Prénom] — Replik
 >
 > *Si vous ne souhaitez plus recevoir de message de ma part, répondez simplement STOP.*
 
@@ -46,7 +46,7 @@ Les éléments entre [crochets] sont à remplacer.
 >
 > Avez-vous eu le temps d'y jeter un œil ?
 >
-> [Prénom] — Réplique
+> [Prénom] — Replik
 >
 > *Pour ne plus recevoir de message, répondez STOP.*
 
@@ -63,7 +63,7 @@ Les éléments entre [crochets] sont à remplacer.
 > Si ce n'est pas le bon moment, aucun souci, je ne vous relancerai pas.
 >
 > Bonne continuation,
-> [Prénom] — Réplique
+> [Prénom] — Replik
 
 ---
 
@@ -84,7 +84,7 @@ Les éléments entre [crochets] sont à remplacer.
 > Vous n'avez presque rien à faire : envoyez-moi quelques photos par email ou WhatsApp, et je m'occupe du reste. Vous validez simplement le résultat avant la mise en ligne.
 
 **« Vous êtes qui ? / Vous êtes où ? »**
-> Réplique, c'est mon activité de création de sites pour les commerces de proximité. Je travaille à distance, tout se fait par email : c'est plus rapide pour vous, pas besoin de prendre rendez-vous.
+> Replik, c'est mon activité de création de sites pour les commerces de proximité. Je travaille à distance, tout se fait par email : c'est plus rapide pour vous, pas besoin de prendre rendez-vous.
 
 **« D'accord, on y va. »**
 > Super ! Je vous envoie le devis aujourd'hui. Une fois signé et l'acompte réglé (lien de paiement sécurisé), il me faudra :

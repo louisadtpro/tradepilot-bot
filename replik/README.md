@@ -1,4 +1,4 @@
-# Réplique — Sites vitrines pour commerces de proximité
+# Replik — Sites vitrines pour commerces de proximité
 
 Kit pour démarcher des commerces sans site internet, **100 % par email**.
 
@@ -19,7 +19,7 @@ Kit pour démarcher des commerces sans site internet, **100 % par email**.
    l'`identifiant`, remplir avec ses vraies informations (nom, horaires, adresse, quelques avis).
 3. **Générer le site** :
    ```
-   python replique/generateur/generer.py replique/clients/<fichier>.json
+   python replik/generateur/generer.py replik/clients/<fichier>.json
    ```
 4. **Mettre la maquette en ligne** sur un lien privé (Netlify ou Vercel, gratuits).
 5. **Envoyer le premier email** (`prospection/emails.md`), puis les relances à J+4 et J+10.
@@ -27,7 +27,7 @@ Kit pour démarcher des commerces sans site internet, **100 % par email**.
    dans sa fiche, regénérer, mettre en ligne sur son nom de domaine.
 
 ## Bon à savoir
-- Tant que `"maquette": true`, le site affiche un bandeau « Maquette proposée par Réplique,
+- Tant que `"maquette": true`, le site affiche un bandeau « Maquette proposée par Replik,
   exemple non officiel » et n'apparaît pas sur Google. **Ne jamais retirer ce bandeau avant
   l'accord du commerce** : sans lui, on pourrait croire que c'est son site officiel.
 - Les photos (`photo_hero`, `photo_apropos` dans la fiche) ne sont ajoutées qu'avec celles

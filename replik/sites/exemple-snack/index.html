@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{nom}} — {{ville}}</title>
-<meta name="description" content="{{accroche}}">
-{{robots}}
+<title>Le Comptoir du Port — Calais</title>
+<meta name="description" content="Burgers maison, frites fraîches et assiettes généreuses, à deux pas du port. Sur place ou à emporter.">
+<meta name="robots" content="noindex, nofollow">
 <style>
   :root {
-    --c: {{couleur}};
+    --c: #E8572A;
     --fonce: #1a1a1a;
     --doux: #f6f4f1;
     --texte: #333;
@@ -26,7 +26,7 @@
   .btn { display: inline-block; background: var(--c); color: #fff; text-decoration: none; font-weight: 700; padding: 12px 22px; border-radius: 999px; transition: transform .15s; }
   .btn:hover { transform: translateY(-2px); }
   .btn.ghost { background: transparent; border: 2px solid #fff; }
-  .hero { background: linear-gradient(135deg, rgba(0,0,0,.72), rgba(0,0,0,.45)), {{fond_hero}}; background-size: cover; background-position: center; color: #fff; padding: 110px 20px 120px; text-align: center; }
+  .hero { background: linear-gradient(135deg, rgba(0,0,0,.72), rgba(0,0,0,.45)), linear-gradient(135deg, #E8572A 0%, #1a1a1a 100%); background-size: cover; background-position: center; color: #fff; padding: 110px 20px 120px; text-align: center; }
   .hero .type { text-transform: uppercase; letter-spacing: 3px; font-size: 13px; color: var(--c); font-weight: 700; }
   .hero h1 { font-size: clamp(36px, 7vw, 64px); line-height: 1.1; margin: 12px 0 16px; letter-spacing: -1px; }
   .hero p { font-size: 18px; max-width: 620px; margin: 0 auto 30px; opacity: .92; }
@@ -38,7 +38,7 @@
   h2 { font-size: clamp(28px, 4vw, 38px); letter-spacing: -.5px; margin-bottom: 10px; color: var(--fonce); }
   .sous { color: #777; margin-bottom: 40px; }
   .apropos { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
-  .apropos .visuel { aspect-ratio: 4/3; border-radius: 20px; background: {{fond_apropos}}; background-size: cover; background-position: center; }
+  .apropos .visuel { aspect-ratio: 4/3; border-radius: 20px; background: linear-gradient(160deg, #E8572A 0%, #f6f4f1 140%); background-size: cover; background-position: center; }
   .apropos ul { list-style: none; margin-top: 20px; }
   .apropos li { padding: 6px 0; }
   .apropos li::before { content: "✓"; color: var(--c); font-weight: 800; margin-right: 10px; }
@@ -73,32 +73,32 @@
 </head>
 <body>
 
-{{bandeau}}
+<div class="bandeau">Maquette proposée par <b>Replik</b> — exemple non officiel, créé à partir des informations publiques de l'établissement.</div>
 
 <header>
   <div class="nav">
-    <div class="logo">{{logo}}</div>
-    <a class="btn" href="tel:{{tel_lien}}">📞 {{telephone}}</a>
+    <div class="logo">Le Comptoir du <span>Port</span></div>
+    <a class="btn" href="tel:+33321000000">📞 03 21 00 00 00</a>
   </div>
 </header>
 
 <div class="hero">
-  <div class="type">{{type}} · {{ville}}</div>
-  <h1>{{nom}}</h1>
-  <p>{{accroche}}</p>
+  <div class="type">Snack &amp; Burgers · Calais</div>
+  <h1>Le Comptoir du Port</h1>
+  <p>Burgers maison, frites fraîches et assiettes généreuses, à deux pas du port. Sur place ou à emporter.</p>
   <div class="actions">
-    <a class="btn" href="tel:{{tel_lien}}">📞 Appeler</a>
+    <a class="btn" href="tel:+33321000000">📞 Appeler</a>
     <a class="btn ghost" href="#infos">📍 Nous trouver</a>
   </div>
-  {{note_hero}}
+  <div class="note"><span class="etoiles">★★★★★</span>4.7/5 sur Google · 186 avis</div>
 </div>
 
 <section>
   <div class="wrap apropos">
     <div>
-      <h2>{{apropos_titre}}</h2>
-      <p>{{apropos_texte}}</p>
-      <ul>{{points_forts}}</ul>
+      <h2>Fait maison, tous les jours</h2>
+      <p>Depuis notre ouverture, on prépare tout sur place : pain toasté, viande hachée chaque matin, sauces maison. Une cuisine simple et généreuse, à des prix doux.</p>
+      <ul><li>Viande hachée sur place chaque matin</li><li>Frites fraîches, jamais surgelées</li><li>Sur place, à emporter ou en livraison</li><li>Menu enfant et options végétariennes</li></ul>
     </div>
     <div class="visuel"></div>
   </div>
@@ -106,37 +106,37 @@
 
 <section class="gris">
   <div class="wrap">
-    <h2>{{offre_titre}}</h2>
-    <p class="sous">{{offre_sous_titre}}</p>
-    <div class="carte">{{offre}}</div>
+    <h2>Notre carte</h2>
+    <p class="sous">Un aperçu de nos incontournables</p>
+    <div class="carte"><div class="plat"><div><h3>Le Classique</h3><p>Bœuf, cheddar, salade, tomate, oignons, sauce maison</p></div><div class="prix">9,50 €</div></div><div class="plat"><div><h3>Le Ch&#x27;ti</h3><p>Bœuf, maroilles fondu, oignons confits</p></div><div class="prix">11,90 €</div></div><div class="plat"><div><h3>Le Poulet Croustillant</h3><p>Filet pané maison, sauce miel-moutarde</p></div><div class="prix">10,50 €</div></div><div class="plat"><div><h3>Le Veggie</h3><p>Galette de légumes, avocat, sauce yaourt</p></div><div class="prix">10,00 €</div></div><div class="plat"><div><h3>Frites fraîches</h3><p>Portion généreuse, sel de Guérande</p></div><div class="prix">3,50 €</div></div><div class="plat"><div><h3>Menu enfant</h3><p>Mini burger, frites, boisson, surprise</p></div><div class="prix">7,50 €</div></div></div>
   </div>
 </section>
 
-{{section_avis}}
+<section><div class="wrap"><h2>Ce que disent nos clients</h2><p class="sous">Avis publiés sur Google</p><div class="avis"><div class="avi"><div class="etoiles">★★★★★</div><p>« Les meilleurs burgers de Calais, et le maroilles est une tuerie. Accueil au top ! »</p><div class="auteur">Sophie M.</div></div><div class="avi"><div class="etoiles">★★★★★</div><p>« Frites maison excellentes, portions généreuses. On revient chaque semaine. »</p><div class="auteur">Karim B.</div></div><div class="avi"><div class="etoiles">★★★★☆</div><p>« Très bon rapport qualité-prix, service rapide même le samedi soir. »</p><div class="auteur">Julie D.</div></div></div></div></section>
 
 <section class="gris" id="infos">
   <div class="wrap infos">
     <div>
       <h2>Horaires</h2>
-      <table class="horaires">{{horaires}}</table>
+      <table class="horaires"><tr><td>Lundi</td><td>Fermé</td></tr><tr><td>Mardi – Jeudi</td><td>11h30 – 14h · 18h30 – 22h</td></tr><tr><td>Vendredi – Samedi</td><td>11h30 – 14h30 · 18h30 – 23h</td></tr><tr><td>Dimanche</td><td>18h30 – 22h</td></tr></table>
       <div class="contact" style="margin-top:36px">
         <h2>Contact</h2>
-        <p>📍 {{adresse}}</p>
-        <p>📞 <a href="tel:{{tel_lien}}">{{telephone}}</a></p>
-        {{liens_reseaux}}
-        <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination={{adresse_url}}" target="_blank" rel="noopener">Itinéraire</a>
+        <p>📍 12 rue de l&#x27;Exemple, 62100 Calais</p>
+        <p>📞 <a href="tel:+33321000000">03 21 00 00 00</a></p>
+        
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=12+rue+de+l%27Exemple%2C+62100+Calais" target="_blank" rel="noopener">Itinéraire</a>
       </div>
     </div>
-    <iframe class="carto" loading="lazy" title="Plan" src="https://www.google.com/maps?q={{adresse_url}}&output=embed"></iframe>
+    <iframe class="carto" loading="lazy" title="Plan" src="https://www.google.com/maps?q=12+rue+de+l%27Exemple%2C+62100+Calais&output=embed"></iframe>
   </div>
 </section>
 
 <footer>
-  © {{annee}} {{nom}} — {{ville}}<br>
-  <small>Site réalisé par Réplique</small>
+  © 2026 Le Comptoir du Port — Calais<br>
+  <small>Site réalisé par Replik</small>
 </footer>
 
-<a class="btn appel" href="tel:{{tel_lien}}">📞 Appeler</a>
+<a class="btn appel" href="tel:+33321000000">📞 Appeler</a>
 
 </body>
 </html>

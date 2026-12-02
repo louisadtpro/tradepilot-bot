@@ -1,11 +1,11 @@
 """Génère le site d'un commerce à partir de sa fiche JSON.
 
 Utilisation :
-    python replique/generateur/generer.py replique/clients/exemple-snack.json
+    python replik/generateur/generer.py replik/clients/exemple-snack.json
 
-Le site est créé dans replique/sites/<identifiant>/index.html.
+Le site est créé dans replik/sites/<identifiant>/index.html.
 Par défaut, c'est une MAQUETTE : un bandeau indique qu'elle a été proposée
-par Réplique et qu'elle n'est pas le site officiel du commerce, et elle est
+par Replik et qu'elle n'est pas le site officiel du commerce, et elle est
 cachée des moteurs de recherche. Mettre "maquette": false dans la fiche
 quand le client a accepté et payé.
 """
@@ -92,7 +92,7 @@ def generer(chemin_fiche):
     bandeau = ""
     if maquette:
         bandeau = (
-            '<div class="bandeau">Maquette proposée par <b>Réplique</b> — '
+            '<div class="bandeau">Maquette proposée par <b>Replik</b> — '
             "exemple non officiel, créé à partir des informations publiques "
             "de l'établissement.</div>"
         )
