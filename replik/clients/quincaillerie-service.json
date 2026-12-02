@@ -4,32 +4,50 @@
   "nom": "Quincaillerie Service",
   "type": "Quincaillerie & outillage",
   "ville": "Calais",
-  "accroche": "Visserie, outillage, serrurerie, électricité, plomberie : tout pour vos petits et gros travaux, avec les conseils d'un vrai quincaillier.",
+  "accroche": "Depuis 2003 à Calais : outillage, fixation, visserie, électricité, plomberie. Tout pour vos travaux, avec les conseils d'un vrai quincaillier.",
   "couleur": "#1F5FA8",
-  "telephone": "03 21 00 00 00",
-  "adresse": "Adresse à compléter, 62100 Calais",
-  "apropos_titre": "Le bon article, le bon conseil",
-  "apropos_texte": "Particuliers comme professionnels, on vous aide à trouver la bonne pièce du premier coup. Pas besoin de traverser une grande surface : vous êtes servi rapidement, au comptoir, par quelqu'un qui connaît son métier.",
+  "telephone": "03 21 96 68 23",
+  "adresse": "289 rue Pierre Clostermann, 62100 Calais",
+  "apropos_titre": "Plus de 20 ans au service des Calaisiens",
+  "apropos_texte": "Depuis 2003, Quincaillerie Service accompagne particuliers et professionnels dans tous leurs travaux. Outils à main, équipement électrique, fixation : vous trouvez la bonne pièce et le bon conseil, sans perdre de temps.",
   "points_forts": [
+    "Plus de 20 ans d'expérience à Calais",
     "Conseils de pro au comptoir",
-    "Visserie et petites pièces à l'unité",
-    "Commande des articles introuvables",
-    "Particuliers et professionnels bienvenus"
+    "Particuliers et professionnels bienvenus",
+    "Grand choix en visserie et fixation"
   ],
   "offre_titre": "Nos rayons",
   "offre_sous_titre": "Un aperçu de ce que vous trouverez en magasin",
   "offre": [
-    {"nom": "Visserie & fixation", "description": "Vis, boulons, chevilles, clous, rivets, à l'unité ou en boîte"},
-    {"nom": "Outillage", "description": "Outils à main, électroportatif, consommables"},
-    {"nom": "Serrurerie", "description": "Serrures, cylindres, cadenas, ferrures de porte"},
-    {"nom": "Électricité", "description": "Câbles, prises, interrupteurs, ampoules, rallonges"},
-    {"nom": "Plomberie", "description": "Raccords, robinetterie, joints, flexibles"},
-    {"nom": "Droguerie & entretien", "description": "Colles, mastics, peinture, produits d'entretien"}
+    {
+      "nom": "Visserie & fixation",
+      "description": "Vis, boulons, chevilles, clous, rivets, à l'unité ou en boîte"
+    },
+    {
+      "nom": "Outillage",
+      "description": "Outils à main, électroportatif, consommables"
+    },
+    {
+      "nom": "Serrurerie",
+      "description": "Serrures, cylindres, cadenas, ferrures de porte"
+    },
+    {
+      "nom": "Électricité",
+      "description": "Câbles, prises, interrupteurs, ampoules, rallonges"
+    },
+    {
+      "nom": "Plomberie",
+      "description": "Raccords, robinetterie, joints, flexibles"
+    },
+    {
+      "nom": "Droguerie & entretien",
+      "description": "Colles, mastics, peinture, produits d'entretien"
+    }
   ],
   "avis": [],
   "horaires": {
-    "Lundi – Vendredi": "À compléter",
-    "Samedi": "À compléter",
+    "Lundi – Vendredi": "8h – 12h · 16h – 18h",
+    "Samedi": "Fermé",
     "Dimanche": "Fermé"
   },
   "reseaux": {}
