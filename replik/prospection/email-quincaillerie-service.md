@@ -1,21 +1,35 @@
 # Email — Quincaillerie Service
 
 **De :** replikfr@gmail.com
-**Objet :** Un site pour Quincaillerie Service ?
+**Objet :** Quincaillerie Service — proposition de site internet
 
 ---
 
-Bonjour,
+Madame, Monsieur,
 
-Nous avons préparé un exemple de site pour Quincaillerie Service : 👉 [lien de la maquette]
+Réplik accompagne les commerces de proximité dans leur présence en ligne : création de sites internet, référencement sur Google et commande en ligne pour les professionnels.
 
-Seriez-vous intéressé par un site de ce type ? Il présente votre magasin, vos rayons, vos horaires et vos coordonnées, et vos clients vous trouvent facilement sur Google.
+En recherchant Quincaillerie Service sur internet, nous avons constaté que votre magasin ne dispose pas encore de site. Or, aujourd'hui, la majorité des clients, particuliers comme artisans, consultent Google avant de se déplacer ou de passer commande.
 
-Si vous le souhaitez, on peut aussi ajouter plus tard la commande en ligne pour vos clients professionnels.
+Afin de vous donner un aperçu concret, nous avons réalisé une maquette personnalisée de ce que pourrait être votre site :
 
-Une simple réponse à cet email suffit.
+👉 [lien de la maquette]
 
-Bien cordialement,
+**Notre offre comprend :**
+- un site professionnel à vos couleurs, adapté au téléphone et à l'ordinateur ;
+- la présentation de vos rayons, de vos services, de vos horaires et de vos coordonnées ;
+- la mise en ligne avec votre propre nom de domaine (ex. quincaillerie-service.fr) ;
+- l'hébergement, la sécurité et les mises à jour de votre contenu ;
+- en option, un espace de commande en ligne réservé à vos clients professionnels.
+
+Nous nous chargeons de l'ensemble : vous n'avez aucune démarche technique à effectuer.
+
+Seriez-vous intéressé par cette proposition ? Il vous suffit de répondre à cet email : nous vous adresserons un devis détaillé sous 48 heures.
+
+Dans l'attente de votre retour, nous vous prions d'agréer, Madame, Monsieur, nos salutations distinguées.
 
 **L'équipe Réplik**
+Création de sites internet pour les commerces
 replikfr@gmail.com
+
+*Si vous ne souhaitez pas donner suite, il vous suffit de répondre « STOP » : nous ne vous recontacterons pas.*
