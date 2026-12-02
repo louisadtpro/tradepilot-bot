@@ -1,0 +1,43 @@
+{
+  "identifiant": "exemple-snack",
+  "maquette": true,
+  "nom": "Le Comptoir du Port",
+  "type": "Snack & Burgers",
+  "ville": "Calais",
+  "accroche": "Burgers maison, frites fraîches et assiettes généreuses, à deux pas du port. Sur place ou à emporter.",
+  "couleur": "#E8572A",
+  "telephone": "03 21 00 00 00",
+  "adresse": "12 rue de l'Exemple, 62100 Calais",
+  "note_google": 4.7,
+  "nombre_avis": 186,
+  "apropos_titre": "Fait maison, tous les jours",
+  "apropos_texte": "Depuis notre ouverture, on prépare tout sur place : pain toasté, viande hachée chaque matin, sauces maison. Une cuisine simple et généreuse, à des prix doux.",
+  "points_forts": [
+    "Viande hachée sur place chaque matin",
+    "Frites fraîches, jamais surgelées",
+    "Sur place, à emporter ou en livraison",
+    "Menu enfant et options végétariennes"
+  ],
+  "offre_titre": "Notre carte",
+  "offre_sous_titre": "Un aperçu de nos incontournables",
+  "offre": [
+    {"nom": "Le Classique", "description": "Bœuf, cheddar, salade, tomate, oignons, sauce maison", "prix": "9,50 €"},
+    {"nom": "Le Ch'ti", "description": "Bœuf, maroilles fondu, oignons confits", "prix": "11,90 €"},
+    {"nom": "Le Poulet Croustillant", "description": "Filet pané maison, sauce miel-moutarde", "prix": "10,50 €"},
+    {"nom": "Le Veggie", "description": "Galette de légumes, avocat, sauce yaourt", "prix": "10,00 €"},
+    {"nom": "Frites fraîches", "description": "Portion généreuse, sel de Guérande", "prix": "3,50 €"},
+    {"nom": "Menu enfant", "description": "Mini burger, frites, boisson, surprise", "prix": "7,50 €"}
+  ],
+  "avis": [
+    {"auteur": "Sophie M.", "note": 5, "texte": "Les meilleurs burgers de Calais, et le maroilles est une tuerie. Accueil au top !"},
+    {"auteur": "Karim B.", "note": 5, "texte": "Frites maison excellentes, portions généreuses. On revient chaque semaine."},
+    {"auteur": "Julie D.", "note": 4, "texte": "Très bon rapport qualité-prix, service rapide même le samedi soir."}
+  ],
+  "horaires": {
+    "Lundi": "Fermé",
+    "Mardi – Jeudi": "11h30 – 14h · 18h30 – 22h",
+    "Vendredi – Samedi": "11h30 – 14h30 · 18h30 – 23h",
+    "Dimanche": "18h30 – 22h"
+  },
+  "reseaux": {}
+}

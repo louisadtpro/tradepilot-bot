@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{nom}} — {{ville}}</title>
+<meta name="description" content="{{accroche}}">
+{{robots}}
+<style>
+  :root {
+    --c: {{couleur}};
+    --fonce: #1a1a1a;
+    --doux: #f6f4f1;
+    --texte: #333;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--texte); line-height: 1.6; background: #fff; }
+  a { color: inherit; }
+  .bandeau { background: var(--fonce); color: #fff; font-size: 13px; text-align: center; padding: 8px 16px; }
+  .bandeau b { color: var(--c); }
+  header { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.95); backdrop-filter: blur(6px); border-bottom: 1px solid #eee; }
+  .nav { max-width: 1080px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; }
+  .logo { font-weight: 800; font-size: 20px; letter-spacing: -.5px; }
+  .logo span { color: var(--c); }
+  .nav a.btn { font-size: 14px; }
+  .btn { display: inline-block; background: var(--c); color: #fff; text-decoration: none; font-weight: 700; padding: 12px 22px; border-radius: 999px; transition: transform .15s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.ghost { background: transparent; border: 2px solid #fff; }
+  .hero { background: linear-gradient(135deg, rgba(0,0,0,.72), rgba(0,0,0,.45)), {{fond_hero}}; background-size: cover; background-position: center; color: #fff; padding: 110px 20px 120px; text-align: center; }
+  .hero .type { text-transform: uppercase; letter-spacing: 3px; font-size: 13px; color: var(--c); font-weight: 700; }
+  .hero h1 { font-size: clamp(36px, 7vw, 64px); line-height: 1.1; margin: 12px 0 16px; letter-spacing: -1px; }
+  .hero p { font-size: 18px; max-width: 620px; margin: 0 auto 30px; opacity: .92; }
+  .hero .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .note { display: inline-flex; align-items: center; gap: 8px; margin-top: 28px; background: rgba(255,255,255,.12); padding: 8px 16px; border-radius: 999px; font-size: 14px; }
+  .etoiles { color: #FFC83D; letter-spacing: 2px; }
+  section { padding: 80px 20px; }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  h2 { font-size: clamp(28px, 4vw, 38px); letter-spacing: -.5px; margin-bottom: 10px; color: var(--fonce); }
+  .sous { color: #777; margin-bottom: 40px; }
+  .apropos { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
+  .apropos .visuel { aspect-ratio: 4/3; border-radius: 20px; background: {{fond_apropos}}; background-size: cover; background-position: center; }
+  .apropos ul { list-style: none; margin-top: 20px; }
+  .apropos li { padding: 6px 0; }
+  .apropos li::before { content: "✓"; color: var(--c); font-weight: 800; margin-right: 10px; }
+  .gris { background: var(--doux); }
+  .carte { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .plat { background: #fff; border-radius: 14px; padding: 20px 22px; display: flex; justify-content: space-between; gap: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.04); }
+  .plat h3 { font-size: 17px; color: var(--fonce); }
+  .plat p { font-size: 14px; color: #777; }
+  .prix { font-weight: 800; color: var(--c); white-space: nowrap; }
+  .avis { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+  .avi { border: 1px solid #eee; border-radius: 16px; padding: 24px; }
+  .avi p { margin: 10px 0 14px; font-style: italic; }
+  .avi .auteur { font-weight: 700; font-size: 14px; color: var(--fonce); }
+  .infos { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .horaires { width: 100%; border-collapse: collapse; }
+  .horaires td { padding: 10px 0; border-bottom: 1px solid #e6e2dc; }
+  .horaires td:last-child { text-align: right; font-weight: 600; }
+  .contact p { margin-bottom: 12px; }
+  .contact .btn { margin-top: 10px; }
+  .carto { border: 0; width: 100%; height: 100%; min-height: 320px; border-radius: 16px; }
+  footer { background: var(--fonce); color: #aaa; text-align: center; padding: 30px 20px; font-size: 14px; }
+  footer a { color: #fff; }
+  .appel { position: fixed; bottom: 18px; right: 18px; z-index: 20; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  @media (min-width: 821px) { .appel { display: none; } }
+  @media (max-width: 820px) {
+    .apropos, .infos { grid-template-columns: 1fr; }
+    .hero { padding: 80px 20px 90px; }
+    section { padding: 60px 20px; }
+    .nav a.btn { display: none; }
+  }
+</style>
+</head>
+<body>
+
+{{bandeau}}
+
+<header>
+  <div class="nav">
+    <div class="logo">{{logo}}</div>
+    <a class="btn" href="tel:{{tel_lien}}">📞 {{telephone}}</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="type">{{type}} · {{ville}}</div>
+  <h1>{{nom}}</h1>
+  <p>{{accroche}}</p>
+  <div class="actions">
+    <a class="btn" href="tel:{{tel_lien}}">📞 Appeler</a>
+    <a class="btn ghost" href="#infos">📍 Nous trouver</a>
+  </div>
+  {{note_hero}}
+</div>
+
+<section>
+  <div class="wrap apropos">
+    <div>
+      <h2>{{apropos_titre}}</h2>
+      <p>{{apropos_texte}}</p>
+      <ul>{{points_forts}}</ul>
+    </div>
+    <div class="visuel"></div>
+  </div>
+</section>
+
+<section class="gris">
+  <div class="wrap">
+    <h2>{{offre_titre}}</h2>
+    <p class="sous">{{offre_sous_titre}}</p>
+    <div class="carte">{{offre}}</div>
+  </div>
+</section>
+
+{{section_avis}}
+
+<section class="gris" id="infos">
+  <div class="wrap infos">
+    <div>
+      <h2>Horaires</h2>
+      <table class="horaires">{{horaires}}</table>
+      <div class="contact" style="margin-top:36px">
+        <h2>Contact</h2>
+        <p>📍 {{adresse}}</p>
+        <p>📞 <a href="tel:{{tel_lien}}">{{telephone}}</a></p>
+        {{liens_reseaux}}
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination={{adresse_url}}" target="_blank" rel="noopener">Itinéraire</a>
+      </div>
+    </div>
+    <iframe class="carto" loading="lazy" title="Plan" src="https://www.google.com/maps?q={{adresse_url}}&output=embed"></iframe>
+  </div>
+</section>
+
+<footer>
+  © {{annee}} {{nom}} — {{ville}}<br>
+  <small>Site réalisé par Réplique</small>
+</footer>
+
+<a class="btn appel" href="tel:{{tel_lien}}">📞 Appeler</a>
+
+</body>
+</html>
