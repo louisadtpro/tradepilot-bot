@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quincaillerie Service — Commande pro</title>
+<style>
+  :root { --c:#1F5FA8; --c2:#174a85; --fond:#f4f3f0; --txt:#1b1b1b; --gris:#6b6b6b; --ligne:#e3e1dc; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--fond); color:var(--txt); }
+  .bandeau { background:#111; color:#eee; font-size:12px; text-align:center; padding:6px 12px; }
+  .bandeau b { color:#7fb2ff; }
+  header { background:#fff; border-bottom:1px solid var(--ligne); position:sticky; top:0; z-index:5; }
+  .barre { max-width:1100px; margin:auto; display:flex; align-items:center; gap:12px; padding:12px 16px; }
+  .logo { font-weight:800; font-size:19px; white-space:nowrap; }
+  .logo span { color:var(--c); }
+  .client { margin-left:auto; font-size:13px; color:var(--gris); text-align:right; }
+  .client b { color:var(--txt); display:block; }
+  .btn-panier { background:var(--c); color:#fff; border:0; border-radius:10px; padding:10px 14px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .btn-panier .nb { background:#fff; color:var(--c); border-radius:20px; padding:1px 7px; margin-left:6px; font-size:12px; }
+  main { max-width:1100px; margin:auto; padding:16px; }
+  .accueil { background:linear-gradient(135deg,var(--c),#0d2440); color:#fff; border-radius:16px; padding:22px; margin-bottom:16px; }
+  .accueil h1 { font-size:22px; margin-bottom:6px; }
+  .accueil p { opacity:.9; font-size:14px; line-height:1.5; }
+  .atouts { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .atouts span { background:rgba(255,255,255,.15); border-radius:20px; padding:5px 11px; font-size:12px; }
+  .recherche { width:100%; padding:13px 14px; border:1px solid var(--ligne); border-radius:12px; font-size:16px; margin-bottom:12px; background:#fff; }
+  .cats { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:12px; }
+  .cats button { border:1px solid var(--ligne); background:#fff; border-radius:20px; padding:8px 13px; font-size:13px; white-space:nowrap; cursor:pointer; }
+  .cats button.actif { background:var(--txt); color:#fff; border-color:var(--txt); }
+  .liste { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:10px; }
+  .art { background:#fff; border:1px solid var(--ligne); border-radius:12px; padding:13px; display:flex; flex-direction:column; gap:6px; }
+  .ref { font-size:11px; color:var(--gris); font-family:ui-monospace,monospace; }
+  .art h3 { font-size:15px; line-height:1.3; }
+  .cond { font-size:12px; color:var(--gris); }
+  .bas { display:flex; align-items:center; justify-content:space-between; margin-top:auto; padding-top:6px; gap:8px; }
+  .prix { font-weight:800; font-size:16px; }
+  .prix small { font-weight:500; font-size:11px; color:var(--gris); }
+  .stock { font-size:11px; font-weight:600; }
+  .stock.ok { color:#1d8a4a; } .stock.cmd { color:#b26b00; }
+  .qte { display:flex; align-items:center; gap:4px; }
+  .qte button { width:32px; height:32px; border-radius:8px; border:1px solid var(--ligne); background:#fff; font-size:18px; cursor:pointer; }
+  .qte input { width:44px; height:32px; text-align:center; border:1px solid var(--ligne); border-radius:8px; font-size:15px; }
+  .qte .ajout { width:auto; background:var(--c); color:#fff; border:0; border-radius:8px; height:32px; padding:0 12px; font-size:14px; font-weight:700; cursor:pointer; }
+  .vide { color:var(--gris); padding:30px; text-align:center; }
+  /* Panier */
+  .voile { position:fixed; inset:0; background:rgba(0,0,0,.4); display:none; z-index:10; }
+  .tiroir { position:fixed; top:0; right:0; height:100%; width:min(440px,100%); background:#fff; z-index:11; transform:translateX(100%); transition:transform .25s; display:flex; flex-direction:column; }
+  .ouvert .voile { display:block; } .ouvert .tiroir { transform:none; }
+  .tiroir-tete { display:flex; justify-content:space-between; align-items:center; padding:16px; border-bottom:1px solid var(--ligne); }
+  .tiroir-tete button { border:0; background:none; font-size:26px; cursor:pointer; }
+  .tiroir-corps { flex:1; overflow-y:auto; padding:16px; }
+  .ligne { display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--ligne); font-size:14px; }
+  .ligne .sup { border:0; background:none; color:#c0392b; cursor:pointer; font-size:12px; }
+  .totaux { padding:12px 0; font-size:14px; }
+  .totaux div { display:flex; justify-content:space-between; padding:3px 0; }
+  .totaux .ttc { font-weight:800; font-size:17px; }
+  label { display:block; font-size:13px; font-weight:600; margin:12px 0 5px; }
+  input[type=text], textarea, select { width:100%; padding:11px; border:1px solid var(--ligne); border-radius:10px; font-size:15px; font-family:inherit; }
+  .choix { display:flex; gap:8px; }
+  .choix label { flex:1; margin:0; border:1px solid var(--ligne); border-radius:10px; padding:11px; font-weight:500; cursor:pointer; }
+  .choix input { margin-right:6px; }
+  .valider { width:100%; background:var(--c); color:#fff; border:0; border-radius:12px; padding:15px; font-size:16px; font-weight:800; cursor:pointer; margin-top:16px; }
+  .valider:disabled { opacity:.4; }
+  .note { font-size:12px; color:var(--gris); margin-top:8px; line-height:1.4; }
+  .ok-cmd { text-align:center; padding:30px 10px; }
+  .ok-cmd .rond { width:64px; height:64px; border-radius:50%; background:#1d8a4a; color:#fff; font-size:34px; line-height:64px; margin:0 auto 14px; }
+  @media (max-width:520px) { .client { font-size:11px; } .client .lbl { display:none; } .logo { font-size:17px; } }
+  footer { text-align:center; font-size:12px; color:var(--gris); padding:30px 16px; }
+</style>
+</head>
+<body>
+<div class="bandeau">Maquette proposée par <b>Replik</b> — démonstration, articles et prix d'exemple. <a href="../" style="color:inherit;text-decoration:underline">← Retour au site</a></div>
+
+<header>
+  <div class="barre">
+    <div class="logo">Quincaillerie <span>Service</span></div>
+    <div class="client"><span class="lbl">Espace pro</span><b>Ets Exemple Bâtiment</b></div>
+    <button class="btn-panier" onclick="ouvrir()">🛒<span class="nb" id="nb">0</span></button>
+  </div>
+</header>
+
+<main>
+  <section class="accueil">
+    <h1>Commandez en ligne, on prépare.</h1>
+    <p>Votre espace professionnel : vos prix, votre catalogue, vos commandes 24 h/24. Retrait au comptoir ou livraison sur chantier, facturation sur votre compte comme d'habitude.</p>
+    <div class="atouts"><span>⚡ Prêt en 2 h</span><span>🚚 Livraison chantier</span><span>🧾 Paiement sur compte</span><span>🔁 Recommande en 1 clic</span></div>
+  </section>
+
+  <input class="recherche" id="q" type="search" placeholder="Rechercher une référence, un article… (ex. cheville, M8, cylindre)" oninput="afficher()">
+  <div class="cats" id="cats"></div>
+  <div class="liste" id="liste"></div>
+</main>
+
+<footer>Quincaillerie Service — Calais · Site réalisé par Replik</footer>
+
+<div id="panneau">
+  <div class="voile" onclick="fermer()"></div>
+  <aside class="tiroir">
+    <div class="tiroir-tete"><strong>Ma commande</strong><button onclick="fermer()">×</button></div>
+    <div class="tiroir-corps" id="corps"></div>
+  </aside>
+</div>
+
+<script>
+// Catalogue d'exemple. Le vrai catalogue viendra d'un fichier Excel / Google Sheets du magasin.
+const ARTICLES = [
+  ["VIS-4x40","Visserie & fixation","Vis agglo tête fraisée 4×40 zinguée","Boîte de 200",6.90,true],
+  ["VIS-5x60","Visserie & fixation","Vis agglo tête fraisée 5×60 zinguée","Boîte de 200",11.40,true],
+  ["CHV-8","Visserie & fixation","Cheville nylon universelle Ø8","Boîte de 100",7.20,true],
+  ["CHV-MOL6","Visserie & fixation","Cheville Molly à frapper M6×52","Boîte de 50",14.90,true],
+  ["TIG-M8","Visserie & fixation","Tige filetée M8 acier zingué 1 m","À l'unité",1.95,true],
+  ["ECR-M8","Visserie & fixation","Écrou hexagonal M8 zingué","Boîte de 100",4.60,true],
+  ["FORET-B8","Outillage","Foret béton SDS+ Ø8 × 160","À l'unité",3.80,true],
+  ["DISQ-125","Outillage","Disque à tronçonner métal 125 × 1 mm","Lot de 10",9.50,true],
+  ["MESU-5","Outillage","Mètre ruban 5 m magnétique","À l'unité",8.90,true],
+  ["CUT-18","Outillage","Cutter lame sécable 18 mm + 5 lames","À l'unité",6.40,true],
+  ["CYL-3030","Serrurerie","Cylindre européen 30×30, 3 clés","À l'unité",24.90,true],
+  ["CYL-3040","Serrurerie","Cylindre européen 30×40, 3 clés","À l'unité",26.50,false],
+  ["CAD-50","Serrurerie","Cadenas laiton 50 mm, 3 clés","À l'unité",12.80,true],
+  ["PAU-BEQ","Serrurerie","Paumelle acier 100 mm (paire)","La paire",5.70,true],
+  ["CAB-R2V3","Électricité","Câble R2V 3G2,5 mm²","Au mètre",1.65,true],
+  ["GAI-ICTA20","Électricité","Gaine ICTA Ø20 avec tire-fil","Couronne 100 m",34.00,true],
+  ["WAGO-3","Électricité","Borne de connexion 3 entrées","Boîte de 50",11.90,true],
+  ["DOM-ENC","Électricité","Boîte d'encastrement Ø67 prof. 40","Lot de 10",6.20,true],
+  ["RAC-15","Plomberie","Raccord laiton à sertir Ø16","Lot de 10",15.40,false],
+  ["TEF-12","Plomberie","Ruban PTFE 12 mm × 12 m","Lot de 10",4.90,true],
+  ["FLX-50","Plomberie","Flexible inox F/F 15/21 50 cm","À l'unité",4.30,true],
+  ["MAS-SIL","Droguerie & entretien","Mastic silicone sanitaire blanc 310 ml","À l'unité",5.90,true],
+  ["COL-PU","Droguerie & entretien","Mousse polyuréthane pistolable 750 ml","À l'unité",8.70,true],
+  ["GAN-T9","Droguerie & entretien","Gants de manutention enduits nitrile T9","Lot de 12",13.20,true],
+];
+const TVA = 0.20;
+let cat = "Tout";
+let panier = JSON.parse(localStorage.getItem("qs-panier") || "{}");
+const euros = n => n.toFixed(2).replace(".", ",") + " €";
+
+function sauver() { localStorage.setItem("qs-panier", JSON.stringify(panier)); compter(); }
+function compter() { document.getElementById("nb").textContent = Object.values(panier).reduce((a,b)=>a+b,0); }
+
+function categories() {
+  const noms = ["Tout", ...new Set(ARTICLES.map(a => a[1]))];
+  document.getElementById("cats").innerHTML = noms.map(n =>
+    `<button class="${n===cat?'actif':''}" onclick="cat='${n.replace(/'/g,"\\'")}';categories();afficher()">${n}</button>`).join("");
+}
+
+function afficher() {
+  const q = document.getElementById("q").value.toLowerCase().trim();
+  const res = ARTICLES.filter(a => (cat==="Tout" || a[1]===cat) && (!q || (a[0]+" "+a[2]).toLowerCase().includes(q)));
+  document.getElementById("liste").innerHTML = res.length ? res.map(a => `
+    <div class="art">
+      <div class="ref">Réf. ${a[0]}</div>
+      <h3>${a[2]}</h3>
+      <div class="cond">${a[3]} · <span class="stock ${a[5]?'ok':'cmd'}">${a[5]?'● En stock':'● Sur commande (48 h)'}</span></div>
+      <div class="bas">
+        <div class="prix">${euros(a[4])} <small>HT</small></div>
+        <div class="qte">
+          <input type="number" min="1" value="1" id="q-${a[0]}" inputmode="numeric">
+          <button class="ajout" onclick="ajouter('${a[0]}')">Ajouter</button>
+        </div>
+      </div>
+    </div>`).join("") : `<div class="vide">Aucun article trouvé. Demandez-le dans le commentaire de votre commande : on vous le trouve.</div>`;
+}
+
+function ajouter(ref) {
+  const n = Math.max(1, parseInt(document.getElementById("q-"+ref).value) || 1);
+  panier[ref] = (panier[ref] || 0) + n;
+  sauver();
+  const b = event.target; b.textContent = "✓ Ajouté"; setTimeout(() => b.textContent = "Ajouter", 900);
+}
+
+function ouvrir() { document.getElementById("panneau").className = "ouvert"; dessinerPanier(); }
+function fermer() { document.getElementById("panneau").className = ""; }
+
+function dessinerPanier() {
+  const lignes = Object.entries(panier).map(([ref,n]) => [ARTICLES.find(a => a[0]===ref), n]).filter(l => l[0]);
+  const ht = lignes.reduce((s,[a,n]) => s + a[4]*n, 0);
+  document.getElementById("corps").innerHTML = !lignes.length ? `<div class="vide">Votre commande est vide.</div>` : `
+    ${lignes.map(([a,n]) => `<div class="ligne"><div>${n} × ${a[2]}<br><button class="sup" onclick="delete panier['${a[0]}'];sauver();dessinerPanier()">Retirer</button></div><div>${euros(a[4]*n)}</div></div>`).join("")}
+    <div class="totaux">
+      <div><span>Total HT</span><span>${euros(ht)}</span></div>
+      <div><span>TVA 20 %</span><span>${euros(ht*TVA)}</span></div>
+      <div class="ttc"><span>Total TTC</span><span>${euros(ht*(1+TVA))}</span></div>
+    </div>
+    <label>Mode de réception</label>
+    <div class="choix">
+      <label><input type="radio" name="mode" value="retrait" checked onchange="modeChange()">Retrait comptoir</label>
+      <label><input type="radio" name="mode" value="livraison" onchange="modeChange()">Livraison chantier</label>
+    </div>
+    <div id="adr" style="display:none"><label>Adresse du chantier</label><input type="text" id="adresse" placeholder="Rue, ville"></div>
+    <label>Référence chantier / bon de commande</label><input type="text" id="refchantier" placeholder="Ex. Chantier Dupont – BC 2026-118">
+    <label>Commentaire</label><textarea id="com" rows="2" placeholder="Article introuvable, précision, horaire…"></textarea>
+    <button class="valider" onclick="valider()">Envoyer la commande</button>
+    <p class="note">Facturée sur votre compte professionnel, aux conditions habituelles. Vous recevez une confirmation par email dès que la commande est prête.</p>`;
+}
+
+function modeChange() {
+  document.getElementById("adr").style.display = document.querySelector("input[name=mode]:checked").value === "livraison" ? "block" : "none";
+}
+
+function valider() {
+  const num = "CMD-" + Math.floor(1000 + Math.random()*9000);
+  panier = {}; sauver();
+  document.getElementById("corps").innerHTML = `<div class="ok-cmd"><div class="rond">✓</div>
+    <h3>Commande ${num} envoyée</h3>
+    <p class="note" style="font-size:14px">Le magasin a reçu votre commande. Vous serez prévenu par email dès qu'elle est prête.<br><br><i>(Démonstration : aucune commande réelle n'a été envoyée.)</i></p></div>`;
+}
+
+categories(); afficher(); compter();
+</script>
+</body>
+</html>
