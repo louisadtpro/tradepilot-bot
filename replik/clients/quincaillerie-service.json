@@ -1,0 +1,36 @@
+{
+  "identifiant": "quincaillerie-service",
+  "maquette": true,
+  "nom": "Quincaillerie Service",
+  "type": "Quincaillerie & outillage",
+  "ville": "Calais",
+  "accroche": "Visserie, outillage, serrurerie, électricité, plomberie : tout pour vos petits et gros travaux, avec les conseils d'un vrai quincaillier.",
+  "couleur": "#1F5FA8",
+  "telephone": "03 21 00 00 00",
+  "adresse": "Adresse à compléter, 62100 Calais",
+  "apropos_titre": "Le bon article, le bon conseil",
+  "apropos_texte": "Particuliers comme professionnels, on vous aide à trouver la bonne pièce du premier coup. Pas besoin de traverser une grande surface : vous êtes servi rapidement, au comptoir, par quelqu'un qui connaît son métier.",
+  "points_forts": [
+    "Conseils de pro au comptoir",
+    "Visserie et petites pièces à l'unité",
+    "Commande des articles introuvables",
+    "Particuliers et professionnels bienvenus"
+  ],
+  "offre_titre": "Nos rayons",
+  "offre_sous_titre": "Un aperçu de ce que vous trouverez en magasin",
+  "offre": [
+    {"nom": "Visserie & fixation", "description": "Vis, boulons, chevilles, clous, rivets, à l'unité ou en boîte"},
+    {"nom": "Outillage", "description": "Outils à main, électroportatif, consommables"},
+    {"nom": "Serrurerie", "description": "Serrures, cylindres, cadenas, ferrures de porte"},
+    {"nom": "Électricité", "description": "Câbles, prises, interrupteurs, ampoules, rallonges"},
+    {"nom": "Plomberie", "description": "Raccords, robinetterie, joints, flexibles"},
+    {"nom": "Droguerie & entretien", "description": "Colles, mastics, peinture, produits d'entretien"}
+  ],
+  "avis": [],
+  "horaires": {
+    "Lundi – Vendredi": "À compléter",
+    "Samedi": "À compléter",
+    "Dimanche": "Fermé"
+  },
+  "reseaux": {}
+}
