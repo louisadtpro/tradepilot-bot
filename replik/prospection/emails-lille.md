@@ -34,6 +34,8 @@ Nous avons également préparé l'espace de gestion qui accompagnerait votre sit
 
 Votre site présenterait vos prestations, vos horaires et le fait que vous accueillez avec ou sans rendez-vous. Le bouton « Prendre rendez-vous » renverrait directement vers votre agenda Planity : vous ne changez rien à votre organisation.
 
+Les photos de la maquette sont des photos d'illustration. Sur votre vrai site, nous mettrons vos propres photos (votre salon, vos coupes, vos couleurs), et tout se modifie selon vos envies : les photos, les couleurs, les textes, les prestations. Par la suite, vous pourrez aussi changer vos photos vous-même, quand vous le souhaitez, depuis votre espace de gestion.
+
 **Notre offre comprend :**
 - un site à vos couleurs, adapté au téléphone et à l'ordinateur ;
 - votre propre nom de domaine (ex. annesochic.fr) ;
@@ -75,6 +77,8 @@ Nous avons également préparé l'espace de gestion qui accompagnerait votre sit
 
 Il présente votre savoir-faire, vos prestations et votre adresse dans le Vieux Lille. Le bouton « Prendre rendez-vous » renvoie vers votre agenda Planity actuel : rien ne change pour vous.
 
+Les photos de la maquette sont des photos d'illustration. Sur votre vrai site, nous mettrons vos propres photos (votre salon, vos balayages, vos boucles), et tout se modifie selon vos envies : les photos, les couleurs, les textes, les prestations. Par la suite, vous pourrez aussi changer vos photos vous-même, quand vous le souhaitez, depuis votre espace de gestion.
+
 **Notre offre comprend :**
 - un site à votre image, adapté au téléphone et à l'ordinateur ;
 - votre propre nom de domaine ;
@@ -114,6 +118,8 @@ Nous avons également préparé l'espace de gestion qui accompagnerait votre sit
 👉 https://replik-maquettes.netlify.app/traiteur-lecomte/gestion/
 
 Vous y verrez notamment un espace « Commandes de fêtes » : vos clients choisissent leurs produits et leur jour de retrait en ligne, et vous recevez la commande directement, sans téléphone ni file d'attente au comptoir.
+
+Les photos de la maquette sont des photos d'illustration. Sur votre vrai site, nous mettrons vos propres photos (votre boutique, vos viandes, vos plateaux), et tout se modifie selon vos envies : les photos, les couleurs, les textes, les prestations. Par la suite, vous pourrez aussi changer vos photos vous-même, quand vous le souhaitez, depuis votre espace de gestion.
 
 **Notre offre comprend :**
 - un site à vos couleurs, adapté au téléphone et à l'ordinateur ;
@@ -157,6 +163,8 @@ Nous avons également préparé l'espace de gestion qui accompagnerait votre sit
 
 Elle comprend vos prestations (entretien, freinage, diagnostic, pneus, clim…) et un formulaire de demande de devis : le client indique son véhicule et son problème, et vous le rappelez avec un prix.
 
+Les photos de la maquette sont des photos d'illustration. Sur votre vrai site, nous mettrons vos propres photos (votre garage, votre atelier, votre équipe), et tout se modifie selon vos envies : les photos, les couleurs, les textes, les prestations. Par la suite, vous pourrez aussi changer vos photos vous-même, quand vous le souhaitez, depuis votre espace de gestion.
+
 **Notre offre comprend :**
 - un site professionnel, adapté au téléphone et à l'ordinateur ;
 - votre propre nom de domaine ;
@@ -196,6 +204,8 @@ Nous avons également préparé l'espace de gestion qui accompagnerait votre sit
 👉 https://replik-maquettes.netlify.app/le-saj/gestion/
 
 Elle présente votre carte (man'ouché, mezzés, falafels…) et un espace pour commander un plateau traiteur : le client choisit son assortiment, le nombre de personnes et le jour de retrait aux Halles.
+
+Les photos de la maquette sont des photos d'illustration. Sur votre vrai site, nous mettrons vos propres photos (votre stand, vos plats, vos galettes), et tout se modifie selon vos envies : les photos, les couleurs, les textes, les prestations. Par la suite, vous pourrez aussi changer vos photos vous-même, quand vous le souhaitez, depuis votre espace de gestion.
 
 **Notre offre comprend :**
 - un site à vos couleurs, adapté au téléphone et à l'ordinateur ;
