@@ -5,191 +5,101 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Traiteur Lecomte Père et Fils — Lille</title>
+<link rel="preload" as="image" href="assets/img/p0.jpg">
+<link rel="stylesheet" href="assets/site.css">
 <style>
-  :root { --main:#8C2232;--nuit:#2B1216;--acc:#E8B04A;--sur-acc:#2B1216;--clair:#F8ECEC;--fond:#FAF6F1; --txt:#16191d; --gris:#5f6670; --ligne:#e6e3df; }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  html, body { overflow-x:clip; }
-  body { font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--txt); background:#fff; line-height:1.5; }
-  a { color:inherit; text-decoration:none; }
-  svg.i { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
-  .bandeau { background:#111; color:#ddd; font-size:13px; text-align:center; padding:8px 12px; }
-  .bandeau b { color:var(--acc); }
-  .wrap { max-width:1180px; margin:auto; padding:0 24px; }
-  .titrefont { font-family:Georgia,"Times New Roman",serif; }
-
-  header { position:sticky; top:0; z-index:5; background:rgba(255,255,255,.93); backdrop-filter:blur(8px); border-bottom:1px solid var(--ligne); }
-  header .wrap { display:flex; align-items:center; justify-content:space-between; height:70px; gap:16px; }
-  .logo { display:flex; align-items:center; gap:10px; font-weight:800; font-size:19px; letter-spacing:-.3px; white-space:nowrap; }
-  .logo .m { width:36px; height:36px; border-radius:10px; background:var(--main); color:#fff; display:grid; place-items:center; }
-  .logo .nm span { color:var(--main); }
-  nav { display:flex; gap:28px; font-size:15px; color:var(--gris); }
-  nav a:hover { color:var(--main); }
-  .btn { display:inline-flex; align-items:center; gap:8px; border-radius:12px; padding:13px 20px; font-weight:700; font-size:15px; border:0; cursor:pointer; white-space:nowrap; }
-  .btn.p { background:var(--main); color:#fff; box-shadow:0 8px 20px -8px var(--main); }
-  .btn.o { background:var(--acc); color:var(--sur-acc); }
-  .btn.g { background:#fff; color:var(--txt); border:1px solid var(--ligne); }
-  header .btn { padding:10px 16px; }
-
-  .hero { position:relative; overflow:hidden; background:linear-gradient(160deg,#fff 0%,var(--clair) 100%); }
-  .hero:before { content:""; position:absolute; inset:0; background-image:linear-gradient(var(--ligne) 1px,transparent 1px),linear-gradient(90deg,var(--ligne) 1px,transparent 1px); background-size:44px 44px; opacity:.5; mask-image:radial-gradient(circle at 75% 40%,#000 0%,transparent 65%); -webkit-mask-image:radial-gradient(circle at 75% 40%,#000 0%,transparent 65%); }
-  .hero .wrap { position:relative; display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:center; padding-top:72px; padding-bottom:80px; }
-  .pill { display:inline-flex; align-items:center; gap:8px; background:#fff; border:1px solid var(--ligne); border-radius:30px; padding:6px 14px 6px 8px; font-size:13px; font-weight:600; color:var(--gris); }
-  .pill i { width:8px; height:8px; border-radius:50%; background:#22a35a; box-shadow:0 0 0 4px #22a35a22; }
-  h1 { font-family:Georgia,"Times New Roman",serif; font-size:54px; line-height:1.05; letter-spacing:-1px; margin:20px 0 18px; font-weight:700; }
-  h1 em { font-style:normal; color:var(--main); }
-  .sous { font-size:18px; color:var(--gris); max-width:520px; margin-bottom:30px; }
-  .cta { display:flex; gap:12px; flex-wrap:wrap; }
-  .chiffres { display:flex; gap:36px; margin-top:40px; }
-  .chiffres b { display:block; font-size:28px; letter-spacing:-.5px; white-space:nowrap; }
-  .chiffres span { font-size:13px; color:var(--gris); }
-
-  .visuel { position:relative; height:420px; }
-  .carte { position:absolute; background:#fff; border:1px solid var(--ligne); border-radius:18px; box-shadow:0 24px 50px -20px rgba(0,0,0,.25); }
-  .c1 { inset:20px 30px 60px 0; padding:24px; background:var(--nuit); color:#fff; border:0; overflow:hidden; }
-  .c1 h3 { font-size:15px; opacity:.7; font-weight:600; margin-bottom:14px; }
-  .mini { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .mini div { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:14px; display:flex; gap:10px; align-items:center; font-size:14px; font-weight:600; }
-  .mini svg { color:var(--acc); }
-  .c2 { right:0; bottom:0; width:280px; padding:16px 18px; }
-  .c2 .t { font-size:12px; color:var(--gris); font-weight:600; text-transform:uppercase; letter-spacing:.5px; }
-  .c2 .l { display:flex; justify-content:space-between; gap:10px; font-size:14px; margin-top:8px; }
-  .c2 .l b { white-space:nowrap; }
-  .c2 .ok { margin-top:12px; background:#e9f7ef; color:#1d7f46; border-radius:10px; padding:8px 10px; font-size:13px; font-weight:700; display:flex; gap:6px; align-items:center; }
-  .c3 { left:-14px; bottom:24px; padding:12px 16px; display:flex; gap:12px; align-items:center; font-size:14px; }
-  .c3 .r { width:38px; height:38px; border-radius:10px; background:var(--clair); color:var(--main); display:grid; place-items:center; }
-  .c3 b { display:block; }
-  .c3 span { color:var(--gris); font-size:13px; }
-
-  section.services { padding:84px 0; }
-  .titre { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:34px; gap:20px; }
-  .titre h2 { font-family:Georgia,"Times New Roman",serif; font-size:36px; letter-spacing:-1px; font-weight:700; }
-  .titre p { color:var(--gris); max-width:380px; }
-  .grille { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
-  .ray { border:1px solid var(--ligne); border-radius:18px; padding:24px; transition:.2s; background:#fff; }
-  .ray:hover { border-color:var(--main); transform:translateY(-3px); box-shadow:0 16px 30px -18px var(--main); }
-  .ray .ic { width:48px; height:48px; border-radius:14px; background:var(--clair); color:var(--main); display:grid; place-items:center; margin-bottom:16px; }
-  .ray h3 { font-size:18px; margin-bottom:6px; }
-  .ray p { color:var(--gris); font-size:15px; }
-
-  .feat { background:var(--nuit); color:#fff; border-radius:28px; padding:48px; display:grid; grid-template-columns:1.2fr .8fr; gap:40px; align-items:center; margin-bottom:84px; position:relative; overflow:hidden; }
-  .feat:after { content:""; position:absolute; width:380px; height:380px; right:-120px; top:-140px; background:radial-gradient(var(--main),transparent 70%); opacity:.6; }
-  .feat .tag { color:var(--acc); font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:1px; }
-  .feat h2 { font-family:Georgia,"Times New Roman",serif; font-size:34px; letter-spacing:-1px; font-weight:700; margin:10px 0 12px; }
-  .feat p { opacity:.75; margin-bottom:24px; }
-  .feat ul { list-style:none; display:grid; gap:12px; position:relative; z-index:1; }
-  .feat li { display:flex; gap:10px; align-items:center; background:rgba(255,255,255,.06); border-radius:12px; padding:12px 14px; font-weight:600; font-size:15px; }
-  .feat li svg { color:var(--acc); }
-
-  .infos { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; padding-bottom:84px; }
-  .bloc { background:var(--fond); border-radius:18px; padding:24px; }
-  .bloc h3 { display:flex; gap:8px; align-items:center; font-size:16px; margin-bottom:12px; }
-  .bloc h3 svg { color:var(--main); }
-  .bloc p { color:var(--gris); font-size:15px; margin-bottom:14px; }
-  .h { display:flex; justify-content:space-between; gap:10px; font-size:15px; padding:6px 0; border-bottom:1px dashed #d9d5cf; }
-  .h:last-child { border:0; }
-  .h b { white-space:nowrap; }
-  footer { border-top:1px solid var(--ligne); padding:26px 0; color:var(--gris); font-size:14px; }
-  footer .wrap { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
-
-  @media (max-width:860px) {
-    nav, header .btn span { display:none; }
-    .hero .wrap { grid-template-columns:1fr; padding-top:40px; padding-bottom:48px; gap:30px; }
-    h1 { font-size:38px; }
-    .sous { font-size:16px; }
-    .chiffres { gap:20px; margin-top:28px; }
-    .chiffres b { font-size:21px; }
-    .chiffres span { font-size:12px; }
-    .visuel { height:auto; display:grid; gap:12px; }
-    .carte { position:static; }
-    .c1 { inset:auto; }
-    .c2 { width:auto; }
-    .c3 { display:none; }
-    .titre { flex-direction:column; align-items:flex-start; }
-    .titre h2 { font-size:28px; }
-    .grille { grid-template-columns:1fr; }
-    .feat { grid-template-columns:1fr; padding:30px 22px; border-radius:22px; }
-    .feat h2 { font-size:26px; }
-    .infos { grid-template-columns:1fr; }
-  }
+@font-face{font-family:'DM Serif Display';font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/dm-serif-display-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Serif Display';font-style:italic;font-weight:400;font-display:swap;src:url(assets/fonts/dm-serif-display-latin-400-italic.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/dm-sans-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/dm-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/dm-sans-latin-700-normal.woff2) format('woff2')}
+:root{--display:'DM Serif Display',Georgia,serif;--body:'DM Sans',system-ui,sans-serif;--dw:400;--dls:-.01em;--bg:#F6F0E6;--card:#FFFBF4;--soft:#EADFCC;--ink:#24130F;--muted:#7B6A5F;--line:#E5D8C4;--accent:#C79A45;--accent-txt:#9B2C2C;--on-accent:#24130F;--dark:#24130F;--on-dark:#F6F0E6;--r:22px}
+.hero{position:relative;min-height:calc(100vh - 110px);display:flex;align-items:center;color:#F6F0E6;overflow:hidden;padding:110px 0}
+.fond{position:absolute;inset:0}
+.fond img{width:100%;height:116%;object-fit:cover;margin-top:-8%}
+.fond:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(24,10,8,.94) 0%,rgba(24,10,8,.72) 45%,rgba(24,10,8,.25) 100%)}
+.hero .wrap{position:relative;z-index:2;width:100%}
+.kicker.or{color:#E3BE73}
+.hero h1{font-size:clamp(74px,15vw,220px);margin:20px 0 4px}
+.pf{font-size:clamp(26px,3vw,40px);margin-bottom:24px;opacity:.95}.pf em{color:#E3BE73}
+.hero .sous{color:#F6F0E6cc;margin-bottom:34px}
+.hero .btn.l{color:#F6F0E6;border-color:#F6F0E666}
+.hero .badge{right:6%;bottom:70px;z-index:3}
+.neige{position:absolute;inset:0;z-index:1;pointer-events:none;background-image:radial-gradient(2px 2px at 20% 30%,#fff9 50%,transparent 51%),radial-gradient(1.5px 1.5px at 70% 10%,#fff8 50%,transparent 51%),radial-gradient(2px 2px at 40% 80%,#fff7 50%,transparent 51%),radial-gradient(1.5px 1.5px at 85% 60%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 55% 45%,#fff9 50%,transparent 51%);background-size:340px 340px;animation:neige 14s linear infinite}
+@keyframes neige{to{background-position:0 340px}}
+@media (max-width:760px){.hero{min-height:auto;padding:70px 0 140px}.hero .badge{left:20px;right:auto;bottom:30px}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute">
-  <symbol id="tel" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
-  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
-  <symbol id="horloge" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
-  <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
-  <symbol id="etoile" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
-  <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
-  <symbol id="ciseaux" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></symbol>
-  <symbol id="pinceau" viewBox="0 0 24 24"><path d="M18.4 2.6a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.4-9.4z"/><path d="M7 17c-1.5 0-3 1-3 3 0 .8-.5 1.5-1 2 2.5 0 5-1 5-3.5"/></symbol>
-  <symbol id="eclat" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
-  <symbol id="vague" viewBox="0 0 24 24"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></symbol>
-  <symbol id="gens" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
-  <symbol id="goutte" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
-  <symbol id="cle" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
-  <symbol id="voiture" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol>
-  <symbol id="jauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
-  <symbol id="roue" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></symbol>
-  <symbol id="flocon" viewBox="0 0 24 24"><path d="M2 12h20M12 2v20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/></symbol>
-  <symbol id="frein" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3a9 9 0 0 1 9 9"/></symbol>
-  <symbol id="doc" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 13h6M10 17h4"/></symbol>
-  <symbol id="couverts" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 3 2h3Zm0 0v7"/></symbol>
-  <symbol id="flamme" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3 0 1.38 1.12 2.5 2.5 2.5z"/></symbol>
-  <symbol id="cadeau" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></symbol>
-  <symbol id="feuille" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
-  <symbol id="sac" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></symbol>
-  <symbol id="camion" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
-  <symbol id="pain" viewBox="0 0 24 24"><path d="M4 11a4 4 0 0 1 0-8h16a4 4 0 0 1 0 8v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z"/></symbol>
-</svg>
-
-<div class="bandeau">Maquette proposée par <b>Réplik</b> — exemple non officiel, réalisé à partir des informations publiques de la maison.</div>
-
+<svg width="0" height="0" style="position:absolute"><symbol id="tel" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol><symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="fleche" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="horloge" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="etoile" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol><symbol id="gestion" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol></svg>
+<div class="bandeau">Maquette proposée par <b>Réplik</b> · exemple non officiel réalisé à partir des informations publiques de la maison. Photos d'illustration.</div>
 <header><div class="wrap">
-  <a class="logo" href="#"><div class="m"><svg class="i"><use href="#couverts"/></svg></div><span class="nm">Lecomte <span>Père & Fils</span></span></a>
-  <nav><a href="#services">La maison</a><a href="#fetes">Commandes de fêtes</a><a href="#infos">Infos</a></nav>
-  <a class="btn p" href="tel:+33320527854"><svg class="i"><use href="#tel"/></svg><span>03 20 52 78 54</span></a>
+  <a class="logo" href="#">Lecomte <em>Père &amp; Fils</em></a>
+  <nav class="top"><a href="#commande">Commandes de fêtes</a><a href="#maison">La maison</a><a href="#infos">Infos</a></nav>
+  <a class="btn a" href="#commande">Commander</a>
+  <button class="burger" aria-label="Menu"><svg class="i"><use href="#menu"/></svg></button>
 </div></header>
+<div class="menu-mobile"><a href="#commande">Commandes de fêtes</a><a href="#maison">La maison</a><a href="#infos">Infos</a><a href="tel:+33320527854">03 20 52 78 54</a></div>
 
-<section class="hero"><div class="wrap">
-  <div>
-    <div class="pill"><i></i>Boucherie · Charcuterie · Traiteur</div>
-    <h1>Le goût du fait maison,<br><em>de père en fils.</em></h1>
-    <p class="sous">Viandes sélectionnées, charcuterie maison et plats traiteur préparés chaque jour, rue du Faubourg de Douai. Pour le repas du dimanche comme pour les grandes tablées.</p>
-    <div class="cta">
-      <a class="btn p" href="#fetes"><svg class="i"><use href="#cadeau"/></svg>Commander pour les fêtes</a>
-      <a class="btn g" href="https://www.google.com/maps/dir/?api=1&destination=172+rue+du+Faubourg+de+Douai%2C+59000+Lille" target="_blank" rel="noopener"><svg class="i"><use href="#pin"/></svg>Itinéraire</a>
-    </div>
-    <div class="chiffres"><div><b>4,7 ★</b><span>note Google</span></div><div><b>136</b><span>avis clients</span></div><div><b>Maison</b><span>charcuterie & traiteur</span></div></div>
+<section class="hero">
+  <div class="fond" data-hero-img><img src="assets/img/p0.jpg" alt="" data-par></div>
+  <div class="wrap">
+    <span class="kicker or" data-hero>✦ Commandes de Noël &amp; Nouvel An ouvertes</span>
+    <h1 class="disp split">Lecomte</h1>
+    <p class="pf disp" data-hero><em>Père &amp; Fils</em> — boucherie, charcuterie, traiteur</p>
+    <p class="sous" data-hero>Viandes sélectionnées, charcuterie maison et plats traiteur préparés pour vos repas de fêtes, rue du Faubourg de Douai.</p>
+    <div class="ctas" data-hero><a class="btn a" href="#commande">Réserver ma commande de fêtes</a><a class="btn l" href="tel:+33320527854"><svg class="i"><use href="#tel"/></svg>03 20 52 78 54</a></div>
   </div>
-  <div class="visuel">
-    <div class="carte c1"><h3>À l'étal</h3><div class="mini"><div><svg class="i"><use href="#couverts"/></svg><span>Boucherie</span></div><div><svg class="i"><use href="#flamme"/></svg><span>Charcuterie</span></div><div><svg class="i"><use href="#cadeau"/></svg><span>Plateaux</span></div><div><svg class="i"><use href="#couverts"/></svg><span>Plats du jour</span></div><div><svg class="i"><use href="#feuille"/></svg><span>Volailles</span></div><div><svg class="i"><use href="#gens"/></svg><span>Buffets</span></div></div></div>
-    <div class="carte c2"><div class="t">Commande de fêtes · Mme Exemple</div><div class="l"><span>Chapon farci ×1</span><b>24 déc.</b></div><div class="l"><span>Plateau 8 personnes</span><b>retrait 10h</b></div><div class="ok"><svg class="i" style="width:16px;height:16px"><use href="#check"/></svg>Commande confirmée</div></div>
-    <div class="carte c3"><div class="r"><svg class="i"><use href="#etoile"/></svg></div><div><b>4,7 / 5 sur Google</b><span>136 avis clients</span></div></div>
+  <div class="badge" data-pop><span class="stars">★★★★★</span><div><b>4,7</b> <small>136 avis Google</small></div></div>
+  <div class="neige"></div>
+</section>
+
+<div class="marquee"><div class="piste"><span>Boucherie</span><span>Charcuterie maison</span><span>Volailles de fête</span><span>Plateaux</span><span>Traiteur</span><span>Buffets</span><span>Boucherie</span><span>Charcuterie maison</span><span>Volailles de fête</span><span>Plateaux</span><span>Traiteur</span><span>Buffets</span></div></div>
+
+<section class="s" id="commande"><div class="wrap">
+  <div class="tete"><div><span class="eyebrow">Noël & Nouvel An</span><h2 class="disp">Vos fêtes,<br><em>réservées</em> en ligne.</h2></div><p>Ajoutez vos produits, choisissez votre jour de retrait : on prépare tout, vous n'avez plus qu'à passer.</p></div>
+  <div class="cfg">
+    <div class="cfg-photo"><div id="cfg-photo"></div><div id="cfg-photo-b"></div><span class="lab" id="cfg-photo-label"></span></div>
+    <div class="opts"><div class="opt rv" data-id="chapon"><div class="t"><b>Chapon fermier</b><small>Prêt à cuire, environ 3,5 kg</small></div><div class="qty"><button class="moins" aria-label="Retirer">−</button><span class="q">0</span><button class="plusq" aria-label="Ajouter">+</button></div></div><div class="opt rv" data-id="roti"><div class="t"><b>Rôti de bœuf</b><small>Ficelé par nos soins</small></div><div class="qty"><button class="moins" aria-label="Retirer">−</button><span class="q">0</span><button class="plusq" aria-label="Ajouter">+</button></div></div><div class="opt rv" data-id="cote"><div class="t"><b>Côte de bœuf</b><small>Maturée, à partager</small></div><div class="qty"><button class="moins" aria-label="Retirer">−</button><span class="q">0</span><button class="plusq" aria-label="Ajouter">+</button></div></div><div class="opt rv" data-id="plateau"><div class="t"><b>Plateau charcuterie maison</b><small>Pâtés, terrines, jambon · 8 pers.</small></div><div class="qty"><button class="moins" aria-label="Retirer">−</button><span class="q">0</span><button class="plusq" aria-label="Ajouter">+</button></div></div><div class="opt rv" data-id="travers"><div class="t"><b>Travers marinés</b><small>Marinade maison</small></div><div class="qty"><button class="moins" aria-label="Retirer">−</button><span class="q">0</span><button class="plusq" aria-label="Ajouter">+</button></div></div><div class="opt rv" data-id="paves"><div class="t"><b>Pavés de bœuf</b><small>Par deux, épais</small></div><div class="qty"><button class="moins" aria-label="Retirer">−</button><span class="q">0</span><button class="plusq" aria-label="Ajouter">+</button></div></div></div>
+    <aside class="recap rv">
+      <h3>Ma commande <span class="cpt"><span id="cfg-count">0</span></span></h3>
+      <div id="cfg-list"></div>
+      <div id="cfg-total"></div>
+      <label>Jour de retrait</label><select><option>Mardi 23 décembre</option><option selected>Mercredi 24 décembre</option><option>Mardi 30 décembre</option><option>Mercredi 31 décembre</option></select><label>Votre nom et téléphone</label><input type="text" placeholder="Ex. Mme Martin · 06 …">
+      <a class="btn a off" id="cfg-go" href="#">Réserver ma commande <span class="fl"><svg class="i"><use href="#fleche"/></svg></span></a>
+      <p class="note">Paiement au retrait · aucune carte demandée</p>
+    </aside>
   </div>
 </div></section>
 
-<section class="services" id="services"><div class="wrap">
-  <div class="titre"><h2>La maison</h2><p>Tout est préparé dans notre laboratoire, avec des produits choisis par nos soins.</p></div>
-  <div class="grille"><div class="ray"><div class="ic"><svg class="i"><use href="#couverts"/></svg></div><h3>Boucherie</h3><p>Bœuf, veau, agneau, porc : morceaux choisis et découpés à la demande.</p></div><div class="ray"><div class="ic"><svg class="i"><use href="#flamme"/></svg></div><h3>Charcuterie maison</h3><p>Pâtés, terrines, jambon, saucisses, préparés sur place.</p></div><div class="ray"><div class="ic"><svg class="i"><use href="#feuille"/></svg></div><h3>Volailles</h3><p>Poulets, pintades, chapons et volailles de fête.</p></div><div class="ray"><div class="ic"><svg class="i"><use href="#couverts"/></svg></div><h3>Plats traiteur</h3><p>Plats cuisinés du jour, à emporter et à réchauffer.</p></div><div class="ray"><div class="ic"><svg class="i"><use href="#cadeau"/></svg></div><h3>Plateaux &amp; buffets</h3><p>Pour vos repas de famille, anniversaires et réunions.</p></div><div class="ray"><div class="ic"><svg class="i"><use href="#gens"/></svg></div><h3>Événements</h3><p>Communions, mariages, repas d&#x27;entreprise : on compose avec vous.</p></div></div>
+<section class="s" id="maison" style="padding-top:0"><div class="wrap">
+  <div class="tete"><div><span class="eyebrow">La maison</span><h2 class="disp">Le métier,<br><em>de père en fils.</em></h2></div><p>Un savoir-faire transmis, des produits choisis, et le service du comptoir.</p></div>
+  <div class="etapes"><div class="etape"><div class="num">01</div><div><h3>La sélection</h3><p>Des viandes choisies avec soin, découpées à la demande, comme vous les voulez.</p></div><div class="eimg"><img src="assets/img/p1.jpg" alt="" data-par loading="lazy"></div></div><div class="etape"><div class="num">02</div><div><h3>Le fait maison</h3><p>Pâtés, terrines, jambon et plats traiteur préparés par nos soins.</p></div><div class="eimg"><img src="assets/img/p3.jpg" alt="" data-par loading="lazy"></div></div><div class="etape"><div class="num">03</div><div><h3>Prêt à l'heure</h3><p>Commandez à l'avance : votre commande vous attend au comptoir, le jour et à l'heure choisis.</p></div><div class="eimg"><img src="assets/img/p2.jpg" alt="" data-par loading="lazy"></div></div></div>
 </div></section>
 
-<div class="wrap" id="fetes"><section class="feat">
-  <div style="position:relative;z-index:1">
-    <div class="tag">Noël & Nouvel An</div>
-    <h2>Vos commandes de fêtes,<br>réservées en ligne.</h2>
-    <p>Chapons, volailles, plateaux, buffets : choisissez vos produits et votre jour de retrait en ligne, sans faire la queue au comptoir. Vous êtes sûr de les avoir.</p>
-    <a class="btn o" href="tel:+33320527854"><svg class="i"><use href="#cadeau"/></svg>Réserver ma commande</a>
-  </div>
-  <ul><li><svg class="i"><use href="#check"/></svg>Produits réservés à votre nom</li><li><svg class="i"><use href="#cal"/></svg>Retrait au jour et à l&#x27;heure choisis</li><li><svg class="i"><use href="#sac"/></svg>Paiement au retrait</li></ul>
+<div class="wrap"><section class="avis rv">
+  <div><div class="gros" data-count="4.7">4,7</div><div class="stars">★★★★★</div><span style="opacity:.7">Note moyenne sur Google</span></div>
+  <div><h3>La confiance<br><em>du quartier.</em></h3><p>136 clients ont laissé un avis sur Google. Merci à nos clients, fidèles depuis des années.</p><a class="btn a" href="https://www.google.com/search?q=Traiteur+Lecomte+P%C3%A8re+et+Fils+172+rue+du+Faubourg+de+Douai%2C+59000+Lille" target="_blank" rel="noopener">Lire les avis <svg class="i"><use href="#fleche"/></svg></a></div>
 </section></div>
 
-<div class="wrap infos" id="infos">
-  <div class="bloc"><h3><svg class="i"><use href="#horloge"/></svg>Horaires</h3><div class="h"><span>Horaires</span><b>à confirmer</b></div><div class="h"><span>Commandes de fêtes</span><b>ouvertes</b></div><div class="h"><span>Commandes traiteur</span><b>sur demande</b></div></div>
-  <div class="bloc"><h3><svg class="i"><use href="#pin"/></svg>Adresse</h3><p>172 rue du Faubourg de Douai<br>59000 Lille</p><a class="btn g" href="https://www.google.com/maps/dir/?api=1&destination=172+rue+du+Faubourg+de+Douai%2C+59000+Lille" target="_blank" rel="noopener"><svg class="i"><use href="#pin"/></svg>Itinéraire</a></div>
-  <div class="bloc"><h3><svg class="i"><use href="#tel"/></svg>Contact</h3><p>Pour une commande traiteur ou un événement, appelez-nous.</p><a class="btn p" href="tel:+33320527854"><svg class="i"><use href="#tel"/></svg>03 20 52 78 54</a></div>
-</div>
+<section class="s" id="infos"><div class="wrap">
+  <div class="infos">
+    <div class="bloc rv"><h3><svg class="i"><use href="#horloge"/></svg>Horaires</h3><div class="h"><span>Horaires</span><b>à confirmer</b></div><div class="h"><span>Commandes de fêtes</span><b>ouvertes</b></div><div class="h"><span>Traiteur</span><b>sur demande</b></div></div>
+    <div class="bloc rv"><h3><svg class="i"><use href="#pin"/></svg>Adresse</h3><div class="gr">172 rue du Faubourg<br>de Douai, Lille</div><a class="btn l" href="https://www.google.com/maps/dir/?api=1&destination=172+rue+du+Faubourg+de+Douai%2C+59000+Lille" target="_blank" rel="noopener">Itinéraire <svg class="i"><use href="#fleche"/></svg></a></div>
+    <div class="bloc rv"><h3><svg class="i"><use href="#tel"/></svg>Contact</h3><div class="gr">03 20 52 78 54</div><a class="btn d" href="tel:+33320527854">Appeler <svg class="i"><use href="#fleche"/></svg></a></div>
+  </div>
+</div></section>
 
-<footer><div class="wrap"><span>© Traiteur Lecomte Père et Fils · 172 rue du Faubourg de Douai, 59000 Lille</span><span>Site réalisé par Réplik</span></div></footer>
+<footer><div class="wrap">
+  <div class="geant">Lecomte <em>&amp; Fils</em></div>
+  <div class="bas"><span>© Traiteur Lecomte Père et Fils · 172 rue du Faubourg de Douai, 59000 Lille</span><a href="gestion/"><svg class="i"><use href="#gestion"/></svg> Voir l'espace de gestion (démo)</a><span>Site réalisé par Réplik</span></div>
+</div></footer>
+
+<div id="modal"><div class="box"><div class="ok"><svg class="i"><use href="#check"/></svg></div><h3>Commande réservée !</h3><p>Vous recevrez une confirmation par SMS. Démonstration : aucune commande n'a été envoyée.</p><button class="btn a" data-close>Fermer</button></div></div>
+
+<script>window.CONF={"mode": "qty", "items": [{"id": "chapon", "name": "Chapon fermier", "detail": "Prêt à cuire, environ 3,5 kg", "unit": "pièce", "img": "assets/img/p2.jpg"}, {"id": "roti", "name": "Rôti de bœuf", "detail": "Ficelé par nos soins", "unit": "kg", "img": "assets/img/p3.jpg"}, {"id": "cote", "name": "Côte de bœuf", "detail": "Maturée, à partager", "unit": "pièce", "img": "assets/img/p5.jpg"}, {"id": "plateau", "name": "Plateau charcuterie maison", "detail": "Pâtés, terrines, jambon · 8 pers.", "unit": "plateau", "img": "assets/img/p0.jpg"}, {"id": "travers", "name": "Travers marinés", "detail": "Marinade maison", "unit": "kg", "img": "assets/img/p4.jpg"}, {"id": "paves", "name": "Pavés de bœuf", "detail": "Par deux, épais", "unit": "lot", "img": "assets/img/p1.jpg"}], "vide": "Ajoutez des produits avec le bouton +."};</script>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/ScrollTrigger.min.js"></script>
+<script src="assets/site.js"></script>
 </body>
 </html>

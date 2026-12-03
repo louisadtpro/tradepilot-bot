@@ -1,7 +1,7 @@
 # Emails — 5 prospects de Lille
 
 **À envoyer depuis :** replikfr@gmail.com (jamais depuis ton adresse perso).
-**Liens :** après le dépôt de `maquettes-lille.zip` sur Netlify, chaque maquette est à l'adresse `https://<ton-site>.netlify.app/<dossier>/`, avec le dossier indiqué pour chaque email.
+**Liens :** après le dépôt de `maquettes-lille.zip` sur Netlify, chaque maquette est à `https://<ton-site>.netlify.app/<dossier>/` et son espace de gestion à `https://<ton-site>.netlify.app/<dossier>/gestion/` (dossier indiqué pour chaque email).
 **Adresses email :** pas encore trouvées (Google Maps ne les donne pas). Où chercher : bouton « Contacter » ou « Email » des pages Instagram/Facebook, Pages Jaunes, societe.com.
 
 ---
@@ -20,6 +20,10 @@ Avec 487 avis Google et une note de 4,7, Anne So' Chic fait partie des salons le
 Nous avons réalisé une maquette de ce que pourrait être votre propre site :
 
 👉 [lien de la maquette]
+
+Nous avons également préparé l'espace de gestion qui accompagnerait votre site : depuis votre téléphone, vous suivez vos rendez-vous et vous modifiez vos horaires ou vos prestations en quelques secondes, sans connaissance technique :
+
+👉 [lien de la maquette]gestion/
 
 Votre site présenterait vos prestations, vos horaires et le fait que vous accueillez avec ou sans rendez-vous. Le bouton « Prendre rendez-vous » renverrait directement vers votre agenda Planity : vous ne changez rien à votre organisation.
 
@@ -58,6 +62,10 @@ Nous avons imaginé ce que pourrait être votre site :
 
 👉 [lien de la maquette]
 
+Nous avons également préparé l'espace de gestion qui accompagnerait votre site : depuis votre téléphone, vous suivez vos rendez-vous et vous modifiez vos horaires ou vos prestations en quelques secondes, sans connaissance technique :
+
+👉 [lien de la maquette]gestion/
+
 Il présente votre savoir-faire, vos prestations et votre adresse dans le Vieux Lille. Le bouton « Prendre rendez-vous » renvoie vers votre agenda Planity actuel : rien ne change pour vous.
 
 **Notre offre comprend :**
@@ -93,6 +101,10 @@ Les fêtes approchent, et c'est le moment où vos clients cherchent « traiteur 
 Nous avons réalisé une maquette de ce que pourrait être votre site :
 
 👉 [lien de la maquette]
+
+Nous avons également préparé l'espace de gestion qui accompagnerait votre site : depuis votre téléphone, vous suivez vos commandes de fêtes et vous modifiez vos horaires ou vos prestations en quelques secondes, sans connaissance technique :
+
+👉 [lien de la maquette]gestion/
 
 Vous y verrez notamment un espace « Commandes de fêtes » : vos clients choisissent leurs produits et leur jour de retrait en ligne, et vous recevez la commande directement, sans téléphone ni file d'attente au comptoir.
 
@@ -130,6 +142,10 @@ Nous avons réalisé une maquette de ce que pourrait être votre site :
 
 👉 [lien de la maquette]
 
+Nous avons également préparé l'espace de gestion qui accompagnerait votre site : depuis votre téléphone, vous suivez vos demandes de devis et vous modifiez vos horaires ou vos prestations en quelques secondes, sans connaissance technique :
+
+👉 [lien de la maquette]gestion/
+
 Elle comprend vos prestations (entretien, freinage, diagnostic, pneus, clim…) et un formulaire de demande de devis : le client indique son véhicule et son problème, et vous le rappelez avec un prix.
 
 **Notre offre comprend :**
@@ -165,6 +181,10 @@ Vos clients vous adorent (4,7/5 sur Google), mais en dehors de votre compte Inst
 Nous avons réalisé une maquette de ce que pourrait être votre site :
 
 👉 [lien de la maquette]
+
+Nous avons également préparé l'espace de gestion qui accompagnerait votre site : depuis votre téléphone, vous suivez vos commandes de plateaux et vous modifiez vos horaires ou vos prestations en quelques secondes, sans connaissance technique :
+
+👉 [lien de la maquette]gestion/
 
 Elle présente votre carte (man'ouché, mezzés, falafels…) et un espace pour commander un plateau traiteur : le client choisit son assortiment, le nombre de personnes et le jour de retrait aux Halles.
 
