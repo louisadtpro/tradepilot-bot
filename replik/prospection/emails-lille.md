@@ -2,11 +2,13 @@
 
 **À envoyer depuis :** replikfr@gmail.com (jamais depuis ton adresse perso).
 **Liens :** après le dépôt de `maquettes-lille.zip` sur Netlify, chaque maquette est à `https://<ton-site>.netlify.app/<dossier>/` et son espace de gestion à `https://<ton-site>.netlify.app/<dossier>/gestion/` (dossier indiqué pour chaque email).
+**Vérification « pas de site » (03/12) :** aucun des 5 n'a de site en ligne. Anne So' Chic avait autrefois annesochic-coiffure.com, mais le domaine n'existe plus. Autoworks TD (site autoworks.fr) a été retiré et remplacé par BG Autos.
+
 **Adresses email (recherche du 03/12) :**
 - Anne So' Chic : annesochic@hotmail.com (secours : anneso_62400@hotmail.fr)
 - Traiteur Lecomte : traiteur.lecomte.frederic@orange.fr
 - Numéro neuf : pas d'email public. Envoyer le texte en message Instagram (@numeroneufsignejulia_lille) ou Facebook
-- Autoworks TD : pas d'email public. Coller le texte dans le formulaire de contact de autoworks.fr
+- BG Autos : pas d'email public. Formulaire « Contacter par mail » de Pages Jaunes, ou SMS
 - Le Saj : pas d'email public. Envoyer le texte en message Instagram/Facebook (@saj.libanais.lille)
 
 ---
@@ -132,18 +134,20 @@ replikfr@gmail.com
 
 ---
 
-## 4. Autoworks TD — garage, 33 rue Victor Tilmant
-Email : aucun → formulaire de contact de autoworks.fr · Dossier : `autoworks-td/` · Tél. 03 66 19 18 74 · Site actuel : autoworks.fr
+## 4. BG Autos — garage, 36 rue de Belle Vue (59800)
+Email : aucun → bouton « Contacter par mail » de sa fiche Pages Jaunes (pagesjaunes.fr/pros/64749789), ou SMS au 06 52 10 13 68 · Dossier : `bg-autos/` · Gérant : M. Berkane
+Site internet : aucun (vérifié le 03/12 : ni site, ni domaine à son nom ; seulement des fiches d'annuaire)
+*(Remplace Autoworks TD, qui a déjà un site : autoworks.fr.)*
 
-**Objet :** Autoworks TD — une nouvelle version de votre site
+**Objet :** BG Autos — des clients qui vous trouvent sur Google
 
 Bonjour Monsieur,
 
 Réplik accompagne les commerces de proximité dans leur présence en ligne.
 
-Votre garage a une note de 5/5 sur 55 avis Google : vos clients sont visiblement très satisfaits. Votre site actuel ne le montre pas encore assez : quand un automobiliste lillois compare les garages, c'est la première impression qui le décide.
+Votre garage a une note de 4,9/5 sur 44 avis Google : vos clients sont visiblement très satisfaits. Mais quand un automobiliste lillois cherche « garage freins Lille » ou « vidange Lille », il tombe sur les garages qui ont un site, et BG Autos n'en a pas encore.
 
-Nous avons imaginé une nouvelle version de votre site, plus moderne et pensée pour le téléphone :
+Nous avons réalisé une maquette de ce que pourrait être votre site :
 
 👉 [lien de la maquette]
 
