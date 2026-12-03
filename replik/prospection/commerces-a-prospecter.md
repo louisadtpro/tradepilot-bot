@@ -1,0 +1,21 @@
+# Commerces sans site internet à prospecter (hors Calais)
+
+Source : fiches Google Maps (recherche du 03/12/2026). On garde les commerces **sans site**, ou avec seulement Facebook/Instagram.
+⚠️ Maps ne donne pas les emails. On les trouve sur la page Facebook/Instagram (« À propos »), sur Pages Jaunes ou sur societe.com.
+
+## Lille
+
+| Commerce | Activité | Adresse | Tél. | Avis Google | En ligne |
+|---|---|---|---|---|---|
+| ⭐ Anne So' Chic | Coiffure | 11 Rue Masséna, 59000 | 06 66 17 38 34 | 4,7 (487) | rien |
+| ⭐ Numéro neuf signé Julia | Coiffure (Vieux Lille) | 9 Rue de Gand, 59800 | 03 20 78 09 72 | 5,0 (172) | Instagram |
+| ⭐ Traiteur Lecomte Père et Fils | Boucherie-traiteur | 172 Rue du Fbg de Douai, 59000 | 03 20 52 78 54 | 4,7 (136) | Facebook |
+| Autoworks TD | Garage | 33 Rue Victor Tilmant, 59000 | 03 66 19 18 74 | 5,0 (55) | Facebook |
+| Le Saj Traiteur Libanais | Traiteur (Halles de Wazemmes) | Pl. Nouvelle Aventure, 59000 | 07 61 30 84 73 | 4,7 (52) | Instagram |
+| Bgautos | Garage | 36 Rue de Belle Vue, 59800 | 06 52 10 13 68 | 4,9 (44) | rien |
+| Repas Bazar | Traiteur | 45 Rue de la Louvière, 59800 | 06 32 71 45 32 | 5,0 (20) | Instagram |
+| Garage Autos Lillois | Garage | 76 Rue Jean Jaurès, 59000 | 07 51 26 12 43 | — | rien |
+| JAK Traiteur | Traiteur | 70 Pass. de l'Internationale, 59000 | 06 59 65 02 18 | 5,0 (2) | rien |
+
+## À compléter
+Plombiers, quincailleries, boulangeries, fleuristes, instituts de beauté à Lille ; autres villes (Arras, Amiens, Rouen, Paris…). Crédits Firecrawl épuisés jusqu'à demain.
