@@ -1,7 +1,7 @@
 # Emails — 5 prospects de Lille
 
 **À envoyer depuis :** replikfr@gmail.com (jamais depuis ton adresse perso).
-**Liens :** après le dépôt de `maquettes-lille.zip` sur Netlify, chaque maquette est à `https://<ton-site>.netlify.app/<dossier>/` et son espace de gestion à `https://<ton-site>.netlify.app/<dossier>/gestion/` (dossier indiqué pour chaque email).
+**Liens :** en ligne sur https://replik-maquettes.netlify.app/ (vérifiés le 03/12 : les 5 sites et les 5 espaces de gestion répondent).
 **Vérification « pas de site » (03/12) :** aucun des 5 n'a de site en ligne. Anne So' Chic avait autrefois annesochic-coiffure.com, mais le domaine n'existe plus. Autoworks TD (site autoworks.fr) a été retiré et remplacé par BG Autos.
 
 **Adresses email (recherche du 03/12) :**
@@ -26,11 +26,11 @@ Avec 487 avis Google et une note de 4,7, Anne So' Chic fait partie des salons le
 
 Nous avons réalisé une maquette de ce que pourrait être votre propre site :
 
-👉 [lien de la maquette]
+👉 https://replik-maquettes.netlify.app/anne-so-chic/
 
 Nous avons également préparé l'espace de gestion qui accompagnerait votre site : depuis votre téléphone, vous suivez vos rendez-vous et vous modifiez vos horaires ou vos prestations en quelques secondes, sans connaissance technique :
 
-👉 [lien de la maquette]gestion/
+👉 https://replik-maquettes.netlify.app/anne-so-chic/gestion/
 
 Votre site présenterait vos prestations, vos horaires et le fait que vous accueillez avec ou sans rendez-vous. Le bouton « Prendre rendez-vous » renverrait directement vers votre agenda Planity : vous ne changez rien à votre organisation.
 
@@ -67,11 +67,11 @@ Une note de 5/5 sur 172 avis Google, c'est rare. Votre salon a une vraie spécia
 
 Nous avons imaginé ce que pourrait être votre site :
 
-👉 [lien de la maquette]
+👉 https://replik-maquettes.netlify.app/numero-neuf/
 
 Nous avons également préparé l'espace de gestion qui accompagnerait votre site : depuis votre téléphone, vous suivez vos rendez-vous et vous modifiez vos horaires ou vos prestations en quelques secondes, sans connaissance technique :
 
-👉 [lien de la maquette]gestion/
+👉 https://replik-maquettes.netlify.app/numero-neuf/gestion/
 
 Il présente votre savoir-faire, vos prestations et votre adresse dans le Vieux Lille. Le bouton « Prendre rendez-vous » renvoie vers votre agenda Planity actuel : rien ne change pour vous.
 
@@ -107,11 +107,11 @@ Les fêtes approchent, et c'est le moment où vos clients cherchent « traiteur 
 
 Nous avons réalisé une maquette de ce que pourrait être votre site :
 
-👉 [lien de la maquette]
+👉 https://replik-maquettes.netlify.app/traiteur-lecomte/
 
 Nous avons également préparé l'espace de gestion qui accompagnerait votre site : depuis votre téléphone, vous suivez vos commandes de fêtes et vous modifiez vos horaires ou vos prestations en quelques secondes, sans connaissance technique :
 
-👉 [lien de la maquette]gestion/
+👉 https://replik-maquettes.netlify.app/traiteur-lecomte/gestion/
 
 Vous y verrez notamment un espace « Commandes de fêtes » : vos clients choisissent leurs produits et leur jour de retrait en ligne, et vous recevez la commande directement, sans téléphone ni file d'attente au comptoir.
 
@@ -149,11 +149,11 @@ Votre garage a une note de 4,9/5 sur 44 avis Google : vos clients sont visibleme
 
 Nous avons réalisé une maquette de ce que pourrait être votre site :
 
-👉 [lien de la maquette]
+👉 https://replik-maquettes.netlify.app/bg-autos/
 
 Nous avons également préparé l'espace de gestion qui accompagnerait votre site : depuis votre téléphone, vous suivez vos demandes de devis et vous modifiez vos horaires ou vos prestations en quelques secondes, sans connaissance technique :
 
-👉 [lien de la maquette]gestion/
+👉 https://replik-maquettes.netlify.app/bg-autos/gestion/
 
 Elle comprend vos prestations (entretien, freinage, diagnostic, pneus, clim…) et un formulaire de demande de devis : le client indique son véhicule et son problème, et vous le rappelez avec un prix.
 
@@ -189,11 +189,11 @@ Vos clients vous adorent (4,7/5 sur Google), mais en dehors de votre compte Inst
 
 Nous avons réalisé une maquette de ce que pourrait être votre site :
 
-👉 [lien de la maquette]
+👉 https://replik-maquettes.netlify.app/le-saj/
 
 Nous avons également préparé l'espace de gestion qui accompagnerait votre site : depuis votre téléphone, vous suivez vos commandes de plateaux et vous modifiez vos horaires ou vos prestations en quelques secondes, sans connaissance technique :
 
-👉 [lien de la maquette]gestion/
+👉 https://replik-maquettes.netlify.app/le-saj/gestion/
 
 Elle présente votre carte (man'ouché, mezzés, falafels…) et un espace pour commander un plateau traiteur : le client choisit son assortiment, le nombre de personnes et le jour de retrait aux Halles.
 
