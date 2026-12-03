@@ -2,12 +2,17 @@
 
 **À envoyer depuis :** replikfr@gmail.com (jamais depuis ton adresse perso).
 **Liens :** après le dépôt de `maquettes-lille.zip` sur Netlify, chaque maquette est à `https://<ton-site>.netlify.app/<dossier>/` et son espace de gestion à `https://<ton-site>.netlify.app/<dossier>/gestion/` (dossier indiqué pour chaque email).
-**Adresses email :** pas encore trouvées (Google Maps ne les donne pas). Où chercher : bouton « Contacter » ou « Email » des pages Instagram/Facebook, Pages Jaunes, societe.com.
+**Adresses email (recherche du 03/12) :**
+- Anne So' Chic : annesochic@hotmail.com (secours : anneso_62400@hotmail.fr)
+- Traiteur Lecomte : traiteur.lecomte.frederic@orange.fr
+- Numéro neuf : pas d'email public. Envoyer le texte en message Instagram (@numeroneufsignejulia_lille) ou Facebook
+- Autoworks TD : pas d'email public. Coller le texte dans le formulaire de contact de autoworks.fr
+- Le Saj : pas d'email public. Envoyer le texte en message Instagram/Facebook (@saj.libanais.lille)
 
 ---
 
 ## 1. Anne So' Chic — coiffure, 11 rue Masséna
-Dossier : `anne-so-chic/` · Tél. 06 66 17 38 34 · Planity : oui
+Email : **annesochic@hotmail.com** (secours : anneso_62400@hotmail.fr) · Dossier : `anne-so-chic/` · Tél. 06 66 17 38 34 · Planity : oui
 
 **Objet :** Anne So' Chic — votre site internet (maquette offerte)
 
@@ -48,7 +53,7 @@ replikfr@gmail.com
 ---
 
 ## 2. Numéro neuf signé Julia — coiffure, 9 rue de Gand (Vieux Lille)
-Dossier : `numero-neuf/` · Tél. 03 20 78 09 72 · Instagram : @numeroneufsignejulia_lille · Planity : oui
+Email : aucun → message Instagram/Facebook · Dossier : `numero-neuf/` · Tél. 03 20 78 09 72 · Instagram : @numeroneufsignejulia_lille · Planity : oui
 
 **Objet :** Numéro neuf — une vitrine en ligne à la hauteur de vos balayages
 
@@ -88,7 +93,7 @@ replikfr@gmail.com
 ---
 
 ## 3. Traiteur Lecomte Père et Fils — boucherie-traiteur, 172 rue du Faubourg de Douai
-Dossier : `traiteur-lecomte/` · Tél. 03 20 52 78 54 · Facebook : m.facebook.com/traiteurlecomte
+Email : **traiteur.lecomte.frederic@orange.fr** · Dossier : `traiteur-lecomte/` · Tél. 03 20 52 78 54 · Facebook : m.facebook.com/traiteurlecomte
 
 **Objet :** Lecomte Père et Fils — vos commandes de fêtes en ligne
 
@@ -128,17 +133,17 @@ replikfr@gmail.com
 ---
 
 ## 4. Autoworks TD — garage, 33 rue Victor Tilmant
-Dossier : `autoworks-td/` · Tél. 03 66 19 18 74 · Facebook : oui
+Email : aucun → formulaire de contact de autoworks.fr · Dossier : `autoworks-td/` · Tél. 03 66 19 18 74 · Site actuel : autoworks.fr
 
-**Objet :** Autoworks TD — des demandes de devis directement depuis Google
+**Objet :** Autoworks TD — une nouvelle version de votre site
 
 Bonjour Monsieur,
 
 Réplik accompagne les commerces de proximité dans leur présence en ligne.
 
-Votre garage a une note de 5/5 sur 55 avis Google : vos clients sont visiblement très satisfaits. Mais quand un automobiliste lillois cherche « garage freins Lille » ou « vidange Lille », il tombe sur les garages qui ont un site, et Autoworks TD n'en a pas encore.
+Votre garage a une note de 5/5 sur 55 avis Google : vos clients sont visiblement très satisfaits. Votre site actuel ne le montre pas encore assez : quand un automobiliste lillois compare les garages, c'est la première impression qui le décide.
 
-Nous avons réalisé une maquette de ce que pourrait être votre site :
+Nous avons imaginé une nouvelle version de votre site, plus moderne et pensée pour le téléphone :
 
 👉 [lien de la maquette]
 
@@ -168,7 +173,7 @@ replikfr@gmail.com
 ---
 
 ## 5. Le Saj Traiteur Libanais — Halles de Wazemmes
-Dossier : `le-saj/` · Tél. 07 61 30 84 73 · Instagram : @saj.libanais.lille
+Email : aucun → message Instagram/Facebook · Dossier : `le-saj/` · Tél. 07 61 30 84 73 · Instagram : @saj.libanais.lille
 
 **Objet :** Le Saj — vos plateaux traiteur commandés en ligne
 
