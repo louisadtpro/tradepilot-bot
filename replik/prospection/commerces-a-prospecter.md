@@ -23,6 +23,16 @@ Un commerce n'est retenu que s'il coche les 3 cases :
 | Garage Autos Lillois | Garage | 76 Rue Jean Jaurès, 59000 | 07 51 26 12 43 | — | rien |
 | JAK Traiteur | Traiteur | 70 Pass. de l'Internationale, 59000 | 06 59 65 02 18 | 5,0 (2) | rien |
 
+## 🆕 Nouveaux prospects avec email (03/12) — prêts pour une maquette
+
+| Commerce | Activité | Adresse | Tél. | Avis | Email (source) | En ligne |
+|---|---|---|---|---|---|---|
+| ⭐ Fleuriste Yannick Ferrez | Fleuriste (2 boutiques) | 122 Rue du Fbg de Roubaix, 59800 (+ 81 Rue Léon Gambetta) | 03 20 56 73 99 | 4,4 (102) / 4,5 (130) | yf.le.fleuriste@gmail.com (fiche annuaire, à côté de sa page Facebook) | Facebook + annuaires seulement |
+| ⭐ Fam'us Coiffeurs Designers | Coiffure | 11 Rue Nicolas Leblanc, 59000 | 03 62 10 33 32 | Planity 5,0 (679) | famuslille@gmail.com ([iCoiffeur](https://icoiffeur.fr/59/lille/fam-us-24cn)) | Planity + facebook.com/famuslille |
+| ⭐ Design Hair | Coiffure mixte (Vieux Lille) | 83 Rue d'Angleterre, 59000 | 07 81 23 66 45 | Planity 4,9 (395) | lemarc59@gmail.com ([iCoiffeur](https://icoiffeur.fr/59/lille/design-hair-2p3e)) | Planity seulement |
+
+Écartés pendant la recherche (ont déjà un site ou fermés) : Flawless Hair, Au Dipladenia, Carte Blanche (fermé 09/2025), Experience Coiffure, New Barb'Hair, L'Atelier de Cristina, Vangar Coiffure.
+
 ## Vérifiés sans site (03/12)
 Anne So' Chic, Numéro neuf, Traiteur Lecomte, Le Saj, Bgautos : recherche web + test du domaine. Exclus : Autoworks TD (autoworks.fr), Mon Fleuriste rue du Molinel (mon-fleuriste-lille.com).
 
