@@ -3,6 +3,12 @@
 Source : fiches Google Maps (recherche du 03/12/2026). On garde les commerces **sans site**, ou avec seulement Facebook/Instagram.
 ⚠️ Maps ne donne pas les emails. On les trouve sur la page Facebook/Instagram (« À propos »), sur Pages Jaunes ou sur societe.com.
 
+## ✅ Règles avant de faire une maquette (obligatoire)
+Un commerce n'est retenu que s'il coche les 3 cases :
+1. **Pas de site internet** : vérifié par une recherche web et un test des domaines probables. Un ancien domaine qui ne répond plus compte comme « pas de site ».
+2. **Une adresse email publique trouvée** (Facebook « À propos », Pages Jaunes, annuaires…), notée avec sa source. Pas d'email = pas de maquette, même si le commerce est bien noté.
+3. **Hors Calais**, avec de bons avis Google.
+
 ## Lille
 
 | Commerce | Activité | Adresse | Tél. | Avis Google | En ligne |
