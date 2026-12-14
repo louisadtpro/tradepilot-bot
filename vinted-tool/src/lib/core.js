@@ -43,6 +43,8 @@
       autoReply: false,     // répondre seul aux messages des acheteurs (sinon : suggestions à la demande)
     },
     // Blocs de texte à insérer dans les annonces
+    // Bordereaux : format d'impression, zone à garder, légende « 1/3 · article · acheteur »
+    labels: { layout: "thermal", region: "full", caption: true },
     listingTemplates: [
       { name: "Fin d'annonce", body: "📦 Envoi rapide et soigné sous 24-48h\n💸 Réduction sur les lots, n'hésite pas à regrouper tes achats\n❓ Une question ? Écris-moi !" },
     ],

@@ -258,9 +258,10 @@
   let shipSel = null;      // ids cochés (null = sélection par défaut)
   let shipResult = null;   // { url, count, failed }
   let shipBusy = "";
-  let perSheet = 1;
   async function viewShipping(body) {
-    const pending = await root.VP.labels.pendingShipments();
+    const { LAYOUTS, REGIONS, captionOf } = root.VP.labels;
+    const [pending, s] = await Promise.all([root.VP.labels.pendingShipments(), store.getSettings()]);
+    const prefs = s.labels;
     if (shipSel === null) shipSel = new Set(pending.filter((s) => !s.labelPrintedAt).map((s) => String(s.id)));
     const list = el("div", { class: "items" }, pending.map((s) => el("label", { class: "ship" },
       el("input", { type: "checkbox", checked: shipSel.has(String(s.id)), onchange: (e) => { e.target.checked ? shipSel.add(String(s.id)) : shipSel.delete(String(s.id)); } }),
@@ -279,12 +280,13 @@
       shipBusy = "Préparation…";
       render();
       try {
-        const r = await root.VP.labels.buildPdf(chosen, { perSheet, onProgress: (i, n) => {
+        const r = await root.VP.labels.buildPdf(chosen, { ...prefs, onProgress: (i, n) => {
           shipBusy = `Bordereau ${i + 1} / ${n}…`;
           const b = panel.querySelector(".btn.primary");
           if (b && tab === "shipping") b.textContent = "⏳ " + shipBusy;
         } });
-        shipResult = { url: r.bytes ? URL.createObjectURL(new Blob([r.bytes], { type: "application/pdf" })) : null, count: r.ok.length, failed: r.failed };
+        shipResult = { url: r.bytes ? URL.createObjectURL(new Blob([r.bytes], { type: "application/pdf" })) : null, count: r.ok.length, failed: r.failed,
+          order: r.ok.map((o) => captionOf(o.sale, o.n - 1, r.ok.length)) };
         for (const f of r.failed) await store.log("error", `Bordereau « ${f.sale.title} » : ${f.error}`);
         if (r.ok.length) await store.log("ok", `${r.ok.length} bordereau(x) prêt(s) à imprimer`);
         shipSel = null;
@@ -299,7 +301,8 @@
       el("p", { class: "muted" }, "Récupère les bordereaux de tes ventes à expédier et les réunit dans un seul PDF, prêt à imprimer."),
       shipResult && shipResult.url ? el("a", { class: "btn primary big", href: shipResult.url, target: "_blank", rel: "noopener", download: `bordereaux-${new Date().toISOString().slice(0, 10)}.pdf` },
         `📄 Ouvrir le PDF (${shipResult.count} bordereau${shipResult.count > 1 ? "x" : ""})`) : null,
-      shipResult && shipResult.url ? el("p", { class: "muted" }, "Sur iPad : ouvre le PDF, puis Partager ⎋ > Imprimer.") : null,
+      shipResult && shipResult.url ? el("p", { class: "muted" }, "Sur iPad : ouvre le PDF, puis Partager > Imprimer (ou l'app de ton imprimante thermique). Ordre dans le PDF :") : null,
+      shipResult && shipResult.order && shipResult.order.length ? el("ol", { class: "order" }, shipResult.order.map((t) => el("li", {}, t.replace(/^\d+\/\d+\s+·\s+/, "")))) : null,
       shipResult && shipResult.failed.length ? el("div", { class: "hint" }, `⚠ ${shipResult.failed.length} échec(s) :`,
         shipResult.failed.map((f) => el("div", {}, `• ${f.sale.title} : ${f.error}`))) : null,
       pending.length
@@ -309,10 +312,16 @@
             el("span", { class: "muted" }, `${pending.length} vente(s) à expédier`)),
            list]
         : el("p", { class: "hint" }, "Aucune vente en attente d'envoi. Si tu viens de vendre, synchronise tes ventes."),
-      el("label", { class: "field" }, "Mise en page",
-        el("select", { onchange: (e) => (perSheet = Number(e.target.value)) },
-          [[1, "1 bordereau par page (format d'origine)"], [2, "2 par feuille A4"], [4, "4 par feuille A4"]].map(([v, t]) =>
-            el("option", { value: v, selected: v === perSheet }, t)))),
+      settingsRow([
+        el("label", { class: "field" }, "Format d'impression",
+          el("select", { onchange: (e) => store.saveSettings({ labels: { layout: e.target.value } }) },
+            Object.entries(LAYOUTS).map(([v, o]) => el("option", { value: v, selected: v === prefs.layout }, o.label)))),
+        el("label", { class: "field" }, "Partie du PDF Vinted à garder",
+          el("select", { onchange: (e) => store.saveSettings({ labels: { region: e.target.value } }) },
+            Object.entries(REGIONS).map(([v, o]) => el("option", { value: v, selected: v === prefs.region }, o.label)))),
+      ]),
+      checkField("Écrire l'article et l'acheteur sous chaque bordereau", prefs.caption, (v) => store.saveSettings({ labels: { caption: v } })),
+      el("p", { class: "muted" }, "Si le bordereau sort tout petit avec beaucoup de blanc, c'est que Vinted le place dans un coin d'une page A4 : choisis la partie à garder (ex. « Quart haut gauche »)."),
       go,
       el("button", { class: "btn small", disabled: !!jobs.state.running, onclick: async () => {
         flash("Synchronisation des ventes…");

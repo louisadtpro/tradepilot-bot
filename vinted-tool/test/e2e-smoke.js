@@ -184,12 +184,14 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   await shadow(".fab").click();
   await shadow(".tab", { hasText: "Envois" }).click();
   assert((await shadow(".ship").count()) === 3, "3 ventes à expédier : " + (await shadow(".ship").count()));
-  await shadow("select").selectOption("4");
+  await shadow("select").first().selectOption("thermal");
   await shadow("button", { hasText: "Préparer" }).click();
   const pdfLink = shadow("a", { hasText: "Ouvrir le PDF" });
   await pdfLink.waitFor({ timeout: 20000 });
   assert(/2 bordereaux/.test(await pdfLink.textContent()), "2 bordereaux : " + (await pdfLink.textContent()));
   assert(/1 échec/.test(await shadow(".hint").first().textContent()), "échec signalé pour la vente sans bordereau");
+  const order = await shadow(".order li").allTextContents();
+  assert(order.length === 2 && order.every((t) => /EUR/.test(t)), "liste des bordereaux dans l'ordre : " + order);
   if (process.env.SHOT6) await page.screenshot({ path: process.env.SHOT6 });
   const pdfInfo = await page.evaluate(async () => {
     const a = document.getElementById("vintpilot-host").shadowRoot.querySelector("a.big");
