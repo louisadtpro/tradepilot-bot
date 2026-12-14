@@ -65,4 +65,16 @@ const sellPage = `<!doctype html><html><head><meta name="csrf-token" content="to
 <input name="title"><textarea name="description"></textarea><input name="price">
 <script>window.__x = {"current_user":{"id":42}}</script></body></html>`;
 
-module.exports = { anthropic, aiCalls, solidPng, sellPage };
+/** Faux bordereau PDF (format A6 paysage, comme un bordereau Mondial Relay) */
+async function labelPdf(name) {
+  const { PDFDocument, StandardFonts } = require("pdf-lib");
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([420, 298]);
+  const font = await doc.embedFont(StandardFonts.HelveticaBold);
+  page.drawRectangle({ x: 10, y: 10, width: 400, height: 278, borderWidth: 3 });
+  page.drawText("BORDEREAU " + name, { x: 30, y: 200, size: 24, font });
+  page.drawText("||| |||| | ||| || |||| ||", { x: 30, y: 120, size: 30, font });
+  return Buffer.from(await doc.save());
+}
+
+module.exports = { anthropic, aiCalls, solidPng, sellPage, labelPdf };

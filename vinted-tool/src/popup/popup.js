@@ -1,6 +1,6 @@
 const { store } = globalThis.VP;
 const VINTED = /^https:\/\/www\.vinted\.(fr|be|es|it|de|nl|co\.uk)\//;
-const LABELS = { republish: "repubs", favMessage: "messages", offer: "offres", ai: "appels IA", aiReply: "réponses IA", postSale: "après-vente" };
+const LABELS = { republish: "repubs", favMessage: "messages", offer: "offres", ai: "appels IA", aiReply: "réponses IA", postSale: "après-vente", label: "bordereaux" };
 
 async function init() {
   const [q, s] = await Promise.all([store.today(), store.getSettings()]);

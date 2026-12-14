@@ -12,7 +12,7 @@ const fs = require("fs");
 
 const EXT = path.resolve(__dirname, "..");
 const { api, calls, PNG, page404, demoOrders, notifPage } = require("./mock-vinted");
-const { anthropic, aiCalls, solidPng, sellPage } = require("./mock-anthropic");
+const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-anthropic");
 
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vp-"));
@@ -24,6 +24,7 @@ const { anthropic, aiCalls, solidPng, sellPage } = require("./mock-anthropic");
   await ctx.route("https://images.example/photo1.png", (r) => r.fulfill({ status: 200, contentType: "image/png", body: solidPng(300, 300) }));
   await ctx.route("https://images.example/a.jpg", (r) => r.fulfill({ status: 200, contentType: "image/png", body: PNG }));
   await ctx.route("https://api.anthropic.com/**", anthropic);
+  await ctx.route("https://labels.example/**", async (r) => r.fulfill({ status: 200, contentType: "application/pdf", body: await labelPdf(r.request().url().split("/").pop()) }));
   await ctx.route("https://www.vinted.fr/**", (route) => {
     const u = new URL(route.request().url());
     if (u.pathname.startsWith("/api/")) return api(route);
@@ -176,6 +177,29 @@ const { anthropic, aiCalls, solidPng, sellPage } = require("./mock-anthropic");
   await first.locator('input[data-f="purchasePrice"]').fill("5");
   await first.locator('input[data-f="purchasePrice"]').press("Tab");
   await dash.waitForFunction(() => /€/.test(document.querySelector("#salesTable tr[data-id] td:nth-child(8)").textContent));
+  // ───── Bordereaux en un clic : 3 ventes à expédier, dont une sans bordereau ─────
+  await page.bringToFront();
+  await page.goto("https://www.vinted.fr/");
+  await page.waitForSelector("#vintpilot-host", { state: "attached" });
+  await shadow(".fab").click();
+  await shadow(".tab", { hasText: "Envois" }).click();
+  assert((await shadow(".ship").count()) === 3, "3 ventes à expédier : " + (await shadow(".ship").count()));
+  await shadow("select").selectOption("4");
+  await shadow("button", { hasText: "Préparer" }).click();
+  const pdfLink = shadow("a", { hasText: "Ouvrir le PDF" });
+  await pdfLink.waitFor({ timeout: 20000 });
+  assert(/2 bordereaux/.test(await pdfLink.textContent()), "2 bordereaux : " + (await pdfLink.textContent()));
+  assert(/1 échec/.test(await shadow(".hint").first().textContent()), "échec signalé pour la vente sans bordereau");
+  if (process.env.SHOT6) await page.screenshot({ path: process.env.SHOT6 });
+  const pdfInfo = await page.evaluate(async () => {
+    const a = document.getElementById("vintpilot-host").shadowRoot.querySelector("a.big");
+    const bytes = new Uint8Array(await (await fetch(a.href)).arrayBuffer());
+    return { head: String.fromCharCode(...bytes.slice(0, 5)), size: bytes.length };
+  });
+  assert(pdfInfo.head === "%PDF-" && pdfInfo.size > 1000, "PDF fusionné : " + JSON.stringify(pdfInfo));
+  const printed = await sw.evaluate(() => chrome.storage.local.get("sales").then(({ sales }) => sales.filter((x) => x.labelPrintedAt).length));
+  assert(printed === 2, "ventes marquées imprimées : " + printed);
+
   if (process.env.SHOT3) await dash.screenshot({ path: process.env.SHOT3 });
   await dash.click('nav button[data-view="overview"]');
   await dash.selectOption("#period", "year");

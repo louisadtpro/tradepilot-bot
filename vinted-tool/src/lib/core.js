@@ -174,7 +174,7 @@
   }
 
   // Champs saisis par l'utilisateur ou par VintPilot, jamais écrasés par une synchro
-  const USER_SALE_FIELDS = ["purchasePrice", "extraCosts", "note", "manual", "thanked", "reviewAsked", "completedSeenAt"];
+  const USER_SALE_FIELDS = ["purchasePrice", "extraCosts", "note", "manual", "thanked", "reviewAsked", "completedSeenAt", "labelPrintedAt"];
 
   /** Fusionne des ventes synchronisées avec les existantes sans écraser prix d'achat / frais / notes saisis */
   function mergeSales(existing, incoming) {

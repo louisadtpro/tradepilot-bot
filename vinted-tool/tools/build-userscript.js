@@ -67,6 +67,8 @@ globalThis.VP.panelCss = ${JSON.stringify(read("src/content/panel.css"))};
 ${read("src/lib/core.js")}
 ${read("src/lib/store.js")}
 ${read("src/lib/vinted-api.js")}
+${read("src/lib/pdf-lib.bundle.js")}
+${read("src/lib/labels.js")}
 ${read("src/lib/anthropic.bundle.js")}
 ${read("src/lib/ai-core.js")}
 ${read("src/lib/ai.js")}

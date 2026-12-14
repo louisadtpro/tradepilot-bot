@@ -25,6 +25,8 @@
     sendOffer: (tid) => `/api/v2/transactions/${tid}/offers`,
     acceptOfferRequest: (tid, oid) => `/api/v2/transactions/${tid}/offer_requests/${oid}/accept`,
     rejectOfferRequest: (tid, oid) => `/api/v2/transactions/${tid}/offer_requests/${oid}/reject`,
+    transaction: (tid) => `/api/v2/transactions/${tid}`,
+    labelUrl: (sid) => `/api/v2/shipments/${sid}/label_url`,
     soldOrders: (page) => learnedPath("soldOrders", page) || `/api/v2/my_orders?type=sold&status=all&per_page=50&page=${page}`,
   };
 
@@ -34,6 +36,7 @@
    * et retient celles des notifications et des ventes pour les réutiliser. */
   const LEARN = {
     notifications: /\/api\/[^?]*notification/i,
+    label: /\/api\/[^?]*label/i,
     soldOrders: /\/api\/[^?]*(my_orders|orders)[^?]*\?.*sold|\/api\/[^?]*sold[^?]*(orders|transactions)/i,
   };
   let learned = {};
@@ -54,11 +57,13 @@
       if (!seenApi.includes(short)) { seenApi.unshift(short); seenApi.length = Math.min(seenApi.length, 40); }
       for (const [kind, re] of Object.entries(LEARN)) {
         if (!re.test(path)) continue;
-        const tpl = path.replace(/([?&]page=)\d+/, "$1{page}");
+        const tpl = path.replace(/([?&]page=)\d+/, "$1{page}")
+          .replace(/(shipments\/)\d+/, "$1{sid}").replace(/(transactions\/)\d+/, "$1{tid}");
+        if (kind === "label" && !/\{(sid|tid)\}/.test(tpl)) continue;
         if (learned[kind] === tpl) continue;
         learned[kind] = tpl;
         root.VP.store.set("learnedEndpoints", learned);
-        root.VP.store.log("ok", `Adresse apprise (${kind === "notifications" ? "notifications" : "ventes"}) : ${tpl}`);
+        root.VP.store.log("ok", `Adresse apprise (${({ notifications: "notifications", soldOrders: "ventes", label: "bordereaux" })[kind]}) : ${tpl}`);
       }
     }
   }
@@ -415,6 +420,71 @@
     return out;
   }
 
+  /* ───────── Bordereaux d'envoi ───────── */
+
+  /** Cherche dans une réponse l'adresse d'un bordereau (clé contenant « label », ou lien .pdf) */
+  function findLabelUrl(obj, depth = 0) {
+    if (!obj || typeof obj !== "object" || depth > 4) return null;
+    for (const [k, v] of Object.entries(obj)) {
+      if (typeof v === "string" && /^(https?:\/\/|\/)/.test(v) && (/label|bordereau/i.test(k) || /\.pdf(\?|$)/i.test(v))) return v;
+    }
+    for (const v of Object.values(obj)) {
+      const found = findLabelUrl(v, depth + 1);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  /** Adresse du bordereau d'une vente (id de transaction) */
+  async function shippingLabelUrl(tid) {
+    const data = await call("GET", ENDPOINTS.transaction(tid));
+    const t = (data && (data.transaction || data)) || {};
+    const sh = t.shipment || {};
+    const sid = sh.id || t.shipment_id || null;
+    let url = findLabelUrl(sh);
+    const candidates = [];
+    if (learned.label && (sid || !learned.label.includes("{sid}"))) candidates.push(learned.label.replace("{sid}", sid).replace("{tid}", tid));
+    if (sid) candidates.push(ENDPOINTS.labelUrl(sid));
+    candidates.push(`/api/v2/transactions/${tid}/shipment`);
+    let lastErr = null;
+    for (const c of candidates) {
+      if (url) break;
+      try {
+        url = findLabelUrl(await call("GET", c));
+      } catch (e) {
+        if (e.status !== 404) lastErr = e;
+      }
+    }
+    if (!url) {
+      throw new Error(lastErr ? lastErr.message
+        : "bordereau pas encore disponible (choisis le mode d'envoi sur Vinted) ou adresse inconnue : ouvre une fois un bordereau sur Vinted pour que VintPilot l'apprenne");
+    }
+    return url;
+  }
+
+  /** Télécharge le PDF d'un bordereau (suit un éventuel JSON intermédiaire) */
+  async function downloadLabel(url) {
+    for (let hop = 0; hop < 2; hop++) {
+      const sameOrigin = url.startsWith("/") || url.startsWith(location.origin);
+      let blob;
+      try {
+        const res = await fetch(url, { credentials: sameOrigin ? "include" : "omit" });
+        if (!res.ok) throw Object.assign(new Error(`bordereau → ${res.status}`), { status: res.status });
+        blob = await res.blob();
+      } catch (e) {
+        if (sameOrigin || !root.VP.fetchBlob || e.status) throw e;
+        blob = await root.VP.fetchBlob(url);
+      }
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      if (String.fromCharCode(...bytes.slice(0, 5)) === "%PDF-") return bytes;
+      let next = null;
+      try { next = findLabelUrl(JSON.parse(new TextDecoder().decode(bytes))); } catch (_) {}
+      if (!next) throw new Error("le fichier reçu n'est pas un PDF");
+      url = next;
+    }
+    throw new Error("bordereau introuvable");
+  }
+
   /* ───────── Conversations (assistant IA) ───────── */
 
   /** Conversation normalisée : messages texte avec leur auteur (acheteur / vendeur) */
@@ -476,6 +546,7 @@
     recentFavorites, openConversation, sendMessage, sendOffer,
     pendingOffers, acceptOffer, rejectOffer, listSoldOrders,
     getConversation, inboxConversations, itemDetails,
+    shippingLabelUrl, downloadLabel,
     learned: () => ({ ...learned }), seenApi: () => seenApi.slice(),
     forget: async () => { learned = {}; await root.VP.store.set("learnedEndpoints", {}); },
   };

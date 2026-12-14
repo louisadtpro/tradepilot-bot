@@ -43,6 +43,13 @@ function api(route) {
   if (p === "/api/v2/conversations/600") return json({ conversation: { id: 600, opposite_user: { login: "paul" }, transaction: { id: 900, item_title: "Jean slim", item_price: { amount: "20.0" } }, messages: [{ entity_type: "offer_request_message", entity: { offer_request_id: 31, price: { amount: "15.0", currency_code: "EUR" }, status: "pending" } }] } });
   if (p === "/api/v2/transactions/900/offer_requests/31/reject") return json({ ok: 1 });
   if (p === "/api/v2/transactions/900/offers") return json({ ok: 1 });
+  // Bordereaux : transaction → envoi → lien du PDF (la vente 5003 n'a pas encore de bordereau)
+  let m;
+  if ((m = p.match(/^\/api\/v2\/transactions\/(50\d\d)$/))) return json({ transaction: { id: Number(m[1]), shipment: { id: 4000 + Number(m[1]) } } });
+  if ((m = p.match(/^\/api\/v2\/shipments\/(\d+)\/label_url$/))) {
+    if (m[1] === "9003") return route.fulfill({ status: 404, body: "{}" });
+    return json({ label_url: `https://labels.example/${m[1]}.pdf` });
+  }
   if (p === "/api/v2/my_orders") {
     const page = Number(url.searchParams.get("page"));
     const all = demoOrders();
@@ -65,7 +72,7 @@ function demoOrders() {
       transaction_id: 5000 + i,
       title: titles[i % titles.length],
       price: { amount: String((8 + Math.round(rnd() * 50))) + ".0", currency_code: "EUR" },
-      status: i % 17 === 0 ? "Commande annulée" : "Commande terminée",
+      status: i % 17 === 0 ? "Commande annulée" : [1, 2, 3].includes(i) ? "En attente d'envoi" : "Commande terminée",
       date: d.toISOString(),
       conversation_id: 7000 + i,
     });

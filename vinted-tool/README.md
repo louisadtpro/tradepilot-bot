@@ -18,6 +18,7 @@ Aucune limite d'usage, aucun compte ni abonnement : tout reste dans ton navigate
 | 💬 **Réponses rapides** | Modèles de message insérés en un clic dans la conversation ouverte. |
 | 🤖 **Assistant IA (réponses)** | Onglet 💬 Messages. **✨ Suggérer une réponse** : l'IA lit la conversation ouverte et la fiche de l'article, puis écrit une réponse dans la zone de saisie ; tu relis et tu envoies. **Mode automatique** (optionnel) : répond seule aux messages non lus. Elle laisse la main (et l'écrit dans le journal) pour un litige, un colis, une demande de remise hors de tes règles ou une info qu'elle n'a pas. Les messages avec une offre en attente sont laissés au module Offres. |
 | 📝 **Aide à la mise en ligne** | Onglet 📝 Annonce, sur le formulaire « Vendre » de Vinted : à partir de tes photos et de quelques notes, l'IA rédige le titre, la description (avec hashtags) et propose un prix, une catégorie, une taille et un état. **⤵ Remplir le formulaire** les met dans les champs de Vinted. Blocs de texte réutilisables (envoi, lots…) à ajouter d'un clic à la description. |
+| 📦 **Bordereaux en un clic** | Onglet 📦 Envois : liste les ventes à expédier, récupère leurs bordereaux et les réunit dans **un seul PDF** prêt à imprimer, au format d'origine ou à 2 ou 4 par feuille A4. Les ventes déjà imprimées sont marquées. Sur iPad : ouvre le PDF puis Partager > Imprimer. |
 | 🎁 **Messages après vente** | Un remerciement dès qu'un article est vendu, puis une demande d'avis N heures après la fin de la commande (24 h par défaut). Seules les ventes faites après l'activation sont concernées, et chaque message n'est envoyé qu'une fois. Vérifié lors de la synchro des ventes (toutes les 30 min). |
 | 📋 **Journal** | Chaque action est journalisée. Pas de limite par jour. Le délai aléatoire entre deux actions (25 à 75 s par défaut, réglable dès 1 s) sert seulement à ne pas se faire repérer par Vinted. Bouton Arrêter. |
 | 📊 **Tableau de bord** | Page de l'extension (popup > Tableau de bord). **Vue d'ensemble** : CA, marge, nombre de ventes, panier moyen, graphique CA et marge sur 12 mois, articles à republier. **Ventes** : toutes tes ventes Vinted synchronisées, avec prix d'achat, frais et notes saisis dans le tableau, ventes manuelles et export CSV. **Stock** : articles en ligne, prix d'achat (reporté sur la vente quand l'article part), marge potentielle, âge, favoris et vues. **Activité** : republications, messages et offres sur 30 jours, plus le journal. |
@@ -84,11 +85,11 @@ NODE_PATH=$(npm root -g) npm run test:ipad # version script, en émulation iPad 
   et la liste des ventes (`soldOrders`).
 - **Conditions d'utilisation de Vinted.** L'automatisation peut aller contre les CGU de Vinted et entraîner une restriction du compte.
   Si tu baisses beaucoup les délais, le risque augmente. Teste d'abord sur un compte secondaire.
-- **Adresses apprises.** Si les favoris ou la synchro des ventes échouent (404, 401), ouvre une fois la page correspondante sur Vinted (la cloche 🔔 des notifications, ou Mes commandes > Vendus) : VintPilot repère l'adresse que le site utilise et la réutilise. Journal > 🔧 Diagnostic montre les adresses apprises et celles vues sur la page.
+- **Adresses apprises.** Si les favoris, la synchro des ventes ou les bordereaux échouent (404, 401), ouvre une fois la page correspondante sur Vinted (la cloche 🔔 des notifications, Mes commandes > Vendus, ou un bordereau depuis une commande) : VintPilot repère l'adresse que le site utilise et la réutilise. Journal > 🔧 Diagnostic montre les adresses apprises et celles vues sur la page.
 - Si l'identifiant de membre n'est pas détecté, renseigne-le dans les options.
 - **Formulaire « Vendre ».** Le remplissage cherche les champs `title`, `description` et `price`. Si Vinted les nomme autrement, le texte est copié dans le presse-papiers ; les sélecteurs sont dans `FORM` (`src/content/panel.js`).
 - **Réponses automatiques par IA.** L'IA peut se tromper : commence par les suggestions manuelles, et n'active le mode automatique qu'une fois ton profil de vendeur bien rempli.
 
 ## Prochaines étapes possibles
 
-Planification des publications, bordereaux PDF.
+Planification des publications.

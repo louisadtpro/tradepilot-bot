@@ -39,6 +39,7 @@
     ["offers", "💸 Offres"],
     ["replies", "💬 Messages"],
     ["listing", "📝 Annonce"],
+    ["shipping", "📦 Envois"],
     ["journal", "📋 Journal"],
   ];
   let tab = "republish";
@@ -69,7 +70,7 @@
       status,
       body,
     );
-    const views = { republish: viewRepublish, favorites: viewFavorites, offers: viewOffers, replies: viewReplies, listing: viewListing, journal: viewJournal };
+    const views = { republish: viewRepublish, favorites: viewFavorites, offers: viewOffers, replies: viewReplies, listing: viewListing, shipping: viewShipping, journal: viewJournal };
     try {
       await views[tab](body);
     } catch (e) {
@@ -253,6 +254,75 @@
     } else copy(value);
   }
 
+  /* ───────── Bordereaux en un clic ───────── */
+  let shipSel = null;      // ids cochés (null = sélection par défaut)
+  let shipResult = null;   // { url, count, failed }
+  let shipBusy = "";
+  let perSheet = 1;
+  async function viewShipping(body) {
+    const pending = await root.VP.labels.pendingShipments();
+    if (shipSel === null) shipSel = new Set(pending.filter((s) => !s.labelPrintedAt).map((s) => String(s.id)));
+    const list = el("div", { class: "items" }, pending.map((s) => el("label", { class: "ship" },
+      el("input", { type: "checkbox", checked: shipSel.has(String(s.id)), onchange: (e) => { e.target.checked ? shipSel.add(String(s.id)) : shipSel.delete(String(s.id)); } }),
+      s.thumb ? el("img", { src: s.thumb, alt: "" }) : el("span", { class: "noimg" }),
+      el("span", {}, s.title, el("small", {}, [
+        s.buyer && `pour ${s.buyer}`,
+        new Date(s.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }),
+        s.labelPrintedAt ? "✅ déjà imprimé" : "",
+      ].filter(Boolean).join(" · "))))));
+
+    const go = el("button", { class: "btn primary", disabled: !!shipBusy || !pending.length, onclick: async () => {
+      const chosen = pending.filter((s) => shipSel.has(String(s.id)));
+      if (!chosen.length) return flash("Coche au moins une vente");
+      if (shipResult && shipResult.url) URL.revokeObjectURL(shipResult.url);
+      shipResult = null;
+      shipBusy = "Préparation…";
+      render();
+      try {
+        const r = await root.VP.labels.buildPdf(chosen, { perSheet, onProgress: (i, n) => {
+          shipBusy = `Bordereau ${i + 1} / ${n}…`;
+          const b = panel.querySelector(".btn.primary");
+          if (b && tab === "shipping") b.textContent = "⏳ " + shipBusy;
+        } });
+        shipResult = { url: r.bytes ? URL.createObjectURL(new Blob([r.bytes], { type: "application/pdf" })) : null, count: r.ok.length, failed: r.failed };
+        for (const f of r.failed) await store.log("error", `Bordereau « ${f.sale.title} » : ${f.error}`);
+        if (r.ok.length) await store.log("ok", `${r.ok.length} bordereau(x) prêt(s) à imprimer`);
+        shipSel = null;
+      } catch (e) {
+        shipResult = { url: null, count: 0, failed: [{ sale: { title: "—" }, error: e.message }] };
+      }
+      shipBusy = "";
+      render();
+    } }, shipBusy ? "⏳ " + shipBusy : `🖨 Préparer ${shipSel.size || ""} bordereau(x)`.replace("  ", " "));
+
+    add(body,
+      el("p", { class: "muted" }, "Récupère les bordereaux de tes ventes à expédier et les réunit dans un seul PDF, prêt à imprimer."),
+      shipResult && shipResult.url ? el("a", { class: "btn primary big", href: shipResult.url, target: "_blank", rel: "noopener", download: `bordereaux-${new Date().toISOString().slice(0, 10)}.pdf` },
+        `📄 Ouvrir le PDF (${shipResult.count} bordereau${shipResult.count > 1 ? "x" : ""})`) : null,
+      shipResult && shipResult.url ? el("p", { class: "muted" }, "Sur iPad : ouvre le PDF, puis Partager ⎋ > Imprimer.") : null,
+      shipResult && shipResult.failed.length ? el("div", { class: "hint" }, `⚠ ${shipResult.failed.length} échec(s) :`,
+        shipResult.failed.map((f) => el("div", {}, `• ${f.sale.title} : ${f.error}`))) : null,
+      pending.length
+        ? [el("div", { class: "row" },
+            el("button", { class: "btn small", onclick: () => { shipSel = new Set(pending.map((s) => String(s.id))); render(); } }, "Tout"),
+            el("button", { class: "btn small", onclick: () => { shipSel = new Set(); render(); } }, "Aucun"),
+            el("span", { class: "muted" }, `${pending.length} vente(s) à expédier`)),
+           list]
+        : el("p", { class: "hint" }, "Aucune vente en attente d'envoi. Si tu viens de vendre, synchronise tes ventes."),
+      el("label", { class: "field" }, "Mise en page",
+        el("select", { onchange: (e) => (perSheet = Number(e.target.value)) },
+          [[1, "1 bordereau par page (format d'origine)"], [2, "2 par feuille A4"], [4, "4 par feuille A4"]].map(([v, t]) =>
+            el("option", { value: v, selected: v === perSheet }, t)))),
+      go,
+      el("button", { class: "btn small", disabled: !!jobs.state.running, onclick: async () => {
+        flash("Synchronisation des ventes…");
+        try { await jobs.syncSales(); } catch (e) { flash(e.message); }
+        shipSel = null;
+        render();
+      } }, "↻ Synchroniser les ventes"),
+    );
+  }
+
   /* ───────── Aide à la mise en ligne ───────── */
   let draft = null;
   let notesValue = "";
@@ -339,7 +409,7 @@
     const [logs, q, s] = await Promise.all([store.get("logs", []), store.today(), store.getSettings()]);
     body.append(
       el("div", { class: "quotas" }, Object.entries(q).map(([k, v]) =>
-        el("div", { class: "quota" }, el("b", {}, String(v)), el("small", {}, ({ republish: "republications", favMessage: "messages", offer: "offres", ai: "appels IA", aiReply: "réponses IA", postSale: "après-vente" })[k] || k)))),
+        el("div", { class: "quota" }, el("b", {}, String(v)), el("small", {}, ({ republish: "republications", favMessage: "messages", offer: "offres", ai: "appels IA", aiReply: "réponses IA", postSale: "après-vente", label: "bordereaux" })[k] || k)))),
       el("button", { class: "btn small", onclick: () => chrome.runtime.sendMessage({ type: "vp:openDashboard" }) }, "📊 Ouvrir le tableau de bord"),
       settingsRow([
         numberField("Délai min (s)", s.minDelaySec, (v) => store.saveSettings({ minDelaySec: v }), 1, 600),
@@ -359,6 +429,7 @@
     const text = [
       "Notifications : " + (l.notifications || "par défaut (pas encore apprise)"),
       "Ventes : " + (l.soldOrders || "par défaut (pas encore apprise)"),
+      "Bordereaux : " + (l.label || "par défaut (pas encore apprise)"),
       "Appels de Vinted vus sur cette page :", ...(seen.length ? seen : ["(aucun)"]),
     ].join("\n");
     return el("details", { class: "diag" },
