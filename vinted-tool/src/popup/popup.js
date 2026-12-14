@@ -3,12 +3,12 @@ const VINTED = /^https:\/\/www\.vinted\.(fr|be|es|it|de|nl|co\.uk)\//;
 const LABELS = { republish: "repubs", favMessage: "messages", offer: "offres" };
 
 async function init() {
-  const [q, s] = await Promise.all([store.quotas(), store.getSettings()]);
+  const [q, s] = await Promise.all([store.today(), store.getSettings()]);
   const box = document.getElementById("quotas");
   for (const [k, v] of Object.entries(q)) {
     const d = document.createElement("div");
     d.className = "q";
-    d.innerHTML = `<b>${v.limit - v.left}/${v.limit}</b><small>${LABELS[k] || k}</small>`;
+    d.innerHTML = `<b>${v}</b><small>${LABELS[k] || k} auj.</small>`;
     box.append(d);
   }
   const fav = document.getElementById("fav");
@@ -36,6 +36,7 @@ async function init() {
     }
     window.close();
   };
+  document.getElementById("dashboard").onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL("src/dashboard/dashboard.html") });
   document.getElementById("options").onclick = () => chrome.runtime.openOptionsPage();
 }
 

@@ -72,7 +72,6 @@
   let selected = new Set();
   async function viewRepublish(body) {
     const s = await store.getSettings();
-    const q = await store.quotas();
     body.append(el("p", { class: "muted" }, "Chargement du dressing…"));
     const items = await jobs.items();
     const minDays = s.republish.minDaysOnline;
@@ -98,7 +97,7 @@
       render();
     };
     body.replaceChildren(
-      el("p", { class: "muted" }, `${items.length} annonces en ligne · quota restant aujourd'hui : ${q.republish.left}/${q.republish.limit}`),
+      el("p", { class: "muted" }, `${items.length} annonces en ligne`),
       el("div", { class: "row" },
         el("button", { class: "btn small", onclick: () => { selected = new Set(items.map((i) => i.id)); render(); } }, "Tout"),
         el("button", { class: "btn small", onclick: selectOld }, `+ de ${minDays} j`),
@@ -126,7 +125,7 @@
   /* ───────── Favoris ───────── */
   async function viewFavorites(body) {
     const s = await store.getSettings();
-    const q = await store.quotas();
+    const q = await store.today();
     const tpl = el("textarea", { rows: 5 }, s.favorites.template);
     body.append(
       el("p", { class: "muted" }, "Envoie automatiquement un message (et en option une offre) aux personnes qui ajoutent un de tes articles en favori. Variables : {username} {title} {price}."),
@@ -138,7 +137,7 @@
         checkField("Envoyer une offre", s.favorites.sendOffer, (v) => store.saveSettings({ favorites: { sendOffer: v } })),
         numberField("Remise (%)", s.favorites.offerDiscountPct, (v) => store.saveSettings({ favorites: { offerDiscountPct: v } }), 1, 80),
       ]),
-      el("p", { class: "muted" }, `Quota restant aujourd'hui : ${q.favMessage.left}/${q.favMessage.limit} messages · ${q.offer.left}/${q.offer.limit} offres`),
+      el("p", { class: "muted" }, `Aujourd'hui : ${q.favMessage} message(s) · ${q.offer} offre(s) envoyée(s)`),
       el("button", { class: "btn primary", disabled: !!jobs.state.running, onclick: () => {
         jobs.processFavorites({ manual: true });
         tab = "journal";
@@ -197,13 +196,14 @@
 
   /* ───────── Journal ───────── */
   async function viewJournal(body) {
-    const [logs, q, s] = await Promise.all([store.get("logs", []), store.quotas(), store.getSettings()]);
+    const [logs, q, s] = await Promise.all([store.get("logs", []), store.today(), store.getSettings()]);
     body.append(
       el("div", { class: "quotas" }, Object.entries(q).map(([k, v]) =>
-        el("div", { class: "quota" }, el("b", {}, `${v.limit - v.left}/${v.limit}`), el("small", {}, { republish: "republications", favMessage: "messages", offer: "offres" }[k] || k)))),
+        el("div", { class: "quota" }, el("b", {}, String(v)), el("small", {}, ({ republish: "republications", favMessage: "messages", offer: "offres" })[k] || k)))),
+      el("button", { class: "btn small", onclick: () => chrome.runtime.sendMessage({ type: "vp:openDashboard" }) }, "📊 Ouvrir le tableau de bord"),
       settingsRow([
-        numberField("Délai min (s)", s.minDelaySec, (v) => store.saveSettings({ minDelaySec: v }), 5, 600),
-        numberField("Délai max (s)", s.maxDelaySec, (v) => store.saveSettings({ maxDelaySec: v }), 5, 900),
+        numberField("Délai min (s)", s.minDelaySec, (v) => store.saveSettings({ minDelaySec: v }), 1, 600),
+        numberField("Délai max (s)", s.maxDelaySec, (v) => store.saveSettings({ maxDelaySec: v }), 1, 900),
       ]),
       el("div", { class: "logs" }, logs.length ? logs.map((l) =>
         el("div", { class: "log " + l.level }, el("time", {}, new Date(l.t).toLocaleTimeString("fr-FR")), l.text)) : el("p", { class: "muted" }, "Aucune activité pour l'instant.")),

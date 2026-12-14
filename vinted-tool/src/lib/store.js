@@ -1,6 +1,6 @@
-/* VintPilot — stockage chrome.storage.local (réglages, quotas, journal, déjà-traités) */
+/* VintPilot — stockage chrome.storage.local (réglages, statistiques, journal, ventes, déjà-traités) */
 (function (root) {
-  const { DEFAULT_SETTINGS, deepMerge, bumpUsage, quotaLeft } = root.VP.core;
+  const { DEFAULT_SETTINGS, deepMerge, bumpStats, todayKey } = root.VP.core;
   const area = chrome.storage.local;
 
   async function get(key, fallback) {
@@ -18,18 +18,13 @@
     return merged;
   }
 
-  async function canDo(kind) {
-    const [usage, s] = await Promise.all([get("usage", null), getSettings()]);
-    return quotaLeft(usage, kind, s.quotas) > 0;
+  /** Compte une action dans les statistiques (aucune limite) */
+  async function count(kind, n = 1) {
+    await set("stats", bumpStats(await get("stats", {}), kind, new Date(), n));
   }
-  async function consume(kind) {
-    await set("usage", bumpUsage(await get("usage", null), kind));
-  }
-  async function quotas() {
-    const [usage, s] = await Promise.all([get("usage", null), getSettings()]);
-    const out = {};
-    for (const k of Object.keys(s.quotas)) out[k] = { left: quotaLeft(usage, k, s.quotas), limit: s.quotas[k] };
-    return out;
+  async function today() {
+    const stats = await get("stats", {});
+    return { republish: 0, favMessage: 0, offer: 0, ...(stats[todayKey()] || {}) };
   }
 
   async function log(level, text) {
@@ -48,5 +43,5 @@
     await set("seen_" + name, list.slice(-5000));
   }
 
-  root.VP.store = { get, set, getSettings, saveSettings, canDo, consume, quotas, log, seen, markSeen };
+  root.VP.store = { get, set, getSettings, saveSettings, count, today, log, seen, markSeen };
 })(globalThis);

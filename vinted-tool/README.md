@@ -1,7 +1,10 @@
 # ⚡ VintPilot — extension Chrome d'automatisation Vinted
 
-Un panneau intégré à vinted.fr pour automatiser les tâches répétitives d'un vendeur.
+Outil perso : un panneau intégré à vinted.fr pour automatiser les tâches répétitives, et un tableau de bord pour suivre ventes, marge et stock.
+Aucune limite d'usage, aucun compte ni abonnement : tout reste dans ton navigateur (`chrome.storage.local`).
 (Nom provisoire : remplace « VintPilot » dans `manifest.json`, `src/content/panel.js`, `src/popup/` et `src/options/`.)
+
+![Tableau de bord](docs/dashboard.png)
 
 ![Panneau](docs/panel.png) ![Journal](docs/journal.png)
 
@@ -13,9 +16,11 @@ Un panneau intégré à vinted.fr pour automatiser les tâches répétitives d'u
 | 💙 **Messages auto aux favoris** | Toutes les N minutes, lit les notifications « ajouté en favori » et envoie un message personnalisé (`{username}`, `{title}`, `{price}`), plus une offre remisée en option. Chaque personne n'est contactée qu'une fois par article. |
 | 💸 **Offres reçues** | Accepte automatiquement au-dessus d'un seuil (ex. 90 %), fait une contre-offre (ex. 85 %) ou refuse sous un minimum (ex. 60 %). |
 | 💬 **Réponses rapides** | Modèles de message insérés en un clic dans la conversation ouverte. |
-| 📋 **Journal et quotas** | Chaque action est journalisée, avec des quotas par jour et des délais aléatoires entre actions (25 à 75 s par défaut). Bouton Arrêter. Export CSV dans les options. |
+| 📋 **Journal** | Chaque action est journalisée. Pas de limite par jour. Le délai aléatoire entre deux actions (25 à 75 s par défaut, réglable dès 1 s) sert seulement à ne pas se faire repérer par Vinted. Bouton Arrêter. |
+| 📊 **Tableau de bord** | Page de l'extension (popup > Tableau de bord). **Vue d'ensemble** : CA, marge, nombre de ventes, panier moyen, graphique CA et marge sur 12 mois, articles à republier. **Ventes** : toutes tes ventes Vinted synchronisées, avec prix d'achat, frais et notes saisis dans le tableau, ventes manuelles et export CSV. **Stock** : articles en ligne, prix d'achat (reporté sur la vente quand l'article part), marge potentielle, âge, favoris et vues. **Activité** : republications, messages et offres sur 30 jours, plus le journal. |
+| 🔔 **Notifications de vente** | Synchro automatique toutes les 30 min tant qu'un onglet Vinted est ouvert, avec une notification Chrome « Article vendu ! » à chaque nouvelle vente. |
 
-Popup : quotas du jour et interrupteurs des automatisations. Une notification Chrome s'affiche quand un quota est atteint ou qu'aucun onglet Vinted n'est ouvert.
+La marge n'est calculée que sur les ventes dont tu as saisi le prix d'achat. Le nombre de ventes sans prix d'achat est indiqué à côté.
 
 ## Installation (mode développeur)
 
@@ -28,8 +33,8 @@ Les automatisations planifiées (favoris, offres) tournent tant qu'**un onglet V
 ## Tests
 
 ```bash
-npm test                                   # logique (offres, quotas, modèles…)
-NODE_PATH=$(npm root -g) npm run test:e2e  # charge l'extension dans Chromium face à un faux Vinted
+npm test                                   # logique (offres, compta, statistiques…)
+NODE_PATH=$(npm root -g) npm run test:e2e  # extension + tableau de bord dans Chromium face à un faux Vinted
 ```
 
 ## ⚠️ À savoir
@@ -37,12 +42,12 @@ NODE_PATH=$(npm root -g) npm run test:e2e  # charge l'extension dans Chromium fa
 - **API non officielle.** L'extension appelle l'API web interne de Vinted avec ta session. Les chemins sont des
   meilleures estimations, non vérifiées sur le vrai site. Ils sont tous regroupés dans `ENDPOINTS` (`src/lib/vinted-api.js`).
   Si une action échoue, ouvre F12 > Réseau sur vinted.fr, refais l'action à la main et corrige le chemin ou le corps de la requête.
-  Points les plus fragiles : la détection des notifications de favoris (`FAVORITE_ENTRY_TYPES`) et le format des offres reçues.
+  Points les plus fragiles : la détection des notifications de favoris (`FAVORITE_ENTRY_TYPES`), le format des offres reçues
+  et la liste des ventes (`soldOrders`).
 - **Conditions d'utilisation de Vinted.** L'automatisation peut aller contre les CGU de Vinted et entraîner une restriction du compte.
-  Garde des quotas modestes et teste d'abord sur un compte secondaire.
+  Si tu baisses beaucoup les délais, le risque augmente. Teste d'abord sur un compte secondaire.
 - Si l'identifiant de membre n'est pas détecté, renseigne-le dans les options.
 
 ## Prochaines étapes possibles
 
-Dashboard web (comptabilité CA/marge, export, multi-comptes), abonnements Stripe, suggestions de réponse par IA,
-planification des publications, notifications push de vente, bordereaux PDF.
+Suggestions de réponse par IA, planification des publications, bordereaux PDF.

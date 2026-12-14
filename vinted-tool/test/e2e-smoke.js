@@ -45,7 +45,33 @@ function api(route) {
   if (p === "/api/v2/conversations/600") return json({ conversation: { id: 600, opposite_user: { login: "paul" }, transaction: { id: 900, item_title: "Jean slim", item_price: { amount: "20.0" } }, messages: [{ entity_type: "offer_request_message", entity: { offer_request_id: 31, price: { amount: "15.0", currency_code: "EUR" }, status: "pending" } }] } });
   if (p === "/api/v2/transactions/900/offer_requests/31/reject") return json({ ok: 1 });
   if (p === "/api/v2/transactions/900/offers") return json({ ok: 1 });
+  if (p === "/api/v2/my_orders") {
+    const page = Number(url.searchParams.get("page"));
+    const all = demoOrders();
+    return json({ my_orders: all.slice((page - 1) * 50, page * 50), pagination: { total_pages: Math.ceil(all.length / 50) } });
+  }
   return route.fulfill({ status: 404, body: "{}" });
+}
+
+// Historique de ventes fictif sur 12 mois (déterministe)
+function demoOrders() {
+  const titles = ["Veste en jean Levi's", "Robe fleurie", "Baskets blanches", "Pull col roulé", "Sac cabas cuir", "Jean slim noir", "Manteau laine", "T-shirt vintage", "Chemise lin", "Bottines"];
+  const out = [];
+  const now = new Date();
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  for (let i = 0; i < 120; i++) {
+    const daysAgo = Math.floor(rnd() * 360);
+    const d = new Date(now.getTime() - daysAgo * 86400000);
+    out.push({
+      transaction_id: 5000 + i,
+      title: titles[i % titles.length],
+      price: { amount: String((8 + Math.round(rnd() * 50))) + ".0", currency_code: "EUR" },
+      status: i % 17 === 0 ? "Commande annulée" : "Commande terminée",
+      date: d.toISOString(),
+    });
+  }
+  return out.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
 }
 
 (async () => {
@@ -106,6 +132,37 @@ function api(route) {
   await page.waitForTimeout(400);
   if (process.env.SHOT2) await page.screenshot({ path: process.env.SHOT2 });
 
+  // ───── Tableau de bord ─────
+  const extId = new URL(sw.url()).host;
+  const dash = await ctx.newPage();
+  dash.on("pageerror", (e) => console.error("dash pageerror", e));
+  await dash.setViewportSize({ width: 1280, height: 900 });
+  await dash.goto(`chrome-extension://${extId}/src/dashboard/dashboard.html`);
+  await dash.click("#syncBtn");
+  await dash.waitForSelector(".banner.ok", { timeout: 15000 });
+  const bannerText = await dash.textContent("#banner");
+  assert(/120 ventes \(120 nouvelle/.test(bannerText), "synchro : " + bannerText);
+  await dash.selectOption("#period", "all");
+  const kpi = await dash.textContent("#kpis");
+  assert(/Ventes112/.test(kpi.replace(/\s/g, "")), "112 ventes non annulées attendues : " + kpi);
+  // Prix d'achat saisi sur le stock → marge potentielle
+  await dash.click('nav button[data-view="stock"]');
+  await dash.fill('#stockTable tr[data-id="1"] input[data-cost]', "6");
+  await dash.press('#stockTable tr[data-id="1"] input[data-cost]', "Tab");
+  await dash.waitForFunction(() => document.querySelector('#stockTable tr[data-id="1"] td:nth-child(5)').textContent.includes("14,00"));
+  // Prix d'achat sur une vente → marge
+  await dash.click('nav button[data-view="sales"]');
+  const first = dash.locator("#salesTable tr[data-id]").first();
+  await first.locator('input[data-f="purchasePrice"]').fill("5");
+  await first.locator('input[data-f="purchasePrice"]').press("Tab");
+  await dash.waitForFunction(() => /€/.test(document.querySelector("#salesTable tr[data-id] td:nth-child(8)").textContent));
+  if (process.env.SHOT3) await dash.screenshot({ path: process.env.SHOT3 });
+  await dash.click('nav button[data-view="overview"]');
+  await dash.selectOption("#period", "year");
+  await dash.hover("#chart .hit >> nth=11");
+  await dash.waitForSelector("#tooltip:not(.hidden)");
+  if (process.env.SHOT4) await dash.screenshot({ path: process.env.SHOT4 });
+
   const expect = [
     "POST /api/v2/photos csrf=tok123",
     "POST /api/v2/item_upload/items csrf=tok123",
@@ -115,7 +172,7 @@ function api(route) {
     "POST /api/v2/transactions/900/offers csrf=tok123",
   ];
   for (const e of expect) assert(calls.includes(e), "appel manquant : " + e);
-  console.log("✅ e2e OK —", calls.length, "appels API simulés");
+  console.log("✅ e2e OK (panneau + tableau de bord) —", calls.length, "appels API simulés");
   await ctx.close();
 })().catch((e) => { console.error("❌", e); console.error(calls.join("\n")); process.exit(1); });
 

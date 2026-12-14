@@ -25,6 +25,7 @@
     sendOffer: (tid) => `/api/v2/transactions/${tid}/offers`,
     acceptOfferRequest: (tid, oid) => `/api/v2/transactions/${tid}/offer_requests/${oid}/accept`,
     rejectOfferRequest: (tid, oid) => `/api/v2/transactions/${tid}/offer_requests/${oid}/reject`,
+    soldOrders: (page) => `/api/v2/my_orders?type=sold&status=all&per_page=50&page=${page}`,
   };
   // Types de notification « article ajouté en favori » (à ajuster si Vinted change)
   const FAVORITE_ENTRY_TYPES = [20];
@@ -285,12 +286,49 @@
     return out;
   }
 
+  /* ───────── Ventes (pour la compta) ───────── */
+
+  function parseDate(v) {
+    if (!v) return Date.now();
+    if (typeof v === "number") return v < 1e12 ? v * 1000 : v;
+    const t = Date.parse(v);
+    return isNaN(t) ? Date.now() : t;
+  }
+
+  /** Toutes les ventes du compte : [{id, date, title, price, currency, status, thumb, itemId}] */
+  async function listSoldOrders(maxPages = 40) {
+    const out = [];
+    for (let page = 1; page <= maxPages; page++) {
+      const data = await call("GET", ENDPOINTS.soldOrders(page));
+      const orders = (data && (data.my_orders || data.orders)) || [];
+      for (const o of orders) {
+        const priceObj = o.price && typeof o.price === "object" ? o.price : null;
+        const statusText = String(o.status || o.transaction_user_status || "").toLowerCase();
+        out.push({
+          id: String(o.transaction_id || o.id),
+          date: parseDate(o.date || o.created_at || o.updated_at),
+          title: o.title || (o.item && o.item.title) || "Article",
+          price: Number(priceObj ? priceObj.amount : o.price) || 0,
+          currency: (priceObj && priceObj.currency_code) || "EUR",
+          status: /annul|cancel|rembours|refund/.test(statusText) ? "cancelled" : /termin|complet|finali/.test(statusText) ? "completed" : "pending",
+          statusText: o.status || "",
+          thumb: (o.photo && (o.photo.url || (o.photo.thumbnails && o.photo.thumbnails[0] && o.photo.thumbnails[0].url))) || "",
+          itemId: o.item_id || (o.item && o.item.id) || null,
+          conversationId: o.conversation_id || null,
+        });
+      }
+      const pag = data && data.pagination;
+      if (!orders.length || (pag && page >= pag.total_pages)) break;
+    }
+    return out;
+  }
+
   const acceptOffer = (tid, oid) => call("PUT", ENDPOINTS.acceptOfferRequest(tid, oid));
   const rejectOffer = (tid, oid) => call("PUT", ENDPOINTS.rejectOfferRequest(tid, oid));
 
   root.VP.api = {
     ENDPOINTS, call, currentUserId, listMyItems, republishItem,
     recentFavorites, openConversation, sendMessage, sendOffer,
-    pendingOffers, acceptOffer, rejectOffer,
+    pendingOffers, acceptOffer, rejectOffer, listSoldOrders,
   };
 })(globalThis);

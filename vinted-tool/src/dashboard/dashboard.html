@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VintPilot — Tableau de bord</title>
+  <link rel="icon" href="../../icons/icon48.png" />
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">⚡ VintPilot <span>tableau de bord</span></div>
+    <nav id="nav">
+      <button data-view="overview" class="active">Vue d'ensemble</button>
+      <button data-view="sales">Ventes</button>
+      <button data-view="stock">Stock</button>
+      <button data-view="activity">Activité</button>
+    </nav>
+    <div class="sync">
+      <span id="lastSync" class="muted"></span>
+      <button id="syncBtn" class="btn primary">↻ Synchroniser</button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner hidden"></div>
+
+  <main>
+    <div class="filters" id="filters">
+      <label>Période
+        <select id="period">
+          <option value="month">Ce mois-ci</option>
+          <option value="lastMonth">Mois dernier</option>
+          <option value="30d">30 derniers jours</option>
+          <option value="year">Cette année</option>
+          <option value="lastYear">Année dernière</option>
+          <option value="all">Tout</option>
+        </select>
+      </label>
+    </div>
+
+    <section id="view-overview" class="view">
+      <div class="tiles" id="kpis"></div>
+      <div class="card">
+        <div class="card-head">
+          <h2>Chiffre d'affaires et marge par mois</h2>
+          <div class="legend"><span class="sw s1"></span>CA <span class="sw s2"></span>Marge</div>
+        </div>
+        <div id="chart" class="chart"></div>
+        <details><summary>Voir en tableau</summary><div id="chartTable"></div></details>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h2>Dernières ventes</h2>
+          <div id="recentSales"></div>
+        </div>
+        <div class="card">
+          <h2>À republier</h2>
+          <p class="muted small">Articles en ligne depuis le plus longtemps, avec peu de favoris.</p>
+          <div id="stale"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-sales" class="view hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2>Ventes <span id="salesCount" class="muted"></span></h2>
+          <div class="row">
+            <input id="salesSearch" type="search" placeholder="Rechercher un article…" />
+            <button id="addSaleBtn" class="btn">+ Vente manuelle</button>
+            <button id="exportSales" class="btn">Exporter CSV</button>
+          </div>
+        </div>
+        <form id="addSaleForm" class="addform hidden">
+          <label>Date<input type="date" name="date" required /></label>
+          <label>Article<input name="title" required /></label>
+          <label>Prix de vente (€)<input name="price" type="number" step="0.01" min="0" required /></label>
+          <label>Prix d'achat (€)<input name="purchasePrice" type="number" step="0.01" min="0" /></label>
+          <label>Frais (€)<input name="extraCosts" type="number" step="0.01" min="0" /></label>
+          <button class="btn primary">Ajouter</button>
+        </form>
+        <p class="muted small">Saisis le prix d'achat et les frais (emballage, transport…) directement dans le tableau : la marge se recalcule toute seule.</p>
+        <div class="tablewrap"><table id="salesTable"></table></div>
+      </div>
+    </section>
+
+    <section id="view-stock" class="view hidden">
+      <div class="tiles" id="stockKpis"></div>
+      <div class="card">
+        <div class="card-head">
+          <h2>Articles en ligne</h2>
+          <div class="row">
+            <input id="stockSearch" type="search" placeholder="Rechercher…" />
+            <button id="exportStock" class="btn">Exporter CSV</button>
+          </div>
+        </div>
+        <p class="muted small">Le prix d'achat saisi ici est reporté automatiquement sur la vente quand l'article part.</p>
+        <div class="tablewrap"><table id="stockTable"></table></div>
+      </div>
+    </section>
+
+    <section id="view-activity" class="view hidden">
+      <div class="tiles" id="activityKpis"></div>
+      <div class="card">
+        <h2>Activité des 30 derniers jours</h2>
+        <div class="tablewrap"><table id="activityTable"></table></div>
+      </div>
+      <div class="card">
+        <h2>Journal</h2>
+        <div id="logs" class="logs"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip hidden"></div>
+
+  <script src="../lib/core.js"></script>
+  <script src="../lib/store.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

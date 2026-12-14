@@ -16,16 +16,46 @@ test("decideOffer : accepter, contre-offre, refuser", () => {
   assert.equal(core.decideOffer(20, 17.5, { autoAcceptPct: 95, counterPct: 85, minAcceptPct: 60 }).action, "accept");
 });
 
-test("quotas journaliers", () => {
+test("statistiques par jour, sans limite", () => {
   const now = new Date("2026-12-14T10:00:00Z");
-  let u = null;
-  assert.equal(core.quotaLeft(u, "republish", { republish: 2 }, now), 2);
-  u = core.bumpUsage(u, "republish", now);
-  u = core.bumpUsage(u, "republish", now);
-  assert.equal(core.quotaLeft(u, "republish", { republish: 2 }, now), 0);
-  // le lendemain le compteur repart
-  assert.equal(core.quotaLeft(u, "republish", { republish: 2 }, new Date("2026-12-15T10:00:00Z")), 2);
-  assert.equal(core.quotaLeft(null, "offer", { offer: 0 }, now), 0);
+  let st = {};
+  for (let i = 0; i < 500; i++) st = core.bumpStats(st, "republish", now);
+  st = core.bumpStats(st, "offer", now, 3);
+  assert.deepEqual(st["2026-12-14"], { republish: 500, offer: 3 });
+  st = core.bumpStats(st, "republish", new Date("2026-12-15T10:00:00Z"));
+  assert.equal(st["2026-12-15"].republish, 1);
+});
+
+test("compta : KPIs, marge et ventes annulées", () => {
+  const d = (s) => Date.parse(s);
+  const sales = [
+    { id: 1, date: d("2026-12-02"), price: 30, purchasePrice: 10, extraCosts: 2 },
+    { id: 2, date: d("2026-12-05"), price: 20, purchasePrice: null },
+    { id: 3, date: d("2026-11-20"), price: 50, purchasePrice: 20 },
+    { id: 4, date: d("2026-12-06"), price: 99, purchasePrice: 0, status: "cancelled" },
+  ];
+  const dec = core.computeKpis(sales, d("2026-12-01"), d("2027-01-01"));
+  assert.deepEqual(dec, { count: 2, revenue: 50, costs: 12, margin: 18, avgBasket: 25, marginRate: 60, missingCost: 1 });
+  assert.equal(core.saleMargin(sales[0]), 18);
+  const series = core.monthlySeries(sales, 2, new Date("2026-12-14T12:00:00"));
+  assert.deepEqual(series.map((m) => [m.key, m.revenue, m.margin]), [["2026-11", 50, 30], ["2026-12", 50, 18]]);
+});
+
+test("mergeSales garde les prix d'achat saisis", () => {
+  const { sales, added } = core.mergeSales(
+    [{ id: "1", date: 2, title: "A", price: 10, purchasePrice: 4, note: "x" }],
+    [{ id: "1", date: 2, title: "A", price: 10, status: "completed" }, { id: "2", date: 3, title: "B", price: 5 }]
+  );
+  assert.equal(added, 1);
+  assert.equal(sales[0].id, "2");
+  assert.equal(sales[1].purchasePrice, 4);
+  assert.equal(sales[1].note, "x");
+  assert.equal(sales[1].status, "completed");
+});
+
+test("export CSV échappe les guillemets", () => {
+  const csv = core.toCsv([{ t: 'Pull "rayé"', p: 12 }], [{ label: "Article", get: (r) => r.t }, { label: "Prix", get: (r) => r.p }]);
+  assert.equal(csv, '"Article";"Prix"\n"Pull ""rayé""";"12"');
 });
 
 test("délai aléatoire borné", () => {
@@ -44,7 +74,6 @@ test("deepMerge conserve les valeurs par défaut", () => {
   const m = core.deepMerge(core.DEFAULT_SETTINGS, { favorites: { enabled: true } });
   assert.equal(m.favorites.enabled, true);
   assert.equal(m.favorites.pollMinutes, 10);
-  assert.equal(m.quotas.republish, 80);
 });
 
 test("daysSince accepte secondes, millisecondes et ISO", () => {

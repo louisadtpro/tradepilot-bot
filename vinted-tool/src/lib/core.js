@@ -7,8 +7,6 @@
     // Délais aléatoires entre deux actions (secondes) — imite un humain
     minDelaySec: 25,
     maxDelaySec: 75,
-    // Quotas par jour (0 = désactivé)
-    quotas: { republish: 80, favMessage: 60, offer: 60 },
     // Republication
     republish: {
       deleteOld: true,          // supprimer l'ancienne annonce après republication
@@ -91,18 +89,86 @@
     return d.toISOString().slice(0, 10);
   }
 
-  /** Quotas journaliers : usage = { date, counts:{republish:n,…} } */
-  function quotaLeft(usage, kind, quotas, now = new Date()) {
-    const limit = Number(quotas[kind]) || 0;
-    if (limit <= 0) return 0;
-    const used = usage && usage.date === todayKey(now) ? usage.counts[kind] || 0 : 0;
-    return Math.max(0, limit - used);
+  /** Compteurs d'activité par jour (statistiques, aucune limite) : { "2026-12-14": { republish: 3 } } */
+  function bumpStats(stats, kind, now = new Date(), n = 1) {
+    const day = todayKey(now);
+    const out = { ...(stats || {}) };
+    out[day] = { ...(out[day] || {}), [kind]: ((out[day] || {})[kind] || 0) + n };
+    const days = Object.keys(out).sort();
+    for (const d of days.slice(0, Math.max(0, days.length - 400))) delete out[d];
+    return out;
   }
 
-  function bumpUsage(usage, kind, now = new Date()) {
-    const date = todayKey(now);
-    const base = usage && usage.date === date ? usage : { date, counts: {} };
-    return { date, counts: { ...base.counts, [kind]: (base.counts[kind] || 0) + 1 } };
+  /* ───────── Comptabilité ───────── */
+
+  function saleMargin(s) {
+    return round2(Number(s.price || 0) - Number(s.purchasePrice || 0) - Number(s.extraCosts || 0));
+  }
+  function round2(v) {
+    return Math.round(v * 100) / 100;
+  }
+
+  const hasCost = (s) => s.purchasePrice !== null && s.purchasePrice !== undefined && s.purchasePrice !== "";
+
+  /**
+   * Indicateurs sur une liste de ventes, filtrée sur [from, to[ (ms) si fournis.
+   * La marge n'est calculée que sur les ventes dont le prix d'achat est connu
+   * (sinon elle serait égale au CA et donc trompeuse) ; missingCost compte les autres.
+   */
+  function computeKpis(sales, from = -Infinity, to = Infinity) {
+    const list = (sales || []).filter((s) => s.date >= from && s.date < to && s.status !== "cancelled");
+    const known = list.filter(hasCost);
+    const revenue = round2(list.reduce((a, s) => a + Number(s.price || 0), 0));
+    const knownRevenue = known.reduce((a, s) => a + Number(s.price || 0), 0);
+    const costs = round2(known.reduce((a, s) => a + Number(s.purchasePrice || 0) + Number(s.extraCosts || 0), 0));
+    const margin = round2(knownRevenue - costs);
+    return {
+      count: list.length,
+      revenue,
+      costs,
+      margin,
+      avgBasket: list.length ? round2(revenue / list.length) : 0,
+      marginRate: knownRevenue ? Math.round((margin / knownRevenue) * 100) : 0,
+      missingCost: list.length - known.length,
+    };
+  }
+
+  /** CA et marge par mois sur les `months` derniers mois : [{key:"2026-12", label, revenue, margin, count}] */
+  function monthlySeries(sales, months = 12, now = new Date()) {
+    const out = [];
+    for (let i = months - 1; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const from = d.getTime();
+      const to = new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime();
+      const k = computeKpis(sales, from, to);
+      out.push({
+        key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
+        label: d.toLocaleDateString("fr-FR", { month: "short" }),
+        revenue: k.revenue, margin: k.margin, count: k.count,
+      });
+    }
+    return out;
+  }
+
+  /** Fusionne des ventes synchronisées avec les existantes sans écraser prix d'achat / frais / notes saisis */
+  function mergeSales(existing, incoming) {
+    const byId = new Map((existing || []).map((s) => [String(s.id), s]));
+    let added = 0;
+    for (const s of incoming || []) {
+      const prev = byId.get(String(s.id));
+      if (prev) {
+        byId.set(String(s.id), { ...s, purchasePrice: prev.purchasePrice, extraCosts: prev.extraCosts, note: prev.note, manual: prev.manual });
+      } else {
+        byId.set(String(s.id), s);
+        added++;
+      }
+    }
+    return { sales: [...byId.values()].sort((a, b) => b.date - a.date), added };
+  }
+
+  function toCsv(rows, columns) {
+    const esc = (v) => `"${String(v === null || v === undefined ? "" : v).replace(/"/g, '""')}"`;
+    return [columns.map((c) => esc(c.label)).join(";"), ...rows.map((r) => columns.map((c) => esc(c.get(r))).join(";"))].join("\n");
   }
 
   function daysSince(ts, now = Date.now()) {
@@ -111,7 +177,7 @@
     return (now - ms) / 86400000;
   }
 
-  const api = { DEFAULT_SETTINGS, deepMerge, renderTemplate, randomDelayMs, applyPriceChange, roundPrice, decideOffer, todayKey, quotaLeft, bumpUsage, daysSince };
+  const api = { DEFAULT_SETTINGS, deepMerge, renderTemplate, randomDelayMs, applyPriceChange, roundPrice, decideOffer, todayKey, bumpStats, daysSince, saleMargin, computeKpis, monthlySeries, mergeSales, toCsv };
   root.VP = root.VP || {};
   root.VP.core = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

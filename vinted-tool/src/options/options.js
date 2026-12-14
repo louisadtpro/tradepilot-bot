@@ -15,7 +15,6 @@ async function load() {
   const s = await store.getSettings();
   $("minDelaySec").value = s.minDelaySec;
   $("maxDelaySec").value = s.maxDelaySec;
-  for (const k of ["republish", "favMessage", "offer"]) $("q_" + k).value = s.quotas[k];
   $("manualUserId").value = (await store.get("manualUserId", "")) || "";
   $("templates").replaceChildren(...s.templates.map(tplRow));
 }
@@ -23,7 +22,7 @@ async function load() {
 $("addTpl").onclick = () => $("templates").append(tplRow());
 
 $("save").onclick = async () => {
-  const min = Math.max(5, Number($("minDelaySec").value) || 5);
+  const min = Math.max(1, Number($("minDelaySec").value) || 1);
   const max = Math.max(min, Number($("maxDelaySec").value) || min);
   const templates = [...$("templates").children]
     .map((r) => ({ name: r.children[0].value.trim(), body: r.children[1].value.trim() }))
@@ -31,11 +30,6 @@ $("save").onclick = async () => {
   await store.saveSettings({
     minDelaySec: min,
     maxDelaySec: max,
-    quotas: {
-      republish: Number($("q_republish").value) || 0,
-      favMessage: Number($("q_favMessage").value) || 0,
-      offer: Number($("q_offer").value) || 0,
-    },
     templates,
   });
   const uid = $("manualUserId").value.trim();

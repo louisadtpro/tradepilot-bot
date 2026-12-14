@@ -20,14 +20,11 @@
 <body>
   <h1>⚡ VintPilot — Options</h1>
 
-  <h2>Rythme et quotas journaliers</h2>
-  <p class="muted">Des délais aléatoires et des quotas modestes imitent un usage humain. Augmenter ces valeurs accroît le risque de blocage par Vinted.</p>
+  <h2>Rythme</h2>
+  <p class="muted">Délai aléatoire entre deux actions. Il n'y a aucune limite par jour ; le délai sert seulement à ne pas se faire repérer par Vinted. Plus il est court, plus le risque de blocage du compte augmente.</p>
   <div class="grid">
-    <label>Délai min entre actions (s)<input type="number" id="minDelaySec" min="5" /></label>
-    <label>Délai max entre actions (s)<input type="number" id="maxDelaySec" min="5" /></label>
-    <label>Republications / jour<input type="number" id="q_republish" min="0" /></label>
-    <label>Messages favoris / jour<input type="number" id="q_favMessage" min="0" /></label>
-    <label>Offres / jour<input type="number" id="q_offer" min="0" /></label>
+    <label>Délai min entre actions (s)<input type="number" id="minDelaySec" min="1" /></label>
+    <label>Délai max entre actions (s)<input type="number" id="maxDelaySec" min="1" /></label>
   </div>
 
   <h2>Compte Vinted</h2>
