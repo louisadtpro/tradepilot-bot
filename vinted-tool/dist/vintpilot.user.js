@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         VintPilot — Automatisation Vinted
 // @namespace    vintpilot
-// @version      0.3.0
+// @version      0.3.1
 // @description  Republication, messages aux favoris, offres automatiques, messages après vente et assistant IA (réponses et rédaction d'annonces), depuis un panneau intégré à Vinted.
 // @match        https://www.vinted.fr/*
 // @match        https://www.vinted.be/*
@@ -174,7 +174,7 @@ if (typeof GM !== "undefined" && GM && typeof GM.xmlHttpRequest === "function") 
 }
 
 
-globalThis.VP.panelCss = ":host { all: initial; }\n* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n\n.fab, .btn, .tab, .icon, .tpl, .item { -webkit-tap-highlight-color: transparent; }\n.fab {\n  position: fixed; right: 20px; bottom: 20px; z-index: 2147483646;\n  width: 52px; height: 52px; border-radius: 50%; border: none; cursor: pointer;\n  background: #0b7a75; color: #fff; font-size: 24px; box-shadow: 0 6px 20px rgba(0,0,0,.25);\n}\n.fab:hover { background: #09625e; }\n\n.panel {\n  position: fixed; right: 20px; bottom: 84px; z-index: 2147483647;\n  width: min(420px, calc(100vw - 24px)); max-height: calc(100vh - 110px); display: flex; flex-direction: column;\n  background: #fff; color: #1d2329; border-radius: 14px; overflow: hidden;\n  box-shadow: 0 12px 40px rgba(0,0,0,.22); font-size: 13px;\n}\n.panel.hidden { display: none; }\n.head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: #0b7a75; color: #fff; font-size: 15px; }\n.icon { background: none; border: none; color: inherit; cursor: pointer; font-size: 15px; padding: 4px 6px; }\n.head-actions { display: flex; gap: 2px; }\n.tabs { display: flex; border-bottom: 1px solid #e6e9ec; overflow-x: auto; }\n.tab { flex: 1 0 auto; padding: 9px 3px; background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; font-size: 11.5px; letter-spacing: -.1px; white-space: nowrap; color: #4b5560; }\n.tab.active { border-bottom-color: #0b7a75; color: #0b7a75; font-weight: 600; }\n.status { display: flex; justify-content: space-between; align-items: center; padding: 6px 14px; background: #f3f6f7; font-size: 12px; color: #4b5560; }\n.status.running { background: #fff6e0; color: #7a5300; }\n.body { padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }\n\n.muted { color: #6b7680; margin: 0; }\n.hint { background: #eef7f6; padding: 8px; border-radius: 8px; margin: 0; }\n.err { color: #b42318; }\n.row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }\n\n.btn { border: 1px solid #cfd6db; background: #fff; border-radius: 8px; padding: 8px 12px; cursor: pointer; font-size: 13px; }\n.btn.small { padding: 4px 9px; font-size: 12px; }\n.btn.primary { background: #0b7a75; color: #fff; border-color: #0b7a75; font-weight: 600; }\n.btn.danger { background: #b42318; color: #fff; border-color: #b42318; }\n.btn:disabled { opacity: .5; cursor: not-allowed; }\n\n.items { max-height: 280px; overflow-y: auto; border: 1px solid #e6e9ec; border-radius: 8px; }\n.item { display: grid; grid-template-columns: 18px 40px 1fr; grid-template-rows: auto auto; column-gap: 8px; padding: 6px 8px; border-bottom: 1px solid #f0f2f4; cursor: pointer; align-items: center; }\n.item:last-child { border-bottom: none; }\n.item.fresh { opacity: .6; }\n.item input { grid-row: span 2; }\n.item img, .item .noimg { grid-row: span 2; width: 40px; height: 40px; object-fit: cover; border-radius: 6px; background: #eef0f2; }\n.it-title { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.it-meta { font-size: 11px; color: #6b7680; }\n\n.settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; align-items: end; }\n.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4b5560; }\n.field input, .field textarea { border: 1px solid #cfd6db; border-radius: 6px; padding: 6px; font-size: 13px; width: 100%; }\n.field textarea { resize: vertical; }\n.check { display: flex; gap: 6px; align-items: center; font-size: 12px; }\n\n.tpl { display: flex; flex-direction: column; gap: 2px; text-align: left; border: 1px solid #e6e9ec; background: #fafbfc; border-radius: 8px; padding: 8px; cursor: pointer; }\n.tpl:hover { border-color: #0b7a75; }\n.tpl span { color: #4b5560; font-size: 12px; }\n\n.quotas { display: flex; gap: 8px; }\n.quota { flex: 1; background: #f3f6f7; border-radius: 8px; padding: 8px; text-align: center; display: flex; flex-direction: column; }\n.quota b { font-size: 16px; color: #0b7a75; }\n.quota small { color: #6b7680; }\n.logs { max-height: 260px; overflow-y: auto; font-size: 12px; display: flex; flex-direction: column; gap: 3px; }\n.log { padding: 4px 6px; border-radius: 5px; background: #f6f8f9; }\n.log time { color: #8a949c; margin-right: 6px; }\n.log.ok { background: #ecf8f1; }\n.log.error { background: #fdecea; color: #8a1c12; }\n.log.warn { background: #fff6e0; }\n\n.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 2147483647; background: #1d2329; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 13px; }\n\nh4 { margin: 6px 0 0; font-size: 13px; color: #1d2329; border-top: 1px solid #eef0f2; padding-top: 10px; }\nh4:first-child { border-top: none; padding-top: 0; margin-top: 0; }\n.card { border: 1px solid #cfe5e3; background: #f7fbfb; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }\n.card-title { font-weight: 600; margin: 0; font-size: 14px; }\n.card-text { margin: 0; white-space: pre-wrap; line-height: 1.4; }\n.kv { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #4b5560; }\n.kv b { color: #1d2329; text-align: right; }\n";
+globalThis.VP.panelCss = ":host { all: initial; }\n* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n\n.fab, .btn, .tab, .icon, .tpl, .item { -webkit-tap-highlight-color: transparent; }\n.fab {\n  position: fixed; right: 20px; bottom: 20px; z-index: 2147483646;\n  width: 52px; height: 52px; border-radius: 50%; border: none; cursor: pointer;\n  background: #0b7a75; color: #fff; font-size: 24px; box-shadow: 0 6px 20px rgba(0,0,0,.25);\n}\n.fab:hover { background: #09625e; }\n\n.panel {\n  position: fixed; right: 20px; bottom: 84px; z-index: 2147483647;\n  width: min(420px, calc(100vw - 24px)); max-height: calc(100vh - 110px); display: flex; flex-direction: column;\n  background: #fff; color: #1d2329; border-radius: 14px; overflow: hidden;\n  box-shadow: 0 12px 40px rgba(0,0,0,.22); font-size: 13px;\n}\n.panel.hidden { display: none; }\n.head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: #0b7a75; color: #fff; font-size: 15px; }\n.icon { background: none; border: none; color: inherit; cursor: pointer; font-size: 15px; padding: 4px 6px; }\n.head-actions { display: flex; gap: 2px; }\n.tabs { display: flex; border-bottom: 1px solid #e6e9ec; overflow-x: auto; }\n.tab { flex: 1 0 auto; padding: 9px 3px; background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; font-size: 11.5px; letter-spacing: -.1px; white-space: nowrap; color: #4b5560; }\n.tab.active { border-bottom-color: #0b7a75; color: #0b7a75; font-weight: 600; }\n.status { display: flex; justify-content: space-between; align-items: center; padding: 6px 14px; background: #f3f6f7; font-size: 12px; color: #4b5560; }\n.status.running { background: #fff6e0; color: #7a5300; }\n.body { padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }\n\n.muted { color: #6b7680; margin: 0; }\n.hint { background: #eef7f6; padding: 8px; border-radius: 8px; margin: 0; }\n.err { color: #b42318; }\n.row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }\n\n.btn { border: 1px solid #cfd6db; background: #fff; border-radius: 8px; padding: 8px 12px; cursor: pointer; font-size: 13px; }\n.btn.small { padding: 4px 9px; font-size: 12px; }\n.btn.primary { background: #0b7a75; color: #fff; border-color: #0b7a75; font-weight: 600; }\n.btn.danger { background: #b42318; color: #fff; border-color: #b42318; }\n.btn:disabled { opacity: .5; cursor: not-allowed; }\n\n.items { max-height: 280px; overflow-y: auto; border: 1px solid #e6e9ec; border-radius: 8px; }\n.item { display: grid; grid-template-columns: 18px 40px 1fr; grid-template-rows: auto auto; column-gap: 8px; padding: 6px 8px; border-bottom: 1px solid #f0f2f4; cursor: pointer; align-items: center; }\n.item:last-child { border-bottom: none; }\n.item.fresh { opacity: .6; }\n.item input { grid-row: span 2; }\n.item img, .item .noimg { grid-row: span 2; width: 40px; height: 40px; object-fit: cover; border-radius: 6px; background: #eef0f2; }\n.it-title { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.it-meta { font-size: 11px; color: #6b7680; }\n\n.settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; align-items: end; }\n.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4b5560; }\n.field input, .field textarea { border: 1px solid #cfd6db; border-radius: 6px; padding: 6px; font-size: 13px; width: 100%; }\n.field textarea { resize: vertical; }\n.check { display: flex; gap: 6px; align-items: center; font-size: 12px; }\n\n.tpl { display: flex; flex-direction: column; gap: 2px; text-align: left; border: 1px solid #e6e9ec; background: #fafbfc; border-radius: 8px; padding: 8px; cursor: pointer; }\n.tpl:hover { border-color: #0b7a75; }\n.tpl span { color: #4b5560; font-size: 12px; }\n\n.quotas { display: flex; gap: 8px; }\n.quota { flex: 1; background: #f3f6f7; border-radius: 8px; padding: 8px; text-align: center; display: flex; flex-direction: column; }\n.quota b { font-size: 16px; color: #0b7a75; }\n.quota small { color: #6b7680; }\n.logs { max-height: 260px; overflow-y: auto; font-size: 12px; display: flex; flex-direction: column; gap: 3px; }\n.log { padding: 4px 6px; border-radius: 5px; background: #f6f8f9; }\n.log time { color: #8a949c; margin-right: 6px; }\n.log.ok { background: #ecf8f1; }\n.log.error { background: #fdecea; color: #8a1c12; }\n.log.warn { background: #fff6e0; }\n\n.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 2147483647; background: #1d2329; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 13px; }\n\nh4 { margin: 6px 0 0; font-size: 13px; color: #1d2329; border-top: 1px solid #eef0f2; padding-top: 10px; }\nh4:first-child { border-top: none; padding-top: 0; margin-top: 0; }\n.card { border: 1px solid #cfe5e3; background: #f7fbfb; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }\n.card-title { font-weight: 600; margin: 0; font-size: 14px; }\n.card-text { margin: 0; white-space: pre-wrap; line-height: 1.4; }\n.kv { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #4b5560; }\n.kv b { color: #1d2329; text-align: right; }\n.diag summary { cursor: pointer; color: #4b5560; font-size: 12px; }\n.diag pre { white-space: pre-wrap; word-break: break-all; font-size: 11px; background: #f6f8f9; padding: 8px; border-radius: 6px; margin: 6px 0; }\n";
 
 /*
  * VintPilot — logique pure (sans navigateur), testable sous Node.
@@ -456,7 +456,7 @@ globalThis.VP.panelCss = ":host { all: initial; }\n* { box-sizing: border-box; f
     createItem: () => `/api/v2/item_upload/items`,
     deleteItem: (id) => `/api/v2/items/${id}/delete`,
     uploadPhoto: () => `/api/v2/photos`,
-    notifications: (page) => `/api/v2/notifications?page=${page}&per_page=30`,
+    notifications: (page) => learnedPath("notifications", page) || `/api/v2/notifications?page=${page}&per_page=30`,
     createConversation: () => `/api/v2/conversations`,
     conversation: (id) => `/api/v2/conversations/${id}`,
     reply: (id) => `/api/v2/conversations/${id}/replies`,
@@ -464,8 +464,56 @@ globalThis.VP.panelCss = ":host { all: initial; }\n* { box-sizing: border-box; f
     sendOffer: (tid) => `/api/v2/transactions/${tid}/offers`,
     acceptOfferRequest: (tid, oid) => `/api/v2/transactions/${tid}/offer_requests/${oid}/accept`,
     rejectOfferRequest: (tid, oid) => `/api/v2/transactions/${tid}/offer_requests/${oid}/reject`,
-    soldOrders: (page) => `/api/v2/my_orders?type=sold&status=all&per_page=50&page=${page}`,
+    soldOrders: (page) => learnedPath("soldOrders", page) || `/api/v2/my_orders?type=sold&status=all&per_page=50&page=${page}`,
   };
+
+  /* ───────── Apprentissage des adresses ─────────
+   * L'API de Vinted n'est pas documentée et change. Quand tu ouvres une page de Vinted,
+   * le site appelle lui-même son API : VintPilot regarde ces adresses (Resource Timing)
+   * et retient celles des notifications et des ventes pour les réutiliser. */
+  const LEARN = {
+    notifications: /\/api\/[^?]*notification/i,
+    soldOrders: /\/api\/[^?]*(my_orders|orders)[^?]*\?.*sold|\/api\/[^?]*sold[^?]*(orders|transactions)/i,
+  };
+  let learned = {};
+  const ownCalls = new Set(); // nos propres requêtes ne doivent pas être « apprises »
+  const seenApi = []; // adresses d'API appelées par la page (pour le diagnostic)
+  function learnedPath(kind, page) {
+    const t = learned[kind];
+    return t ? t.replace("{page}", page) : null;
+  }
+  function scanEntries(entries) {
+    for (const e of entries) {
+      let u;
+      try { u = new URL(e.name); } catch (_) { continue; }
+      if (u.origin !== location.origin || !u.pathname.includes("/api/")) continue;
+      const path = u.pathname + u.search;
+      if (ownCalls.has(path)) continue;
+      const short = u.pathname;
+      if (!seenApi.includes(short)) { seenApi.unshift(short); seenApi.length = Math.min(seenApi.length, 40); }
+      for (const [kind, re] of Object.entries(LEARN)) {
+        if (!re.test(path)) continue;
+        const tpl = path.replace(/([?&]page=)\d+/, "$1{page}");
+        if (learned[kind] === tpl) continue;
+        learned[kind] = tpl;
+        root.VP.store.set("learnedEndpoints", learned);
+        root.VP.store.log("ok", `Adresse apprise (${kind === "notifications" ? "notifications" : "ventes"}) : ${tpl}`);
+      }
+    }
+  }
+  root.VP.store.get("learnedEndpoints", {}).then((v) => {
+    learned = v || {};
+    try {
+      scanEntries(performance.getEntriesByType("resource"));
+      new PerformanceObserver((list) => scanEntries(list.getEntries())).observe({ type: "resource", buffered: true });
+    } catch (_) {}
+  });
+  /** Premier tableau trouvé dans une réponse (le nom de la clé change selon les versions de l'API) */
+  function firstArray(data, keys) {
+    for (const k of keys) if (data && Array.isArray(data[k])) return data[k];
+    for (const v of Object.values(data || {})) if (Array.isArray(v)) return v;
+    return [];
+  }
   // Types de notification « article ajouté en favori » (à ajuster si Vinted change)
   const FAVORITE_ENTRY_TYPES = [20];
   const FAVORITE_TEXT = /favori|favourite|favorite|❤|gefällt|preferit|favoriet/i;
@@ -515,6 +563,7 @@ globalThis.VP.panelCss = ":host { all: initial; }\n* { box-sizing: border-box; f
     const anon = readCookie("anon_id");
     if (anon) headers["X-Anon-Id"] = anon;
     if (body && !isForm) headers["Content-Type"] = "application/json";
+    ownCalls.add(path);
     const res = await fetch(path, {
       method,
       headers,
@@ -579,13 +628,39 @@ globalThis.VP.panelCss = ":host { all: initial; }\n* { box-sizing: border-box; f
     return crypto.randomUUID();
   }
 
+  /** Télécharge une photo d'annonce, avec nouvelles tentatives (« Load failed » sur iPad) */
+  async function downloadPhoto(url) {
+    let lastErr;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const res = await fetch(url, { credentials: "omit", cache: attempt ? "reload" : "default" });
+        if (!res.ok) throw new Error(`photo → ${res.status}`);
+        return await res.blob();
+      } catch (e) {
+        lastErr = e;
+        if (root.VP.fetchBlob) {
+          try { return await root.VP.fetchBlob(url); } catch (e2) { lastErr = e2; }
+        }
+        await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+      }
+    }
+    throw new Error(`Téléchargement d'une photo impossible (${lastErr && lastErr.message})`);
+  }
+
   async function reuploadPhoto(url, tempUuid) {
-    const blob = await (await fetch(url, { credentials: "omit" })).blob();
+    const blob = await downloadPhoto(url);
     const fd = new FormData();
     fd.append("photo[type]", "item");
     fd.append("photo[temp_uuid]", tempUuid);
     fd.append("photo[file]", blob, "photo.jpg");
-    const data = await call("POST", ENDPOINTS.uploadPhoto(), fd, true);
+    let data;
+    try {
+      data = await call("POST", ENDPOINTS.uploadPhoto(), fd, true);
+    } catch (e) {
+      if (e.status) throw e; // vraie erreur de Vinted
+      await new Promise((r) => setTimeout(r, 3000)); // coupure réseau : on réessaie une fois
+      data = await call("POST", ENDPOINTS.uploadPhoto(), fd, true);
+    }
     return data.id || (data.photo && data.photo.id);
   }
 
@@ -653,8 +728,16 @@ globalThis.VP.panelCss = ":host { all: initial; }\n* { box-sizing: border-box; f
   /* ───────── Favoris ───────── */
 
   async function recentFavorites() {
-    const data = await call("GET", ENDPOINTS.notifications(1));
-    const list = (data && data.notifications) || [];
+    let data;
+    try {
+      data = await call("GET", ENDPOINTS.notifications(1));
+    } catch (e) {
+      if (e.status === 404 || e.status === 401 || e.status === 403) {
+        e.message += " — Ouvre une fois la cloche 🔔 des notifications sur Vinted : VintPilot apprendra la bonne adresse.";
+      }
+      throw e;
+    }
+    const list = firstArray(data, ["notifications"]);
     return list
       .filter((n) => FAVORITE_ENTRY_TYPES.includes(n.entry_type) || FAVORITE_TEXT.test(n.body || ""))
       .map((n) => {
@@ -738,8 +821,16 @@ globalThis.VP.panelCss = ":host { all: initial; }\n* { box-sizing: border-box; f
   async function listSoldOrders(maxPages = 40) {
     const out = [];
     for (let page = 1; page <= maxPages; page++) {
-      const data = await call("GET", ENDPOINTS.soldOrders(page));
-      const orders = (data && (data.my_orders || data.orders)) || [];
+      let data;
+      try {
+        data = await call("GET", ENDPOINTS.soldOrders(page));
+      } catch (e) {
+        if (page === 1 && (e.status === 404 || e.status === 401 || e.status === 403)) {
+          e.message += " — Ouvre une fois Mon profil > Mes commandes > Vendus sur Vinted : VintPilot apprendra la bonne adresse.";
+        }
+        throw e;
+      }
+      const orders = firstArray(data, ["my_orders", "orders", "transactions"]);
       for (const o of orders) {
         const priceObj = o.price && typeof o.price === "object" ? o.price : null;
         const statusText = String(o.status || o.transaction_user_status || "").toLowerCase();
@@ -824,6 +915,8 @@ globalThis.VP.panelCss = ":host { all: initial; }\n* { box-sizing: border-box; f
     recentFavorites, openConversation, sendMessage, sendOffer,
     pendingOffers, acceptOffer, rejectOffer, listSoldOrders,
     getConversation, inboxConversations, itemDetails,
+    learned: () => ({ ...learned }), seenApi: () => seenApi.slice(),
+    forget: async () => { learned = {}; await root.VP.store.set("learnedEndpoints", {}); },
   };
 })(globalThis);
 
@@ -1773,7 +1866,25 @@ Règles :
       el("div", { class: "logs" }, logs.length ? logs.map((l) =>
         el("div", { class: "log " + l.level }, el("time", {}, new Date(l.t).toLocaleTimeString("fr-FR")), l.text)) : el("p", { class: "muted" }, "Aucune activité pour l'instant.")),
       el("button", { class: "btn small", onclick: async () => { await store.set("logs", []); render(); } }, "Vider le journal"),
+      diagnostic(),
     );
+  }
+
+  /** Adresses d'API apprises et vues : à copier pour signaler un problème */
+  function diagnostic() {
+    const l = api.learned();
+    const seen = api.seenApi();
+    const text = [
+      "Notifications : " + (l.notifications || "par défaut (pas encore apprise)"),
+      "Ventes : " + (l.soldOrders || "par défaut (pas encore apprise)"),
+      "Appels de Vinted vus sur cette page :", ...(seen.length ? seen : ["(aucun)"]),
+    ].join("\n");
+    return el("details", { class: "diag" },
+      el("summary", {}, "🔧 Diagnostic des adresses Vinted"),
+      el("pre", {}, text),
+      el("div", { class: "row" },
+        el("button", { class: "btn small", onclick: () => copy(text) }, "📋 Copier"),
+        el("button", { class: "btn small", onclick: async () => { await api.forget(); flash("Adresses oubliées"); render(); } }, "Oublier les adresses apprises")));
   }
 
   /* ───────── Petits composants ───────── */

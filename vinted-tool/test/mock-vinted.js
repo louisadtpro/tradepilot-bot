@@ -27,7 +27,7 @@ function api(route) {
     return json({ item: { id: 101 } });
   }
   if (p === "/api/v2/items/1/delete") return json({ code: 0 });
-  if (p === "/api/v2/notifications") return json({ notifications: [{ id: 7, entry_type: 20, body: "marie a ajouté ton article en favori", link: "https://www.vinted.fr/items/1-pull", user_id: 77, subject_id: 1 }] });
+  if (p === "/api/v2/notifications" || p === "/api/v3/notifications/feed") return json({ notifications: [{ id: 7, entry_type: 20, body: "marie a ajouté ton article en favori", link: "https://www.vinted.fr/items/1-pull", user_id: 77, subject_id: 1 }] });
   if (p === "/api/v2/conversations" && req.method() === "POST") return json({ conversation: { id: 555, transaction: { id: 888 } } });
   if (p === "/api/v2/conversations/555/replies") return json({ ok: 1 });
   if (p === "/api/v2/transactions/888/offers") return json({ ok: 1 });
@@ -74,4 +74,7 @@ function demoOrders() {
 }
 
 
-module.exports = { api, calls, PNG, page404, demoOrders };
+// Page « Notifications » dont le propre code appelle une adresse différente de celle prévue
+const notifPage = page404.replace("</body>", `<script>fetch("/api/v3/notifications/feed?page=1&per_page=20")</script></body>`);
+
+module.exports = { api, calls, PNG, page404, demoOrders, notifPage };

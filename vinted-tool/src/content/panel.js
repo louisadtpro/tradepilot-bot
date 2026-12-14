@@ -348,7 +348,25 @@
       el("div", { class: "logs" }, logs.length ? logs.map((l) =>
         el("div", { class: "log " + l.level }, el("time", {}, new Date(l.t).toLocaleTimeString("fr-FR")), l.text)) : el("p", { class: "muted" }, "Aucune activité pour l'instant.")),
       el("button", { class: "btn small", onclick: async () => { await store.set("logs", []); render(); } }, "Vider le journal"),
+      diagnostic(),
     );
+  }
+
+  /** Adresses d'API apprises et vues : à copier pour signaler un problème */
+  function diagnostic() {
+    const l = api.learned();
+    const seen = api.seenApi();
+    const text = [
+      "Notifications : " + (l.notifications || "par défaut (pas encore apprise)"),
+      "Ventes : " + (l.soldOrders || "par défaut (pas encore apprise)"),
+      "Appels de Vinted vus sur cette page :", ...(seen.length ? seen : ["(aucun)"]),
+    ].join("\n");
+    return el("details", { class: "diag" },
+      el("summary", {}, "🔧 Diagnostic des adresses Vinted"),
+      el("pre", {}, text),
+      el("div", { class: "row" },
+        el("button", { class: "btn small", onclick: () => copy(text) }, "📋 Copier"),
+        el("button", { class: "btn small", onclick: async () => { await api.forget(); flash("Adresses oubliées"); render(); } }, "Oublier les adresses apprises")));
   }
 
   /* ───────── Petits composants ───────── */

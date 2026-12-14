@@ -17,7 +17,7 @@
     createItem: () => `/api/v2/item_upload/items`,
     deleteItem: (id) => `/api/v2/items/${id}/delete`,
     uploadPhoto: () => `/api/v2/photos`,
-    notifications: (page) => `/api/v2/notifications?page=${page}&per_page=30`,
+    notifications: (page) => learnedPath("notifications", page) || `/api/v2/notifications?page=${page}&per_page=30`,
     createConversation: () => `/api/v2/conversations`,
     conversation: (id) => `/api/v2/conversations/${id}`,
     reply: (id) => `/api/v2/conversations/${id}/replies`,
@@ -25,8 +25,56 @@
     sendOffer: (tid) => `/api/v2/transactions/${tid}/offers`,
     acceptOfferRequest: (tid, oid) => `/api/v2/transactions/${tid}/offer_requests/${oid}/accept`,
     rejectOfferRequest: (tid, oid) => `/api/v2/transactions/${tid}/offer_requests/${oid}/reject`,
-    soldOrders: (page) => `/api/v2/my_orders?type=sold&status=all&per_page=50&page=${page}`,
+    soldOrders: (page) => learnedPath("soldOrders", page) || `/api/v2/my_orders?type=sold&status=all&per_page=50&page=${page}`,
   };
+
+  /* ───────── Apprentissage des adresses ─────────
+   * L'API de Vinted n'est pas documentée et change. Quand tu ouvres une page de Vinted,
+   * le site appelle lui-même son API : VintPilot regarde ces adresses (Resource Timing)
+   * et retient celles des notifications et des ventes pour les réutiliser. */
+  const LEARN = {
+    notifications: /\/api\/[^?]*notification/i,
+    soldOrders: /\/api\/[^?]*(my_orders|orders)[^?]*\?.*sold|\/api\/[^?]*sold[^?]*(orders|transactions)/i,
+  };
+  let learned = {};
+  const ownCalls = new Set(); // nos propres requêtes ne doivent pas être « apprises »
+  const seenApi = []; // adresses d'API appelées par la page (pour le diagnostic)
+  function learnedPath(kind, page) {
+    const t = learned[kind];
+    return t ? t.replace("{page}", page) : null;
+  }
+  function scanEntries(entries) {
+    for (const e of entries) {
+      let u;
+      try { u = new URL(e.name); } catch (_) { continue; }
+      if (u.origin !== location.origin || !u.pathname.includes("/api/")) continue;
+      const path = u.pathname + u.search;
+      if (ownCalls.has(path)) continue;
+      const short = u.pathname;
+      if (!seenApi.includes(short)) { seenApi.unshift(short); seenApi.length = Math.min(seenApi.length, 40); }
+      for (const [kind, re] of Object.entries(LEARN)) {
+        if (!re.test(path)) continue;
+        const tpl = path.replace(/([?&]page=)\d+/, "$1{page}");
+        if (learned[kind] === tpl) continue;
+        learned[kind] = tpl;
+        root.VP.store.set("learnedEndpoints", learned);
+        root.VP.store.log("ok", `Adresse apprise (${kind === "notifications" ? "notifications" : "ventes"}) : ${tpl}`);
+      }
+    }
+  }
+  root.VP.store.get("learnedEndpoints", {}).then((v) => {
+    learned = v || {};
+    try {
+      scanEntries(performance.getEntriesByType("resource"));
+      new PerformanceObserver((list) => scanEntries(list.getEntries())).observe({ type: "resource", buffered: true });
+    } catch (_) {}
+  });
+  /** Premier tableau trouvé dans une réponse (le nom de la clé change selon les versions de l'API) */
+  function firstArray(data, keys) {
+    for (const k of keys) if (data && Array.isArray(data[k])) return data[k];
+    for (const v of Object.values(data || {})) if (Array.isArray(v)) return v;
+    return [];
+  }
   // Types de notification « article ajouté en favori » (à ajuster si Vinted change)
   const FAVORITE_ENTRY_TYPES = [20];
   const FAVORITE_TEXT = /favori|favourite|favorite|❤|gefällt|preferit|favoriet/i;
@@ -76,6 +124,7 @@
     const anon = readCookie("anon_id");
     if (anon) headers["X-Anon-Id"] = anon;
     if (body && !isForm) headers["Content-Type"] = "application/json";
+    ownCalls.add(path);
     const res = await fetch(path, {
       method,
       headers,
@@ -140,13 +189,39 @@
     return crypto.randomUUID();
   }
 
+  /** Télécharge une photo d'annonce, avec nouvelles tentatives (« Load failed » sur iPad) */
+  async function downloadPhoto(url) {
+    let lastErr;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const res = await fetch(url, { credentials: "omit", cache: attempt ? "reload" : "default" });
+        if (!res.ok) throw new Error(`photo → ${res.status}`);
+        return await res.blob();
+      } catch (e) {
+        lastErr = e;
+        if (root.VP.fetchBlob) {
+          try { return await root.VP.fetchBlob(url); } catch (e2) { lastErr = e2; }
+        }
+        await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+      }
+    }
+    throw new Error(`Téléchargement d'une photo impossible (${lastErr && lastErr.message})`);
+  }
+
   async function reuploadPhoto(url, tempUuid) {
-    const blob = await (await fetch(url, { credentials: "omit" })).blob();
+    const blob = await downloadPhoto(url);
     const fd = new FormData();
     fd.append("photo[type]", "item");
     fd.append("photo[temp_uuid]", tempUuid);
     fd.append("photo[file]", blob, "photo.jpg");
-    const data = await call("POST", ENDPOINTS.uploadPhoto(), fd, true);
+    let data;
+    try {
+      data = await call("POST", ENDPOINTS.uploadPhoto(), fd, true);
+    } catch (e) {
+      if (e.status) throw e; // vraie erreur de Vinted
+      await new Promise((r) => setTimeout(r, 3000)); // coupure réseau : on réessaie une fois
+      data = await call("POST", ENDPOINTS.uploadPhoto(), fd, true);
+    }
     return data.id || (data.photo && data.photo.id);
   }
 
@@ -214,8 +289,16 @@
   /* ───────── Favoris ───────── */
 
   async function recentFavorites() {
-    const data = await call("GET", ENDPOINTS.notifications(1));
-    const list = (data && data.notifications) || [];
+    let data;
+    try {
+      data = await call("GET", ENDPOINTS.notifications(1));
+    } catch (e) {
+      if (e.status === 404 || e.status === 401 || e.status === 403) {
+        e.message += " — Ouvre une fois la cloche 🔔 des notifications sur Vinted : VintPilot apprendra la bonne adresse.";
+      }
+      throw e;
+    }
+    const list = firstArray(data, ["notifications"]);
     return list
       .filter((n) => FAVORITE_ENTRY_TYPES.includes(n.entry_type) || FAVORITE_TEXT.test(n.body || ""))
       .map((n) => {
@@ -299,8 +382,16 @@
   async function listSoldOrders(maxPages = 40) {
     const out = [];
     for (let page = 1; page <= maxPages; page++) {
-      const data = await call("GET", ENDPOINTS.soldOrders(page));
-      const orders = (data && (data.my_orders || data.orders)) || [];
+      let data;
+      try {
+        data = await call("GET", ENDPOINTS.soldOrders(page));
+      } catch (e) {
+        if (page === 1 && (e.status === 404 || e.status === 401 || e.status === 403)) {
+          e.message += " — Ouvre une fois Mon profil > Mes commandes > Vendus sur Vinted : VintPilot apprendra la bonne adresse.";
+        }
+        throw e;
+      }
+      const orders = firstArray(data, ["my_orders", "orders", "transactions"]);
       for (const o of orders) {
         const priceObj = o.price && typeof o.price === "object" ? o.price : null;
         const statusText = String(o.status || o.transaction_user_status || "").toLowerCase();
@@ -385,5 +476,7 @@
     recentFavorites, openConversation, sendMessage, sendOffer,
     pendingOffers, acceptOffer, rejectOffer, listSoldOrders,
     getConversation, inboxConversations, itemDetails,
+    learned: () => ({ ...learned }), seenApi: () => seenApi.slice(),
+    forget: async () => { learned = {}; await root.VP.store.set("learnedEndpoints", {}); },
   };
 })(globalThis);

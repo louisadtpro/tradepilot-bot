@@ -84,6 +84,7 @@ NODE_PATH=$(npm root -g) npm run test:ipad # version script, en émulation iPad 
   et la liste des ventes (`soldOrders`).
 - **Conditions d'utilisation de Vinted.** L'automatisation peut aller contre les CGU de Vinted et entraîner une restriction du compte.
   Si tu baisses beaucoup les délais, le risque augmente. Teste d'abord sur un compte secondaire.
+- **Adresses apprises.** Si les favoris ou la synchro des ventes échouent (404, 401), ouvre une fois la page correspondante sur Vinted (la cloche 🔔 des notifications, ou Mes commandes > Vendus) : VintPilot repère l'adresse que le site utilise et la réutilise. Journal > 🔧 Diagnostic montre les adresses apprises et celles vues sur la page.
 - Si l'identifiant de membre n'est pas détecté, renseigne-le dans les options.
 - **Formulaire « Vendre ».** Le remplissage cherche les champs `title`, `description` et `price`. Si Vinted les nomme autrement, le texte est copié dans le presse-papiers ; les sélecteurs sont dans `FORM` (`src/content/panel.js`).
 - **Réponses automatiques par IA.** L'IA peut se tromper : commence par les suggestions manuelles, et n'active le mode automatique qu'une fois ton profil de vendeur bien rempli.

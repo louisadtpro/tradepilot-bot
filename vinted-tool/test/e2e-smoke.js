@@ -11,7 +11,7 @@ const os = require("os");
 const fs = require("fs");
 
 const EXT = path.resolve(__dirname, "..");
-const { api, calls, PNG, page404, demoOrders } = require("./mock-vinted");
+const { api, calls, PNG, page404, demoOrders, notifPage } = require("./mock-vinted");
 const { anthropic, aiCalls, solidPng, sellPage } = require("./mock-anthropic");
 
 (async () => {
@@ -27,7 +27,7 @@ const { anthropic, aiCalls, solidPng, sellPage } = require("./mock-anthropic");
   await ctx.route("https://www.vinted.fr/**", (route) => {
     const u = new URL(route.request().url());
     if (u.pathname.startsWith("/api/")) return api(route);
-    return route.fulfill({ status: 200, contentType: "text/html", body: u.pathname === "/items/new" ? sellPage : page404 });
+    return route.fulfill({ status: 200, contentType: "text/html", body: u.pathname === "/items/new" ? sellPage : u.pathname === "/notifications" ? notifPage : page404 });
   });
 
   let [sw] = ctx.serviceWorkers();
@@ -118,6 +118,24 @@ const { anthropic, aiCalls, solidPng, sellPage } = require("./mock-anthropic");
   await shadow("button", { hasText: "Traiter les messages non lus" }).click();
   await page.waitForTimeout(1500);
   assert(aiCalls.length === before, "messages déjà traités ignorés");
+
+  // Apprentissage : la page Notifications de Vinted appelle une autre adresse → VintPilot la retient
+  await page.goto("https://www.vinted.fr/notifications");
+  await page.waitForSelector("#vintpilot-host", { state: "attached" });
+  let learned;
+  for (let i = 0; i < 20 && !learned; i++) {
+    await page.waitForTimeout(250);
+    learned = await sw.evaluate(() => chrome.storage.local.get("learnedEndpoints").then((r) => r.learnedEndpoints && r.learnedEndpoints.notifications));
+  }
+  assert(learned === "/api/v3/notifications/feed?page={page}&per_page=20", "adresse apprise : " + learned);
+  await shadow(".fab").click();
+  await shadow(".tab", { hasText: "Favoris" }).click();
+  await shadow("button", { hasText: "Traiter les favoris" }).click();
+  for (let i = 0; i < 20 && !calls.includes("GET /api/v3/notifications/feed csrf=tok123"); i++) await page.waitForTimeout(250);
+  assert(calls.includes("GET /api/v3/notifications/feed csrf=tok123"), "adresse apprise utilisée");
+  await shadow(".tab", { hasText: "Journal" }).click();
+  await shadow(".diag summary").click();
+  assert((await shadow(".diag pre").textContent()).includes("/api/v3/notifications/feed"), "diagnostic");
 
   // Messages après vente : activés depuis 5 jours → remerciement aux ventes récentes uniquement
   const since = Date.now() - 5 * 86400000;
