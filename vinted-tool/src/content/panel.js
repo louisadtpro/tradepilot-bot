@@ -285,7 +285,9 @@
           const b = panel.querySelector(".btn.primary");
           if (b && tab === "shipping") b.textContent = "⏳ " + shipBusy;
         } });
+        const fileName = `bordereaux-${new Date().toISOString().slice(0, 10)}.pdf`;
         shipResult = { url: r.bytes ? URL.createObjectURL(new Blob([r.bytes], { type: "application/pdf" })) : null, count: r.ok.length, failed: r.failed,
+          file: r.bytes ? new File([r.bytes], fileName, { type: "application/pdf" }) : null,
           order: r.ok.map((o) => captionOf(o.sale, o.n - 1, r.ok.length)) };
         for (const f of r.failed) await store.log("error", `Bordereau « ${f.sale.title} » : ${f.error}`);
         if (r.ok.length) await store.log("ok", `${r.ok.length} bordereau(x) prêt(s) à imprimer`);
@@ -301,7 +303,10 @@
       el("p", { class: "muted" }, "Récupère les bordereaux de tes ventes à expédier et les réunit dans un seul PDF, prêt à imprimer."),
       shipResult && shipResult.url ? el("a", { class: "btn primary big", href: shipResult.url, target: "_blank", rel: "noopener", download: `bordereaux-${new Date().toISOString().slice(0, 10)}.pdf` },
         `📄 Ouvrir le PDF (${shipResult.count} bordereau${shipResult.count > 1 ? "x" : ""})`) : null,
-      shipResult && shipResult.url ? el("p", { class: "muted" }, "Sur iPad : ouvre le PDF, puis Partager > Imprimer (ou l'app de ton imprimante thermique). Ordre dans le PDF :") : null,
+      shipResult && shipResult.file && canShareFile(shipResult.file) ? el("button", { class: "btn big", onclick: () => {
+        navigator.share({ files: [shipResult.file], title: "Bordereaux" }).catch((e) => { if (e.name !== "AbortError") flash("Partage impossible : " + e.message); });
+      } }, "📤 Envoyer vers Labelnize (ou une autre app)") : null,
+      shipResult && shipResult.url ? el("p", { class: "muted" }, "Dans le menu Partager, choisis Labelnize (s'il n'apparaît pas : « Plus… », ou « Enregistrer dans Fichiers » puis importe le PDF depuis l'app). Ordre dans le PDF :") : null,
       shipResult && shipResult.order && shipResult.order.length ? el("ol", { class: "order" }, shipResult.order.map((t) => el("li", {}, t.replace(/^\d+\/\d+\s+·\s+/, "")))) : null,
       shipResult && shipResult.failed.length ? el("div", { class: "hint" }, `⚠ ${shipResult.failed.length} échec(s) :`,
         shipResult.failed.map((f) => el("div", {}, `• ${f.sale.title} : ${f.error}`))) : null,
@@ -330,6 +335,10 @@
         render();
       } }, "↻ Synchroniser les ventes"),
     );
+  }
+
+  function canShareFile(file) {
+    try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (_) { return false; }
   }
 
   /* ───────── Aide à la mise en ligne ───────── */

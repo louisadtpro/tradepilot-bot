@@ -6,7 +6,7 @@
 const { chromium, devices } = require("playwright");
 const path = require("path");
 const { api, calls, PNG, page404 } = require("./mock-vinted");
-const { anthropic, aiCalls, solidPng, sellPage } = require("./mock-anthropic");
+const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-anthropic");
 
 const SCRIPT = path.resolve(__dirname, "../dist/vintpilot.user.js");
 const assert = (c, m) => { if (!c) throw new Error(m); };
@@ -17,6 +17,7 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
   await ctx.route("https://images.example/photo1.png", (r) => r.fulfill({ status: 200, contentType: "image/png", body: solidPng(300, 300), headers: { "access-control-allow-origin": "*" } }));
   await ctx.route("https://images.example/a.jpg", (r) => r.fulfill({ status: 200, contentType: "image/png", body: PNG }));
   await ctx.route("https://api.anthropic.com/**", anthropic);
+  await ctx.route("https://labels.example/**", async (r) => r.fulfill({ status: 200, contentType: "application/pdf", body: await labelPdf("X"), headers: { "access-control-allow-origin": "*" } }));
   await ctx.route("https://www.vinted.fr/**", (route) => {
     const u = new URL(route.request().url());
     if (u.pathname.startsWith("/api/")) return api(route);
@@ -38,6 +39,11 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
         return { abort() {} };
       },
     };
+  });
+  // Menu Partager d'iOS simulé (envoi du PDF vers Labelnize)
+  await ctx.addInitScript(() => {
+    navigator.canShare = (d) => !!(d && d.files && d.files.length);
+    navigator.share = async (d) => { window.__shared = d.files.map((f) => ({ name: f.name, type: f.type, size: f.size })); };
   });
   // délais courts pour le test
   await ctx.addInitScript(() => {
@@ -108,6 +114,18 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
   assert((await page.inputValue('input[name="title"]')) === "Pull Zara laine mérinos bleu marine M", "titre rempli");
   assert(gmRequests >= 1 && aiCalls.length === 1, `appel IA via GM (${gmRequests}, ${aiCalls.length})`);
   assert(aiCalls[0].body.messages[0].content.some((c) => c.type === "image"), "photo envoyée");
+
+  // Bordereaux 10×15 envoyés à l'app de l'imprimante via le menu Partager
+  await page.goto("https://www.vinted.fr/");
+  await page.addScriptTag({ path: SCRIPT });
+  await sh(".fab").tap();
+  await sh(".tab", { hasText: "Envois" }).tap();
+  await sh("button", { hasText: "Préparer" }).tap();
+  await sh("button", { hasText: "Envoyer vers Labelnize" }).waitFor({ timeout: 20000 });
+  if (process.env.SHOT5) await page.screenshot({ path: process.env.SHOT5 });
+  await sh("button", { hasText: "Envoyer vers Labelnize" }).tap();
+  const shared = await page.evaluate(() => window.__shared);
+  assert(shared && shared[0].type === "application/pdf" && shared[0].size > 1000, "PDF partagé : " + JSON.stringify(shared));
 
   // Les données survivent à un rechargement
   await page.reload();

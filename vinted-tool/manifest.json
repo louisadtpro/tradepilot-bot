@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "VintPilot — Automatisation Vinted",
   "short_name": "VintPilot",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Republication, messages aux favoris, offres automatiques, bordereaux en un clic, messages après vente et assistant IA, depuis un panneau intégré à Vinted.",
   "icons": {
     "16": "icons/icon16.png",
