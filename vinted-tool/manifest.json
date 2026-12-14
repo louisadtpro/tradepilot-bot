@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "VintPilot — Automatisation Vinted",
+  "short_name": "VintPilot",
+  "version": "0.1.0",
+  "description": "Republication en masse, messages aux favoris, contre-offres automatiques et modèles de réponse, depuis un panneau intégré à Vinted.",
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "permissions": ["storage", "alarms", "notifications"],
+  "host_permissions": [
+    "https://www.vinted.fr/*",
+    "https://www.vinted.be/*",
+    "https://www.vinted.es/*",
+    "https://www.vinted.it/*",
+    "https://www.vinted.de/*",
+    "https://www.vinted.nl/*",
+    "https://www.vinted.co.uk/*"
+  ],
+  "background": { "service_worker": "src/background.js" },
+  "action": { "default_popup": "src/popup/popup.html", "default_title": "VintPilot" },
+  "options_page": "src/options/options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.vinted.fr/*",
+        "https://www.vinted.be/*",
+        "https://www.vinted.es/*",
+        "https://www.vinted.it/*",
+        "https://www.vinted.de/*",
+        "https://www.vinted.nl/*",
+        "https://www.vinted.co.uk/*"
+      ],
+      "js": [
+        "src/lib/core.js",
+        "src/lib/store.js",
+        "src/lib/vinted-api.js",
+        "src/content/jobs.js",
+        "src/content/panel.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["src/content/panel.css"], "matches": ["https://*.vinted.fr/*", "https://*.vinted.be/*", "https://*.vinted.es/*", "https://*.vinted.it/*", "https://*.vinted.de/*", "https://*.vinted.nl/*", "https://*.vinted.co.uk/*"] }
+  ]
+}

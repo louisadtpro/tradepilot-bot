@@ -1,0 +1,11 @@
+{
+  "name": "vintpilot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Extension Chrome d'automatisation Vinted",
+  "scripts": {
+    "test": "node --test test/core.test.js",
+    "test:e2e": "node test/e2e-smoke.js",
+    "zip": "zip -r vintpilot.zip manifest.json icons src -x '*.DS_Store'"
+  }
+}

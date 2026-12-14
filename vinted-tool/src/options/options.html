@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <title>VintPilot — Options</title>
+  <style>
+    body { max-width: 720px; margin: 30px auto; padding: 0 20px; font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1d2329; }
+    h1 { color: #0b7a75; }
+    h2 { margin-top: 28px; font-size: 16px; border-bottom: 1px solid #e6e9ec; padding-bottom: 6px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #4b5560; }
+    input, textarea { border: 1px solid #cfd6db; border-radius: 6px; padding: 7px; font: inherit; }
+    .tpl { display: grid; grid-template-columns: 160px 1fr 32px; gap: 8px; margin-bottom: 8px; }
+    button { border: 1px solid #cfd6db; background: #fff; border-radius: 8px; padding: 8px 14px; cursor: pointer; font: inherit; }
+    .primary { background: #0b7a75; color: #fff; border-color: #0b7a75; font-weight: 600; }
+    .muted { color: #6b7680; font-size: 13px; }
+    #saved { color: #0b7a75; margin-left: 10px; }
+  </style>
+</head>
+<body>
+  <h1>⚡ VintPilot — Options</h1>
+
+  <h2>Rythme et quotas journaliers</h2>
+  <p class="muted">Des délais aléatoires et des quotas modestes imitent un usage humain. Augmenter ces valeurs accroît le risque de blocage par Vinted.</p>
+  <div class="grid">
+    <label>Délai min entre actions (s)<input type="number" id="minDelaySec" min="5" /></label>
+    <label>Délai max entre actions (s)<input type="number" id="maxDelaySec" min="5" /></label>
+    <label>Republications / jour<input type="number" id="q_republish" min="0" /></label>
+    <label>Messages favoris / jour<input type="number" id="q_favMessage" min="0" /></label>
+    <label>Offres / jour<input type="number" id="q_offer" min="0" /></label>
+  </div>
+
+  <h2>Compte Vinted</h2>
+  <label>Identifiant de membre (seulement si la détection automatique échoue — le nombre dans l'URL de ton profil /member/<b>123456</b>)
+    <input type="text" id="manualUserId" placeholder="détection automatique" /></label>
+
+  <h2>Modèles de réponse</h2>
+  <p class="muted">Variables disponibles : {username} {title} {price}</p>
+  <div id="templates"></div>
+  <button id="addTpl">+ Ajouter un modèle</button>
+
+  <p style="margin-top:28px"><button class="primary" id="save">Enregistrer</button><span id="saved"></span></p>
+
+  <h2>Données</h2>
+  <button id="export">Exporter le journal (CSV)</button>
+  <button id="resetSeen">Oublier les favoris / offres déjà traités</button>
+
+  <script src="../lib/core.js"></script>
+  <script src="../lib/store.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

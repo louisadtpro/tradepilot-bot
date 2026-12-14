@@ -1,0 +1,296 @@
+/*
+ * VintPilot — client de l'API web interne de Vinted.
+ *
+ * Les requêtes partent du content script, sur le domaine Vinted ouvert :
+ * elles utilisent donc la session (cookies) de l'utilisateur connecté.
+ *
+ * ⚠️ Cette API n'est pas publique et Vinted la modifie régulièrement.
+ * Tous les chemins sont regroupés dans ENDPOINTS : si une action casse,
+ * ouvre l'onglet Réseau (F12) sur vinted.fr, refais l'action à la main
+ * et corrige le chemin ou le corps de requête ici.
+ */
+(function (root) {
+  const ENDPOINTS = {
+    wardrobe: (uid, page) => `/api/v2/wardrobe/${uid}/items?page=${page}&per_page=96&order=newest_first`,
+    wardrobeLegacy: (uid, page) => `/api/v2/users/${uid}/items?page=${page}&per_page=96&order=newest_first`,
+    itemUpload: (id) => `/api/v2/item_upload/items/${id}`,
+    createItem: () => `/api/v2/item_upload/items`,
+    deleteItem: (id) => `/api/v2/items/${id}/delete`,
+    uploadPhoto: () => `/api/v2/photos`,
+    notifications: (page) => `/api/v2/notifications?page=${page}&per_page=30`,
+    createConversation: () => `/api/v2/conversations`,
+    conversation: (id) => `/api/v2/conversations/${id}`,
+    reply: (id) => `/api/v2/conversations/${id}/replies`,
+    inbox: (page) => `/api/v2/inbox?page=${page}&per_page=20`,
+    sendOffer: (tid) => `/api/v2/transactions/${tid}/offers`,
+    acceptOfferRequest: (tid, oid) => `/api/v2/transactions/${tid}/offer_requests/${oid}/accept`,
+    rejectOfferRequest: (tid, oid) => `/api/v2/transactions/${tid}/offer_requests/${oid}/reject`,
+  };
+  // Types de notification « article ajouté en favori » (à ajuster si Vinted change)
+  const FAVORITE_ENTRY_TYPES = [20];
+  const FAVORITE_TEXT = /favori|favourite|favorite|❤|gefällt|preferit|favoriet/i;
+
+  function readCookie(name) {
+    const m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+
+  function pageText() {
+    return Array.from(document.scripts).map((s) => s.textContent || "").join("\n");
+  }
+
+  function csrfToken() {
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    if (meta && meta.content) return meta.content;
+    const m = pageText().match(/CSRF_TOKEN\\?"\s*:\s*\\?"([\w-]+)/);
+    return m ? m[1] : null;
+  }
+
+  let cachedUserId = null;
+  async function currentUserId() {
+    if (cachedUserId) return cachedUserId;
+    const manual = await root.VP.store.get("manualUserId", null);
+    if (manual) return (cachedUserId = String(manual));
+    const txt = pageText();
+    const patterns = [
+      /current_?[uU]ser\\?"\s*:\s*\{\s*\\?"id\\?"\s*:\s*(\d+)/,
+      /\\?"userId\\?"\s*:\s*\\?"?(\d+)/,
+      /\\?"user_id\\?"\s*:\s*(\d+)/,
+    ];
+    for (const p of patterns) {
+      const m = txt.match(p);
+      if (m) return (cachedUserId = m[1]);
+    }
+    // Dernier recours : lien « Mon profil » dans l'en-tête
+    const a = document.querySelector('a[href*="/member/"]');
+    const m = a && a.getAttribute("href").match(/\/member\/(\d+)/);
+    if (m) return (cachedUserId = m[1]);
+    throw new Error("Impossible de détecter ton identifiant Vinted. Renseigne-le dans les options (le nombre dans l'URL de ton profil).");
+  }
+
+  async function call(method, path, body, isForm) {
+    const headers = { Accept: "application/json, text/plain, */*" };
+    const csrf = csrfToken();
+    if (csrf) headers["X-CSRF-Token"] = csrf;
+    const anon = readCookie("anon_id");
+    if (anon) headers["X-Anon-Id"] = anon;
+    if (body && !isForm) headers["Content-Type"] = "application/json";
+    const res = await fetch(path, {
+      method,
+      headers,
+      credentials: "include",
+      body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
+    });
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (_) { data = { raw: text.slice(0, 300) }; }
+    if (!res.ok) {
+      const msg = (data && (data.message || data.error || (data.errors && JSON.stringify(data.errors)))) || res.statusText;
+      const err = new Error(`${method} ${path} → ${res.status} ${msg}`);
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  /* ───────── Dressing ───────── */
+
+  async function listMyItems() {
+    const uid = await currentUserId();
+    const out = [];
+    let useLegacy = false;
+    for (let page = 1; page <= 30; page++) {
+      let data;
+      try {
+        data = await call("GET", (useLegacy ? ENDPOINTS.wardrobeLegacy : ENDPOINTS.wardrobe)(uid, page));
+      } catch (e) {
+        if (page === 1 && !useLegacy && e.status === 404) { useLegacy = true; page--; continue; }
+        throw e;
+      }
+      const items = (data && data.items) || [];
+      out.push(...items);
+      const pag = data && data.pagination;
+      if (!items.length || (pag && page >= pag.total_pages)) break;
+    }
+    return out.map(normalizeItem).filter((i) => !i.isSold && !i.isDraft);
+  }
+
+  function normalizeItem(it) {
+    const priceObj = it.price && typeof it.price === "object" ? it.price : null;
+    const photo = (it.photos && it.photos[0]) || it.photo || {};
+    return {
+      id: it.id,
+      title: it.title,
+      price: priceObj ? Number(priceObj.amount) : Number(it.price || it.price_numeric),
+      currency: (priceObj && priceObj.currency_code) || it.currency || "EUR",
+      thumb: photo.url || (photo.thumbnails && photo.thumbnails[0] && photo.thumbnails[0].url) || "",
+      favourites: it.favourite_count || 0,
+      views: it.view_count || 0,
+      createdAt: it.created_at_ts || it.created_at || (photo.high_resolution && photo.high_resolution.timestamp) || null,
+      isSold: !!(it.is_closed || it.is_sold || it.status === "sold"),
+      isDraft: !!it.is_draft,
+      isHidden: !!it.is_hidden,
+    };
+  }
+
+  /* ───────── Republication ───────── */
+
+  function uuid() {
+    return crypto.randomUUID();
+  }
+
+  async function reuploadPhoto(url, tempUuid) {
+    const blob = await (await fetch(url, { credentials: "omit" })).blob();
+    const fd = new FormData();
+    fd.append("photo[type]", "item");
+    fd.append("photo[temp_uuid]", tempUuid);
+    fd.append("photo[file]", blob, "photo.jpg");
+    const data = await call("POST", ENDPOINTS.uploadPhoto(), fd, true);
+    return data.id || (data.photo && data.photo.id);
+  }
+
+  /**
+   * Republie une annonce : copie ses données, réimporte les photos (nouvelles empreintes),
+   * crée une nouvelle annonce puis supprime l'ancienne si demandé.
+   */
+  async function republishItem(itemId, { priceChangePct = 0, deleteOld = true } = {}) {
+    const { core } = root.VP;
+    const src = (await call("GET", ENDPOINTS.itemUpload(itemId))).item;
+    if (!src) throw new Error("Annonce introuvable");
+
+    const tempUuid = uuid();
+    const photos = (src.photos || []).slice(0, 20);
+    const assigned = [];
+    for (const p of photos) {
+      const url = p.full_size_url || p.url;
+      const id = await reuploadPhoto(url, tempUuid);
+      assigned.push({ id, orientation: p.orientation || 0 });
+    }
+
+    const basePrice = src.price && typeof src.price === "object" ? src.price.amount : src.price;
+    const price = core.applyPriceChange(basePrice, priceChangePct);
+
+    const item = {
+      id: null,
+      currency: src.currency || (src.price && src.price.currency_code) || "EUR",
+      temp_uuid: tempUuid,
+      title: src.title,
+      description: src.description,
+      brand_id: src.brand_id || (src.brand_dto && src.brand_dto.id) || null,
+      brand: src.brand || (src.brand_dto && src.brand_dto.title) || null,
+      size_id: src.size_id || null,
+      catalog_id: src.catalog_id,
+      isbn: src.isbn || null,
+      is_unisex: src.is_unisex || false,
+      status_id: src.status_id,
+      video_game_rating_id: src.video_game_rating_id || null,
+      price,
+      package_size_id: src.package_size_id,
+      shipment_prices: src.shipment_prices || { domestic: null, international: null },
+      color_ids: [src.color1_id, src.color2_id].filter(Boolean),
+      assigned_photos: assigned,
+      measurement_length: src.measurement_length || null,
+      measurement_width: src.measurement_width || null,
+      item_attributes: src.item_attributes || [],
+      manufacturer: src.manufacturer || null,
+      manufacturer_labelling: src.manufacturer_labelling || null,
+    };
+
+    const created = await call("POST", ENDPOINTS.createItem(), {
+      item,
+      feedback_id: null,
+      push_up: false,
+      parcel: null,
+      upload_session_id: tempUuid,
+    });
+    const newId = (created.item && created.item.id) || created.id;
+    if (!newId) throw new Error("Création refusée par Vinted (aucun id renvoyé)");
+
+    if (deleteOld) await call("POST", ENDPOINTS.deleteItem(itemId));
+    return { newId, price };
+  }
+
+  /* ───────── Favoris ───────── */
+
+  async function recentFavorites() {
+    const data = await call("GET", ENDPOINTS.notifications(1));
+    const list = (data && data.notifications) || [];
+    return list
+      .filter((n) => FAVORITE_ENTRY_TYPES.includes(n.entry_type) || FAVORITE_TEXT.test(n.body || ""))
+      .map((n) => {
+        const itemMatch = (n.link || "").match(/items\/(\d+)/);
+        const userMatch = (n.link || "").match(/(?:member|user)[s]?\/(\d+)/) || null;
+        return {
+          id: n.id,
+          userId: n.user_id || (userMatch && userMatch[1]),
+          itemId: n.subject_id || (itemMatch && itemMatch[1]),
+          username: (n.body || "").split(/\s/)[0].replace(/[^\w.\-]/g, "") || "",
+          body: n.body,
+        };
+      })
+      .filter((f) => f.userId && f.itemId);
+  }
+
+  async function openConversation(itemId, userId) {
+    const data = await call("POST", ENDPOINTS.createConversation(), {
+      initiator: "seller_enters_notification",
+      item_id: String(itemId),
+      opposite_user_id: String(userId),
+    });
+    return data.conversation;
+  }
+
+  async function sendMessage(conversationId, body) {
+    return call("POST", ENDPOINTS.reply(conversationId), {
+      reply: { body, photo_temp_uuids: null, is_personal_data_sharing_check_skipped: false },
+    });
+  }
+
+  async function sendOffer(transactionId, price, currency = "EUR") {
+    return call("POST", ENDPOINTS.sendOffer(transactionId), {
+      offer: { price: String(price), currency },
+    });
+  }
+
+  /* ───────── Offres reçues ───────── */
+
+  /** Renvoie les demandes d'offre en attente : [{conversationId, transactionId, offerId, offerPrice, listPrice, title, username}] */
+  async function pendingOffers() {
+    const inbox = await call("GET", ENDPOINTS.inbox(1));
+    const convs = (inbox && inbox.conversations) || [];
+    const out = [];
+    for (const c of convs.slice(0, 20)) {
+      if (!c.unread) continue;
+      const full = (await call("GET", ENDPOINTS.conversation(c.id))).conversation;
+      if (!full || !full.transaction) continue;
+      const msgs = full.messages || [];
+      for (const m of msgs) {
+        if (m.entity_type !== "offer_request_message" || !m.entity) continue;
+        const e = m.entity;
+        const status = String(e.status || e.status_title || "").toLowerCase();
+        if (e.offer_request_id === undefined && e.id === undefined) continue;
+        if (status && !/pending|attente|0/.test(status)) continue;
+        out.push({
+          conversationId: full.id,
+          transactionId: full.transaction.id,
+          offerId: e.offer_request_id || e.id,
+          offerPrice: Number((e.price && e.price.amount) || e.price),
+          listPrice: Number((e.original_price && e.original_price.amount) || (full.transaction.item_price && full.transaction.item_price.amount) || (full.transaction.offer && full.transaction.offer.price)),
+          currency: (e.price && e.price.currency_code) || "EUR",
+          title: full.transaction.item_title || "",
+          username: (full.opposite_user && full.opposite_user.login) || "",
+        });
+      }
+    }
+    return out;
+  }
+
+  const acceptOffer = (tid, oid) => call("PUT", ENDPOINTS.acceptOfferRequest(tid, oid));
+  const rejectOffer = (tid, oid) => call("PUT", ENDPOINTS.rejectOfferRequest(tid, oid));
+
+  root.VP.api = {
+    ENDPOINTS, call, currentUserId, listMyItems, republishItem,
+    recentFavorites, openConversation, sendMessage, sendOffer,
+    pendingOffers, acceptOffer, rejectOffer,
+  };
+})(globalThis);
