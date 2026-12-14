@@ -1,5 +1,5 @@
 /* VintPilot — service worker : planification (chrome.alarms), relais tableau de bord ↔ onglet Vinted, notifications */
-importScripts("lib/core.js", "lib/store.js");
+importScripts("lib/core.js", "lib/store.js", "lib/anthropic.bundle.js", "lib/ai-core.js");
 const { store } = globalThis.VP;
 const ALARM = "vp-tick";
 const SALES_ALARM = "vp-sales";
@@ -8,7 +8,7 @@ const DASHBOARD = "src/dashboard/dashboard.html";
 
 async function syncAlarm() {
   const s = await store.getSettings();
-  const active = s.favorites.enabled || s.offers.enabled;
+  const active = s.favorites.enabled || s.offers.enabled || s.ai.autoReply;
   await chrome.alarms.clear(ALARM);
   if (active) {
     const period = Math.max(1, Number(s.favorites.pollMinutes) || 10);
@@ -64,6 +64,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
       chrome.tabs.create({ url: chrome.runtime.getURL(DASHBOARD) });
       reply({ ok: true });
       return false;
+    case "vp:ai": // assistant IA : l'appel à Claude part du service worker (la clé ne passe jamais par la page)
+      store.get("aiKey", "")
+        .then((key) => globalThis.VP.aiCore.run(msg.req, key))
+        .then((result) => reply({ ok: true, result }), (e) => reply({ ok: false, error: globalThis.VP.aiCore.describeError(e) }));
+      return true;
     case "vp:syncSales": // demandé par le tableau de bord
       sendToVinted({ type: "vp:syncSales" }).then(reply, (e) => reply({ ok: false, error: e.message }));
       return true;

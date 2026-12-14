@@ -9,7 +9,7 @@
     h2 { margin-top: 28px; font-size: 16px; border-bottom: 1px solid #e6e9ec; padding-bottom: 6px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
     label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #4b5560; }
-    input, textarea { border: 1px solid #cfd6db; border-radius: 6px; padding: 7px; font: inherit; }
+    input, textarea, select { border: 1px solid #cfd6db; border-radius: 6px; padding: 7px; font: inherit; }
     .tpl { display: grid; grid-template-columns: 160px 1fr 32px; gap: 8px; margin-bottom: 8px; }
     button { border: 1px solid #cfd6db; background: #fff; border-radius: 8px; padding: 8px 14px; cursor: pointer; font: inherit; }
     .primary { background: #0b7a75; color: #fff; border-color: #0b7a75; font-weight: 600; }
@@ -30,6 +30,25 @@
   <h2>Compte Vinted</h2>
   <label>Identifiant de membre (seulement si la détection automatique échoue — le nombre dans l'URL de ton profil /member/123456)
     <input type="text" id="manualUserId" placeholder="détection automatique" /></label>
+
+  <h2>Assistant IA (Claude)</h2>
+  <p class="muted">Sert à rédiger tes annonces et à répondre aux acheteurs. Crée une clé sur console.anthropic.com (Settings → API Keys) et ajoute quelques euros de crédit : chaque appel coûte environ 1 à 3 centimes. La clé reste sur cet appareil et n'est envoyée qu'à api.anthropic.com.</p>
+  <div class="grid">
+    <label>Clé API<input type="password" id="aiKey" placeholder="sk-ant-…" autocomplete="off" /></label>
+    <label>Modèle
+      <select id="aiModel">
+        <option value="claude-opus-5-5">Claude Opus 5.5 (meilleure qualité)</option>
+        <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (2× moins cher)</option>
+        <option value="claude-haiku-5-5">Claude Haiku 5.5 (le moins cher)</option>
+      </select></label>
+  </div>
+  <label style="margin-top:12px">Ton profil de vendeur : ce que l'IA doit savoir pour répondre à ta place
+    <textarea id="aiProfile" rows="4" placeholder="Ex. : j'envoie sous 48 h via Mondial Relay ou Vinted Go. -15 % dès 3 articles. Je ne baisse pas sous 20 % du prix. Je tutoie. Pas d'échange, pas de remise en main propre."></textarea></label>
+
+  <h2>Blocs d'annonce</h2>
+  <p class="muted">Textes à ajouter d'un clic à la fin de tes descriptions (onglet 📝 Annonce du panneau).</p>
+  <div id="listingTemplates"></div>
+  <button id="addListingTpl">+ Ajouter un bloc</button>
 
   <h2>Modèles de réponse</h2>
   <p class="muted">Variables disponibles : {username} {title} {price}</p>

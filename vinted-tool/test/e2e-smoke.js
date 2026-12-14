@@ -3,13 +3,16 @@
  * (aucune requête réelle à Vinted), puis vérifie panneau, republication, favoris et offres.
  * Lancer : node test/e2e-smoke.js
  */
+// les appels à l'API Claude partent du service worker de l'extension : il faut les intercepter aussi
+process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = "1";
 const { chromium } = require("playwright");
 const path = require("path");
 const os = require("os");
 const fs = require("fs");
 
 const EXT = path.resolve(__dirname, "..");
-const { api, calls, PNG, page404 } = require("./mock-vinted");
+const { api, calls, PNG, page404, demoOrders } = require("./mock-vinted");
+const { anthropic, aiCalls, solidPng, sellPage } = require("./mock-anthropic");
 
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vp-"));
@@ -18,11 +21,13 @@ const { api, calls, PNG, page404 } = require("./mock-vinted");
     channel: "chromium",
     args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`],
   });
-  await ctx.route("https://images.example/**", (r) => r.fulfill({ status: 200, contentType: "image/png", body: PNG }));
+  await ctx.route("https://images.example/photo1.png", (r) => r.fulfill({ status: 200, contentType: "image/png", body: solidPng(300, 300) }));
+  await ctx.route("https://images.example/a.jpg", (r) => r.fulfill({ status: 200, contentType: "image/png", body: PNG }));
+  await ctx.route("https://api.anthropic.com/**", anthropic);
   await ctx.route("https://www.vinted.fr/**", (route) => {
     const u = new URL(route.request().url());
     if (u.pathname.startsWith("/api/")) return api(route);
-    return route.fulfill({ status: 200, contentType: "text/html", body: page404 });
+    return route.fulfill({ status: 200, contentType: "text/html", body: u.pathname === "/items/new" ? sellPage : page404 });
   });
 
   let [sw] = ctx.serviceWorkers();
@@ -61,9 +66,64 @@ const { api, calls, PNG, page404 } = require("./mock-vinted");
   await shadow(".log.ok", { hasText: "Contre-offre 17" }).waitFor({ timeout: 15000 });
 
   // Réponse rapide insérée dans la zone de saisie
-  await shadow(".tab", { hasText: "Réponses" }).click();
+  await shadow(".tab", { hasText: "Messages" }).click();
   await shadow(".tpl").first().click();
   assert((await page.inputValue('textarea[name="reply"]')).startsWith("Oui, toujours disponible"), "réponse insérée");
+
+  // ───── Assistant IA (fausse API Claude) ─────
+  await sw.evaluate(() => chrome.storage.local.set({ aiKey: "sk-ant-test" }));
+  await page.goto("https://www.vinted.fr/inbox/700");
+  await page.waitForSelector("#vintpilot-host", { state: "attached" });
+  await shadow(".fab").click();
+  await shadow(".tab", { hasText: "Messages" }).click();
+  await shadow("button", { hasText: "Suggérer une réponse" }).click();
+  await shadow(".card-text").waitFor({ timeout: 15000 });
+  assert((await page.inputValue('textarea[name="reply"]')).startsWith("Bonjour ! Oui il est toujours disponible"), "suggestion IA insérée");
+  const sug = aiCalls[aiCalls.length - 1];
+  assert(sug.body.model === "claude-opus-5-5" && sug.body.fallbacks === "default", "modèle + fallbacks : " + JSON.stringify(sug.body).slice(0, 200));
+  assert(/server-side-fallback-2026-07-01/.test(sug.headers["anthropic-beta"] || ""), "en-tête beta fallbacks");
+  assert(sug.body.output_config.format.type === "json_schema", "sortie structurée");
+  assert(/encore dispo/.test(JSON.stringify(sug.body.messages)) && /Pull rayé/.test(JSON.stringify(sug.body.messages)), "contexte de la conversation transmis");
+
+  // Rédaction d'annonce à partir des photos de la page
+  await page.goto("https://www.vinted.fr/items/new");
+  await page.waitForSelector("#vintpilot-host", { state: "attached" });
+  await shadow(".fab").click();
+  await shadow(".tab", { hasText: "Annonce" }).click();
+  await shadow("textarea").first().fill("pull zara laine taille M porté 2 fois");
+  await shadow("button", { hasText: "Générer avec l'IA" }).click();
+  await shadow(".card-title").waitFor({ timeout: 15000 });
+  const lst = aiCalls[aiCalls.length - 1].body;
+  const imgs = lst.messages[0].content.filter((c) => c.type === "image");
+  assert(imgs.length === 1 && imgs[0].source.media_type === "image/jpeg", "photo de la page envoyée : " + imgs.length);
+  assert(lst.output_config.effort === "medium", "effort annonce");
+  if (process.env.SHOT5) await page.screenshot({ path: process.env.SHOT5 });
+  await shadow("button", { hasText: "Remplir le formulaire" }).click();
+  assert((await page.inputValue('input[name="title"]')) === "Pull Zara laine mérinos bleu marine M", "titre rempli");
+  assert((await page.inputValue('input[name="price"]')) === "18", "prix rempli");
+  await shadow(".tpl", { hasText: "Fin d'annonce" }).click();
+  const desc = await page.inputValue('textarea[name="description"]');
+  assert(desc.startsWith("Pull Zara en laine") && desc.includes("Envoi rapide"), "description + bloc : " + desc);
+
+  // Réponses automatiques aux messages non lus : 700 → réponse, 710 (litige) → laissé au vendeur
+  await shadow(".tab", { hasText: "Messages" }).click();
+  await shadow("button", { hasText: "Traiter les messages non lus" }).click();
+  await shadow(".log.ok", { hasText: "IA → lea" }).waitFor({ timeout: 15000 });
+  await shadow(".log.warn", { hasText: "À toi de répondre à max" }).waitFor({ timeout: 15000 });
+  assert(calls.includes("POST /api/v2/conversations/700/replies csrf=tok123"), "réponse IA envoyée");
+  assert(!calls.some((c) => c.startsWith("POST /api/v2/conversations/710/")), "pas de réponse au litige");
+  // Deuxième passage : rien de nouveau, aucun appel IA
+  const before = aiCalls.length;
+  await shadow(".tab", { hasText: "Messages" }).click();
+  await shadow("button", { hasText: "Traiter les messages non lus" }).click();
+  await page.waitForTimeout(1500);
+  assert(aiCalls.length === before, "messages déjà traités ignorés");
+
+  // Messages après vente : activés depuis 5 jours → remerciement aux ventes récentes uniquement
+  const since = Date.now() - 5 * 86400000;
+  await sw.evaluate((since) => chrome.storage.local.get("settings").then(({ settings }) =>
+    chrome.storage.local.set({ settings: { ...settings, postSale: { enabled: true, since } } })), since);
+  const recent = demoOrders().filter((o) => Date.parse(o.date) >= since && !/annul/i.test(o.status));
 
   await shadow(".tab", { hasText: "Journal" }).click();
   await page.waitForTimeout(400);
@@ -77,6 +137,11 @@ const { api, calls, PNG, page404 } = require("./mock-vinted");
   await dash.goto(`chrome-extension://${extId}/src/dashboard/dashboard.html`);
   await dash.click("#syncBtn");
   await dash.waitForSelector(".banner.ok", { timeout: 15000 });
+  const thankCalls = () => calls.filter((c) => /^POST \/api\/v2\/conversations\/7\d{3}\/replies/.test(c)).length;
+  for (let i = 0; i < 40 && thankCalls() < recent.length; i++) await page.waitForTimeout(250);
+  assert(recent.length > 0 && thankCalls() === recent.length, `remerciements : ${thankCalls()} / ${recent.length}`);
+  const thanked = await sw.evaluate(() => chrome.storage.local.get("sales").then(({ sales }) => sales.filter((x) => x.thanked).length));
+  assert(thanked === recent.length, "ventes marquées remerciées : " + thanked);
   const bannerText = await dash.textContent("#banner");
   assert(/120 ventes \(120 nouvelle/.test(bannerText), "synchro : " + bannerText);
   await dash.selectOption("#period", "all");

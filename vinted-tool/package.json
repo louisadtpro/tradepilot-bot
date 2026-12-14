@@ -6,8 +6,13 @@
   "scripts": {
     "test": "node --test test/core.test.js",
     "test:e2e": "node test/e2e-smoke.js",
+    "build:ai": "esbuild tools/anthropic-entry.js --bundle --format=iife --platform=browser --target=es2020,safari15 --minify --legal-comments=eof --outfile=src/lib/anthropic.bundle.js",
     "build:ipad": "node tools/build-userscript.js",
     "test:ipad": "node tools/build-userscript.js && node test/e2e-userscript.js",
     "zip": "zip -r vintpilot.zip manifest.json icons src -x '*.DS_Store'"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "esbuild": "^0.28.2"
   }
 }

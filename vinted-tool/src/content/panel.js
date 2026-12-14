@@ -1,7 +1,7 @@
 /* VintPilot — panneau intégré à Vinted (Shadow DOM, isolé du CSS du site) */
 (function (root) {
   if (window.top !== window || document.getElementById("vintpilot-host")) return;
-  const { core, store, jobs } = root.VP;
+  const { core, store, jobs, api, ai } = root.VP;
 
   const host = document.createElement("div");
   host.id = "vintpilot-host";
@@ -37,7 +37,8 @@
     ["republish", "🔄 Republier"],
     ["favorites", "💙 Favoris"],
     ["offers", "💸 Offres"],
-    ["replies", "💬 Réponses"],
+    ["replies", "💬 Messages"],
+    ["listing", "📝 Annonce"],
     ["journal", "📋 Journal"],
   ];
   let tab = "republish";
@@ -68,7 +69,7 @@
       status,
       body,
     );
-    const views = { republish: viewRepublish, favorites: viewFavorites, offers: viewOffers, replies: viewReplies, journal: viewJournal };
+    const views = { republish: viewRepublish, favorites: viewFavorites, offers: viewOffers, replies: viewReplies, listing: viewListing, journal: viewJournal };
     try {
       await views[tab](body);
     } catch (e) {
@@ -176,30 +177,161 @@
     );
   }
 
-  /* ───────── Réponses rapides ───────── */
+  /* ───────── Messages : assistant IA, après-vente, réponses rapides ───────── */
+  let suggestion = null; // { convId, text, reason }
   async function viewReplies(body) {
-    const s = await store.getSettings();
-    body.append(el("p", { class: "muted" }, "Clique sur un modèle pour l'insérer dans la conversation ouverte (ou le copier). Modifie la liste dans les options de l'extension."));
-    for (const t of s.templates) {
-      body.append(el("button", { class: "tpl", onclick: () => insertReply(t.body) },
-        el("strong", {}, t.name), el("span", {}, t.body)));
-    }
-    body.append(el("button", { class: "btn small", onclick: () => chrome.runtime.sendMessage({ type: "vp:openOptions" }) }, "⚙ Gérer les modèles"));
+    const [s, hasKey] = await Promise.all([store.getSettings(), store.get("aiKey", "").then(Boolean)]);
+    const convId = (location.pathname.match(/\/inbox\/(\d+)/) || [])[1];
+    const out = el("div", {});
+    if (suggestion && suggestion.convId === convId) out.append(suggestionCard(suggestion));
+
+    const suggestBtn = el("button", { class: "btn primary", disabled: !hasKey || !convId, onclick: async () => {
+      suggestBtn.disabled = true;
+      suggestBtn.textContent = "✨ L'IA réfléchit…";
+      try {
+        const conv = await api.getConversation(convId);
+        const item = (conv.itemId && (await api.itemDetails(conv.itemId).catch(() => null))) || { title: conv.itemTitle, price: conv.itemPrice };
+        const r = await ai.replyToBuyer({ item, history: conv.messages, buyer: conv.buyer });
+        suggestion = { convId, text: r.action === "reply" ? r.message.trim() : "", reason: r.reason };
+        if (suggestion.text) insertText(suggestion.text);
+      } catch (e) {
+        suggestion = { convId, text: "", reason: e.message, error: true };
+      }
+      render();
+    } }, "✨ Suggérer une réponse (IA)");
+
+    add(body,
+      el("h4", {}, "🤖 Assistant IA"),
+      hasKey ? null : el("p", { class: "hint" }, "Ajoute ta clé API Claude dans ⚙ Options pour activer l'assistant."),
+      el("p", { class: "muted" }, convId ? "L'IA lit la conversation ouverte et prépare une réponse que tu peux relire avant d'envoyer." : "Ouvre une conversation dans ta messagerie Vinted pour demander une suggestion."),
+      suggestBtn,
+      out,
+      checkField("Répondre seul aux messages non lus (IA)", s.ai.autoReply, (v) => store.saveSettings({ ai: { autoReply: v } }).then(syncAlarm)),
+      el("p", { class: "muted" }, "Quand l'IA ne doit pas répondre seule (litige, colis, question qu'elle ne sait pas), elle te laisse la main et le note dans le journal."),
+      el("button", { class: "btn small", disabled: !hasKey || !!jobs.state.running, onclick: () => {
+        jobs.processAiReplies({ manual: true });
+        tab = "journal";
+        render();
+      } }, "▶ Traiter les messages non lus maintenant"),
+
+      el("h4", {}, "🎁 Après la vente"),
+      el("p", { class: "muted" }, "Un remerciement dès qu'un article est vendu, puis une demande d'avis quand la commande est terminée. Variables : {username} {title} {price}."),
+      checkField("Activer les messages après vente", s.postSale.enabled, (v) =>
+        store.saveSettings({ postSale: { enabled: v, since: v ? Date.now() : s.postSale.since } }).then(() => { if (v) flash("Activé pour les prochaines ventes"); })),
+      textSetting("Remerciement", s.postSale.thankTemplate, (v) => store.saveSettings({ postSale: { thankTemplate: v } })),
+      textSetting("Demande d'avis", s.postSale.reviewTemplate, (v) => store.saveSettings({ postSale: { reviewTemplate: v } })),
+      settingsRow([
+        numberField("Avis après (heures)", s.postSale.reviewDelayHours, (v) => store.saveSettings({ postSale: { reviewDelayHours: v } }), 0, 240),
+      ]),
+
+      el("h4", {}, "⚡ Réponses rapides"),
+      el("p", { class: "muted" }, "Clique sur un modèle pour l'insérer dans la conversation ouverte (ou le copier)."),
+      s.templates.map((t) => el("button", { class: "tpl", onclick: () => insertReply(t.body) }, el("strong", {}, t.name), el("span", {}, t.body))),
+      el("button", { class: "btn small", onclick: () => chrome.runtime.sendMessage({ type: "vp:openOptions" }) }, "⚙ Gérer les modèles et l'IA"),
+    );
+  }
+
+  function suggestionCard(sg) {
+    if (!sg.text) return el("p", { class: sg.error ? "err" : "hint" }, (sg.error ? "⚠ " : "🙋 À toi de répondre : ") + (sg.reason || ""));
+    return el("div", { class: "card" },
+      el("p", { class: "card-text" }, sg.text),
+      el("div", { class: "row" },
+        el("button", { class: "btn small", onclick: () => insertText(sg.text) }, "↩ Réinsérer"),
+        el("button", { class: "btn small", onclick: () => copy(sg.text) }, "📋 Copier")));
   }
 
   function insertReply(text) {
     const username = (document.querySelector('[data-testid*="conversation-header"] a, [class*="conversation"] h2') || {}).textContent || "";
-    const value = core.renderTemplate(text, { username: username.trim() });
-    const box = document.querySelector('textarea[name="reply"], textarea[placeholder], [contenteditable="true"]');
-    if (box && box.tagName === "TEXTAREA") {
-      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set;
-      setter.call(box, value);
-      box.dispatchEvent(new Event("input", { bubbles: true }));
+    insertText(core.renderTemplate(text, { username: username.trim() }));
+  }
+
+  function insertText(value) {
+    const box = document.querySelector('textarea[name="reply"], textarea[placeholder]:not([name="description"])');
+    if (box && setNative(box, value)) {
       box.focus();
-      flash("Réponse insérée");
-    } else {
-      navigator.clipboard.writeText(value).then(() => flash("Copié dans le presse-papiers"));
-    }
+      flash("Réponse insérée — relis-la puis envoie");
+    } else copy(value);
+  }
+
+  /* ───────── Aide à la mise en ligne ───────── */
+  let draft = null;
+  let notesValue = "";
+  async function viewListing(body) {
+    const [s, hasKey] = await Promise.all([store.getSettings(), store.get("aiKey", "").then(Boolean)]);
+    const notes = el("textarea", { rows: 4, placeholder: "Ex. : pull Zara laine mérinos, taille M, porté 2 fois, petite bouloche sous le bras, acheté 40 €", oninput: (e) => (notesValue = e.target.value) }, notesValue);
+    const usePhotos = el("input", { type: "checkbox", checked: true });
+    const btn = el("button", { class: "btn primary", disabled: !hasKey, onclick: async () => {
+      btn.disabled = true;
+      btn.textContent = "✨ Rédaction en cours…";
+      try {
+        const images = usePhotos.checked ? await ai.collectPagePhotos(4) : [];
+        draft = await ai.draftListing({ notes: notes.value, images });
+        draft.photoCount = images.length;
+      } catch (e) {
+        draft = { error: e.message };
+      }
+      render();
+    } }, "✨ Générer avec l'IA");
+
+    add(body,
+      el("p", { class: "muted" }, "Ajoute tes photos dans le formulaire « Vendre » de Vinted, écris quelques notes, et l'IA rédige le titre, la description et un prix conseillé."),
+      hasKey ? null : el("p", { class: "hint" }, "Ajoute ta clé API Claude dans ⚙ Options pour activer la rédaction."),
+      el("label", { class: "field" }, "Tes notes (marque, taille, état, défauts, mesures…)", notes),
+      el("label", { class: "check" }, usePhotos, "Utiliser les photos affichées sur la page"),
+      btn,
+      draft ? draftCard(draft) : null,
+      el("h4", {}, "🧩 Blocs à ajouter"),
+      el("p", { class: "muted" }, "Ajoute un bloc à la fin de la description (modifiable dans ⚙ Options)."),
+      s.listingTemplates.map((t) => el("button", { class: "tpl", onclick: () => appendDescription(t.body) }, el("strong", {}, t.name), el("span", {}, t.body))),
+    );
+  }
+
+  function draftCard(d) {
+    if (d.error) return el("p", { class: "err" }, "⚠ " + d.error);
+    const line = (label, v) => (v ? el("div", { class: "kv" }, el("span", {}, label), el("b", {}, v)) : null);
+    return el("div", { class: "card" },
+      el("p", { class: "card-title" }, d.title),
+      el("p", { class: "card-text" }, d.description),
+      line("Prix conseillé", d.suggested_price ? `${d.suggested_price} €` : ""),
+      line("Marque", d.brand), line("Catégorie", d.category), line("Taille", d.size), line("État", d.condition),
+      d.tips ? el("p", { class: "hint" }, "💡 " + d.tips) : null,
+      d.photoCount === 0 ? el("p", { class: "muted" }, "Rédigé sans photo : vérifie bien les infos.") : null,
+      el("div", { class: "row" },
+        el("button", { class: "btn small primary", onclick: () => fillListingForm(d) }, "⤵ Remplir le formulaire"),
+        el("button", { class: "btn small", onclick: () => copy(`${d.title}\n\n${d.description}`) }, "📋 Copier"),
+        el("button", { class: "btn small", onclick: () => { draft = null; render(); } }, "Effacer")));
+  }
+
+  const FORM = {
+    title: 'input[name="title"], #title, input[data-testid*="title"]',
+    description: 'textarea[name="description"], #description, textarea[data-testid*="description"]',
+    price: 'input[name="price"], #price, input[data-testid*="price"]',
+  };
+  function fillListingForm(d) {
+    let n = 0;
+    const put = (sel, v) => { const f = v !== "" && v != null && document.querySelector(sel); if (f && setNative(f, String(v))) n++; };
+    put(FORM.title, d.title);
+    put(FORM.description, d.description);
+    if (d.suggested_price) put(FORM.price, d.suggested_price);
+    if (n) flash(`${n} champ(s) rempli(s) — complète catégorie, taille et état`);
+    else copy(`${d.title}\n\n${d.description}`, "Formulaire introuvable : texte copié");
+  }
+  function appendDescription(text) {
+    const f = document.querySelector(FORM.description);
+    if (f && setNative(f, (f.value.trim() ? f.value.trimEnd() + "\n\n" : "") + text)) flash("Bloc ajouté à la description");
+    else copy(text);
+  }
+
+  function setNative(field, value) {
+    const proto = field.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : field.tagName === "INPUT" ? HTMLInputElement.prototype : null;
+    if (!proto) return false;
+    Object.getOwnPropertyDescriptor(proto, "value").set.call(field, value);
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    field.dispatchEvent(new Event("change", { bubbles: true }));
+    return true;
+  }
+  function copy(text, msg = "Copié dans le presse-papiers") {
+    Promise.resolve(navigator.clipboard && navigator.clipboard.writeText(text)).then(() => flash(msg), () => flash("Copie impossible"));
   }
 
   /* ───────── Journal ───────── */
@@ -207,7 +339,7 @@
     const [logs, q, s] = await Promise.all([store.get("logs", []), store.today(), store.getSettings()]);
     body.append(
       el("div", { class: "quotas" }, Object.entries(q).map(([k, v]) =>
-        el("div", { class: "quota" }, el("b", {}, String(v)), el("small", {}, ({ republish: "republications", favMessage: "messages", offer: "offres" })[k] || k)))),
+        el("div", { class: "quota" }, el("b", {}, String(v)), el("small", {}, ({ republish: "republications", favMessage: "messages", offer: "offres", ai: "appels IA", aiReply: "réponses IA", postSale: "après-vente" })[k] || k)))),
       el("button", { class: "btn small", onclick: () => chrome.runtime.sendMessage({ type: "vp:openDashboard" }) }, "📊 Ouvrir le tableau de bord"),
       settingsRow([
         numberField("Délai min (s)", s.minDelaySec, (v) => store.saveSettings({ minDelaySec: v }), 1, 600),
@@ -230,6 +362,12 @@
   function checkField(label, value, save) {
     return el("label", { class: "check" }, el("input", { type: "checkbox", checked: !!value, onchange: (e) => save(e.target.checked) }), label);
   }
+  function textSetting(label, value, save) {
+    const ta = el("textarea", { rows: 3, onchange: async (e) => { await save(e.target.value); flash("Enregistré"); } }, value);
+    return el("label", { class: "field" }, label, ta);
+  }
+  /** append() qui aplatit les listes et ignore null */
+  const add = (parent, ...kids) => { for (const k of kids.flat()) if (k != null) parent.append(k); };
   const settingsRow = (kids) => el("div", { class: "settings" }, kids);
   function flash(text) {
     const t = el("div", { class: "toast" }, text);

@@ -224,7 +224,116 @@
       chrome.runtime.sendMessage({ type: "vp:newSales", sales: fresh.slice(0, 5), monthCount }).catch(() => {});
     }
     await log("info", `Synchro : ${sales.length} ventes (${added} nouvelle(s)), ${items.length} articles en ligne.`);
+    await processPostSale();
     return { total: sales.length, added, stock: items.length };
+  }
+
+  /* ───────── Messages après la vente ───────── */
+
+  async function processPostSale() {
+    const s = await store.getSettings();
+    const ps = s.postSale;
+    if (!ps.enabled || !ps.since) return 0;
+    const sales = await store.get("sales", []);
+    const now = Date.now();
+    let sent = 0, changed = false;
+    const send = async (sale, tpl, label) => {
+      await api.sendMessage(sale.conversationId, core.fillMessage(tpl, { username: sale.buyer || "", title: sale.title, price: sale.price }));
+      await store.count("postSale");
+      await log("ok", `${label} envoyé à ${sale.buyer || "l'acheteur"} (${sale.title})`);
+      sent++;
+      await new Promise((r) => setTimeout(r, core.randomDelayMs(s)));
+    };
+    for (const sale of sales) {
+      if (sale.manual || sale.status === "cancelled" || !(new Date(sale.date).getTime() >= ps.since)) continue;
+      if (!sale.conversationId) continue;
+      try {
+        if (!sale.thanked) {
+          sale.thanked = now; // marqué avant l'envoi : jamais deux remerciements
+          changed = true;
+          await send(sale, ps.thankTemplate, "Remerciement");
+        }
+        if (sale.status === "completed") {
+          if (!sale.completedSeenAt) {
+            sale.completedSeenAt = now;
+            changed = true;
+          } else if (!sale.reviewAsked && now - sale.completedSeenAt >= ps.reviewDelayHours * 3600000) {
+            sale.reviewAsked = now;
+            changed = true;
+            await send(sale, ps.reviewTemplate, "Demande d'avis");
+          }
+        }
+      } catch (e) {
+        await log("error", `Message après vente impossible (${sale.title}) : ${e.message}`);
+        if (e.status === 429 || e.status === 403) break;
+      }
+    }
+    if (changed) {
+      // relit les ventes au cas où le tableau de bord les aurait modifiées entre-temps
+      const latest = await store.get("sales", []);
+      const byId = new Map(sales.map((x) => [String(x.id), x]));
+      for (const x of latest) {
+        const mine = byId.get(String(x.id));
+        if (mine) for (const f of ["thanked", "reviewAsked", "completedSeenAt"]) if (mine[f]) x[f] = mine[f];
+      }
+      await store.set("sales", latest);
+    }
+    return sent;
+  }
+
+  /* ───────── Assistant IA : réponses aux acheteurs ───────── */
+
+  async function processAiReplies({ manual = false } = {}) {
+    const s = await store.getSettings();
+    if (!s.ai.autoReply && !manual) return 0;
+    if (state.running) return 0;
+    if (!(await store.get("aiKey", ""))) {
+      if (manual) await log("warn", "Ajoute ta clé API Claude dans les options pour utiliser l'assistant IA.");
+      return 0;
+    }
+    let convs;
+    try {
+      convs = (await api.inboxConversations()).filter((c) => c.unread).slice(0, 10);
+    } catch (e) {
+      await log("error", `Lecture des messages impossible : ${e.message}`);
+      return 0;
+    }
+    if (!convs.length) {
+      if (manual) await log("info", "Aucun message non lu.");
+      return 0;
+    }
+    return runExclusive("Réponses IA", convs.length, async () => {
+      let n = 0;
+      for (let i = 0; i < convs.length; i++) {
+        if (state.stopRequested) break;
+        try {
+          const conv = await api.getConversation(convs[i].id);
+          const last = conv.messages[conv.messages.length - 1];
+          const key = last && `${conv.id}:${last.id}`;
+          const skip = !last || last.from !== "buyer" || (await store.seen("ai", key)) || (conv.pendingOffer && s.offers.enabled);
+          if (!skip) {
+            const item = (conv.itemId && (await api.itemDetails(conv.itemId))) || { title: conv.itemTitle, price: conv.itemPrice };
+            const r = await root.VP.ai.replyToBuyer({ item, history: conv.messages, buyer: conv.buyer });
+            await store.markSeen("ai", key);
+            if (r.action === "reply" && r.message.trim()) {
+              await api.sendMessage(conv.id, r.message.trim());
+              await store.count("aiReply");
+              n++;
+              await log("ok", `IA → ${conv.buyer || "acheteur"} : « ${r.message.trim()} »`);
+            } else {
+              await log("warn", `À toi de répondre à ${conv.buyer || "un acheteur"} (${item.title || "article"}) : ${r.reason || "question délicate"}`);
+            }
+            if (i < convs.length - 1 && !(await sleepInterruptible(core.randomDelayMs(s)))) break;
+          }
+        } catch (e) {
+          await log("error", `Réponse IA impossible : ${e.message}`);
+          if (e.status === 429 || e.status === 403 || /clé api|crédit/i.test(e.message)) break;
+        }
+        state.progress.done = i + 1;
+        emit();
+      }
+      return n;
+    });
   }
 
   // Le service worker réveille l'onglet périodiquement (chrome.alarms)
@@ -233,6 +342,7 @@
       (async () => {
         await processFavorites();
         await processOffers();
+        await processAiReplies();
       })().finally(() => reply({ ok: true }));
       return true;
     }
@@ -248,5 +358,5 @@
     return false;
   });
 
-  root.VP.jobs = { state, onChange, stop, republish, processFavorites, processOffers, syncSales, items: safeItems };
+  root.VP.jobs = { state, onChange, stop, republish, processFavorites, processOffers, processAiReplies, processPostSale, syncSales, items: safeItems };
 })(globalThis);

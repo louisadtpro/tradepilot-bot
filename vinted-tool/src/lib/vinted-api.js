@@ -315,12 +315,66 @@
           thumb: (o.photo && (o.photo.url || (o.photo.thumbnails && o.photo.thumbnails[0] && o.photo.thumbnails[0].url))) || "",
           itemId: o.item_id || (o.item && o.item.id) || null,
           conversationId: o.conversation_id || null,
+          buyer: (o.opposite_user && o.opposite_user.login) || (o.user && o.user.login) || o.buyer_login || "",
         });
       }
       const pag = data && data.pagination;
       if (!orders.length || (pag && page >= pag.total_pages)) break;
     }
     return out;
+  }
+
+  /* ───────── Conversations (assistant IA) ───────── */
+
+  /** Conversation normalisée : messages texte avec leur auteur (acheteur / vendeur) */
+  async function getConversation(id) {
+    const c = (await call("GET", ENDPOINTS.conversation(id))).conversation;
+    if (!c) throw new Error("Conversation introuvable");
+    const buyerId = c.opposite_user && String(c.opposite_user.id);
+    const t = c.transaction || {};
+    const messages = [];
+    let pendingOffer = false;
+    for (const m of c.messages || []) {
+      if (m.entity_type === "offer_request_message") {
+        const st = String((m.entity && (m.entity.status || m.entity.status_title)) || "").toLowerCase();
+        if (!st || /pending|attente/.test(st)) pendingOffer = true;
+        continue;
+      }
+      if (m.entity_type !== "message" || !m.entity || !m.entity.body) continue;
+      messages.push({
+        id: String(m.id || m.entity.id || messages.length),
+        from: String(m.entity.user_id) === buyerId ? "buyer" : "seller",
+        text: m.entity.body,
+      });
+    }
+    return {
+      id: c.id,
+      transactionId: t.id || null,
+      itemId: t.item_id || (c.item && c.item.id) || null,
+      itemTitle: t.item_title || (c.item && c.item.title) || "",
+      itemPrice: Number((t.item_price && t.item_price.amount) || (t.offer && t.offer.price) || 0) || null,
+      buyerId,
+      buyer: (c.opposite_user && c.opposite_user.login) || "",
+      messages,
+      pendingOffer,
+    };
+  }
+
+  /** Conversations récentes : [{id, unread}] */
+  async function inboxConversations() {
+    const inbox = await call("GET", ENDPOINTS.inbox(1));
+    return ((inbox && inbox.conversations) || []).map((c) => ({ id: c.id, unread: !!c.unread }));
+  }
+
+  /** Description d'une de tes annonces (pour donner le contexte à l'IA) */
+  async function itemDetails(itemId) {
+    try {
+      const it = (await call("GET", ENDPOINTS.itemUpload(itemId))).item || {};
+      const price = it.price && typeof it.price === "object" ? it.price.amount : it.price;
+      return { title: it.title || "", description: it.description || "", price: Number(price) || null };
+    } catch (_) {
+      return null;
+    }
   }
 
   const acceptOffer = (tid, oid) => call("PUT", ENDPOINTS.acceptOfferRequest(tid, oid));
@@ -330,5 +384,6 @@
     ENDPOINTS, call, currentUserId, listMyItems, republishItem,
     recentFavorites, openConversation, sendMessage, sendOffer,
     pendingOffers, acceptOffer, rejectOffer, listSoldOrders,
+    getConversation, inboxConversations, itemDetails,
   };
 })(globalThis);

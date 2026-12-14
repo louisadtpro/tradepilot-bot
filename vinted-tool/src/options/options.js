@@ -17,21 +17,30 @@ async function load() {
   $("maxDelaySec").value = s.maxDelaySec;
   $("manualUserId").value = (await store.get("manualUserId", "")) || "";
   $("templates").replaceChildren(...s.templates.map(tplRow));
+  $("listingTemplates").replaceChildren(...s.listingTemplates.map(tplRow));
+  $("aiKey").value = (await store.get("aiKey", "")) || "";
+  $("aiModel").value = s.ai.model;
+  $("aiProfile").value = s.ai.profile;
 }
 
+const readRows = (id) => [...$(id).children]
+  .map((r) => ({ name: r.children[0].value.trim(), body: r.children[1].value.trim() }))
+  .filter((t) => t.name && t.body);
+
 $("addTpl").onclick = () => $("templates").append(tplRow());
+$("addListingTpl").onclick = () => $("listingTemplates").append(tplRow());
 
 $("save").onclick = async () => {
   const min = Math.max(1, Number($("minDelaySec").value) || 1);
   const max = Math.max(min, Number($("maxDelaySec").value) || min);
-  const templates = [...$("templates").children]
-    .map((r) => ({ name: r.children[0].value.trim(), body: r.children[1].value.trim() }))
-    .filter((t) => t.name && t.body);
   await store.saveSettings({
     minDelaySec: min,
     maxDelaySec: max,
-    templates,
+    templates: readRows("templates"),
+    listingTemplates: readRows("listingTemplates"),
+    ai: { model: $("aiModel").value, profile: $("aiProfile").value.trim() },
   });
+  await store.set("aiKey", $("aiKey").value.trim());
   const uid = $("manualUserId").value.trim();
   await store.set("manualUserId", /^\d+$/.test(uid) ? uid : null);
   $("saved").textContent = "✓ Enregistré";

@@ -6,6 +6,7 @@
 const { chromium, devices } = require("playwright");
 const path = require("path");
 const { api, calls, PNG, page404 } = require("./mock-vinted");
+const { anthropic, aiCalls, solidPng, sellPage } = require("./mock-anthropic");
 
 const SCRIPT = path.resolve(__dirname, "../dist/vintpilot.user.js");
 const assert = (c, m) => { if (!c) throw new Error(m); };
@@ -13,11 +14,30 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ ...devices["iPad Pro 11"], deviceScaleFactor: 2 });
-  await ctx.route("https://images.example/**", (r) => r.fulfill({ status: 200, contentType: "image/png", body: PNG }));
+  await ctx.route("https://images.example/photo1.png", (r) => r.fulfill({ status: 200, contentType: "image/png", body: solidPng(300, 300), headers: { "access-control-allow-origin": "*" } }));
+  await ctx.route("https://images.example/a.jpg", (r) => r.fulfill({ status: 200, contentType: "image/png", body: PNG }));
+  await ctx.route("https://api.anthropic.com/**", anthropic);
   await ctx.route("https://www.vinted.fr/**", (route) => {
     const u = new URL(route.request().url());
     if (u.pathname.startsWith("/api/")) return api(route);
-    return route.fulfill({ status: 200, contentType: "text/html", body: page404 });
+    return route.fulfill({ status: 200, contentType: "text/html", body: u.pathname === "/items/new" ? sellPage : page404 });
+  });
+  // Imitation des fonctions GM.* de l'app Userscripts (stockage privé + requêtes hors page)
+  let gmRequests = 0;
+  await ctx.exposeFunction("__gmCount", () => gmRequests++);
+  await ctx.addInitScript(() => {
+    window.GM = {
+      getValue: async (k) => { const v = sessionStorage.getItem("gm:" + k); return v === null ? undefined : JSON.parse(v); },
+      setValue: async (k, v) => sessionStorage.setItem("gm:" + k, JSON.stringify(v)),
+      xmlHttpRequest(o) {
+        window.__gmCount();
+        fetch(o.url, { method: o.method, headers: o.headers, body: o.data }).then(async (r) => {
+          const responseHeaders = [...r.headers].map(([k, v]) => `${k}: ${v}`).join("\r\n");
+          o.onload({ status: r.status, statusText: r.statusText, responseText: await r.text(), responseHeaders });
+        }, () => o.onerror());
+        return { abort() {} };
+      },
+    };
   });
   // délais courts pour le test
   await ctx.addInitScript(() => {
@@ -68,7 +88,26 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
   await sh('button[title="Options"]').tap();
   await pg("#templates .tpl").first().waitFor();
   if (process.env.SHOT3) await page.screenshot({ path: process.env.SHOT3 });
+  // Clé API : stockée par GM.setValue, jamais dans le localStorage de vinted.fr
+  await pg("#aiKey").fill("sk-ant-test");
+  await pg("#save").tap();
+  await page.waitForFunction(() => sessionStorage.getItem("gm:aiKey") === '"sk-ant-test"');
+  assert(await page.evaluate(() => !Object.keys(localStorage).some((k) => k.includes("aiKey"))), "clé hors du localStorage");
   await pg(".vp-close").tap();
+
+  // Rédaction d'annonce par l'IA (requête via GM.xmlHttpRequest)
+  await page.goto("https://www.vinted.fr/items/new");
+  await page.addScriptTag({ path: SCRIPT });
+  await sh(".fab").tap();
+  await sh(".tab", { hasText: "Annonce" }).tap();
+  await sh("textarea").first().fill("pull zara taille M");
+  await sh("button", { hasText: "Générer avec l'IA" }).tap();
+  await sh(".card-title").waitFor({ timeout: 15000 });
+  if (process.env.SHOT4) await page.screenshot({ path: process.env.SHOT4 });
+  await sh("button", { hasText: "Remplir le formulaire" }).tap();
+  assert((await page.inputValue('input[name="title"]')) === "Pull Zara laine mérinos bleu marine M", "titre rempli");
+  assert(gmRequests >= 1 && aiCalls.length === 1, `appel IA via GM (${gmRequests}, ${aiCalls.length})`);
+  assert(aiCalls[0].body.messages[0].content.some((c) => c.type === "image"), "photo envoyée");
 
   // Les données survivent à un rechargement
   await page.reload();

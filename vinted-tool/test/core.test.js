@@ -83,3 +83,17 @@ test("daysSince accepte secondes, millisecondes et ISO", () => {
   assert.equal(Math.round(core.daysSince("2026-12-04T00:00:00Z", now)), 10);
   assert.equal(core.daysSince(null, now), Infinity);
 });
+
+test("fillMessage : pas d'espace en trop quand le pseudo est inconnu", () => {
+  assert.equal(core.fillMessage("Merci {username} !", { username: "" }), "Merci !");
+  assert.equal(core.fillMessage("Merci {username}, à bientôt", { username: "" }), "Merci, à bientôt");
+  assert.equal(core.fillMessage("Merci {username} !", { username: "lea" }), "Merci lea !");
+});
+
+test("mergeSales garde l'état des messages après vente", () => {
+  const prev = [{ id: "1", title: "a", price: 10, thanked: 111, reviewAsked: 222, completedSeenAt: 150 }];
+  const [merged] = core.mergeSales(prev, [{ id: "1", title: "a", price: 10, status: "completed" }]).sales;
+  assert.equal(merged.thanked, 111);
+  assert.equal(merged.reviewAsked, 222);
+  assert.equal(merged.completedSeenAt, 150);
+});

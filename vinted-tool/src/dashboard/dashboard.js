@@ -324,7 +324,7 @@ function renderActivity() {
   for (let i = 0; i < 30; i++) {
     const d = new Date(Date.now() - i * 86400000);
     const key = core.todayKey(d);
-    days.push({ key, d, ...{ republish: 0, favMessage: 0, offer: 0 }, ...(data.stats[key] || {}) });
+    days.push({ key, d, ...{ republish: 0, favMessage: 0, offer: 0, aiReply: 0, postSale: 0 }, ...(data.stats[key] || {}) });
   }
   const sum = (arr, k) => arr.reduce((a, d) => a + (d[k] || 0), 0);
   const w = days.slice(0, 7);
@@ -332,11 +332,13 @@ function renderActivity() {
     tile("Republications", String(sum(days, "republish")), `${sum(w, "republish")} cette semaine`),
     tile("Messages aux favoris", String(sum(days, "favMessage")), `${sum(w, "favMessage")} cette semaine`),
     tile("Offres envoyées", String(sum(days, "offer")), `${sum(w, "offer")} cette semaine`),
+    tile("Réponses IA", String(sum(days, "aiReply")), `${sum(w, "aiReply")} cette semaine`),
+    tile("Messages après vente", String(sum(days, "postSale")), `${sum(w, "postSale")} cette semaine`),
   ].join("");
-  const active = days.filter((d) => d.republish || d.favMessage || d.offer);
-  $("activityTable").innerHTML = `<tr><th>Jour</th><th class="num">Republications</th><th class="num">Messages</th><th class="num">Offres</th></tr>` +
-    (active.length ? active.map((d) => `<tr><td>${d.d.toLocaleDateString("fr-FR", { weekday: "short", day: "2-digit", month: "short" })}</td><td class="num">${d.republish}</td><td class="num">${d.favMessage}</td><td class="num">${d.offer}</td></tr>`).join("")
-      : `<tr><td colspan="4" class="empty">Aucune activité sur 30 jours.</td></tr>`);
+  const active = days.filter((d) => d.republish || d.favMessage || d.offer || d.aiReply || d.postSale);
+  $("activityTable").innerHTML = `<tr><th>Jour</th><th class="num">Republications</th><th class="num">Messages</th><th class="num">Offres</th><th class="num">Réponses IA</th><th class="num">Après-vente</th></tr>` +
+    (active.length ? active.map((d) => `<tr><td>${d.d.toLocaleDateString("fr-FR", { weekday: "short", day: "2-digit", month: "short" })}</td><td class="num">${d.republish}</td><td class="num">${d.favMessage}</td><td class="num">${d.offer}</td><td class="num">${d.aiReply}</td><td class="num">${d.postSale}</td></tr>`).join("")
+      : `<tr><td colspan="6" class="empty">Aucune activité sur 30 jours.</td></tr>`);
   $("logs").innerHTML = data.logs.length
     ? data.logs.map((l) => `<div class="log ${esc(l.level)}"><time>${new Date(l.t).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</time>${esc(l.text)}</div>`).join("")
     : `<div class="empty">Journal vide.</div>`;

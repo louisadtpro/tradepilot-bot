@@ -43,7 +43,10 @@ const header = `// ==UserScript==
 ${matches.map((m) => `// @match        ${m}`).join("\n")}
 // @run-at       document-idle
 // @noframes
-// @grant        none
+// @grant        GM.xmlHttpRequest
+// @grant        GM.getValue
+// @grant        GM.setValue
+// @connect      api.anthropic.com
 // @inject-into  content
 // @updateURL    ${RAW_URL}
 // @downloadURL  ${RAW_URL}
@@ -64,6 +67,9 @@ globalThis.VP.panelCss = ${JSON.stringify(read("src/content/panel.css"))};
 ${read("src/lib/core.js")}
 ${read("src/lib/store.js")}
 ${read("src/lib/vinted-api.js")}
+${read("src/lib/anthropic.bundle.js")}
+${read("src/lib/ai-core.js")}
+${read("src/lib/ai.js")}
 ${read("src/content/jobs.js")}
 ${read("src/content/panel.js")}
 

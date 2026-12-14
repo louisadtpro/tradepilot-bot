@@ -6,7 +6,7 @@ Aucune limite d'usage, aucun compte ni abonnement : tout reste dans ton navigate
 
 ![Tableau de bord](docs/dashboard.png)
 
-![Panneau](docs/panel.png) ![Journal](docs/journal.png)
+![Panneau](docs/panel.png) ![Journal](docs/journal.png) ![Annonce par IA](docs/annonce-ia.png)
 
 ## Fonctionnalités (MVP)
 
@@ -16,9 +16,23 @@ Aucune limite d'usage, aucun compte ni abonnement : tout reste dans ton navigate
 | 💙 **Messages auto aux favoris** | Toutes les N minutes, lit les notifications « ajouté en favori » et envoie un message personnalisé (`{username}`, `{title}`, `{price}`), plus une offre remisée en option. Chaque personne n'est contactée qu'une fois par article. |
 | 💸 **Offres reçues** | Accepte automatiquement au-dessus d'un seuil (ex. 90 %), fait une contre-offre (ex. 85 %) ou refuse sous un minimum (ex. 60 %). |
 | 💬 **Réponses rapides** | Modèles de message insérés en un clic dans la conversation ouverte. |
+| 🤖 **Assistant IA (réponses)** | Onglet 💬 Messages. **✨ Suggérer une réponse** : l'IA lit la conversation ouverte et la fiche de l'article, puis écrit une réponse dans la zone de saisie ; tu relis et tu envoies. **Mode automatique** (optionnel) : répond seule aux messages non lus. Elle laisse la main (et l'écrit dans le journal) pour un litige, un colis, une demande de remise hors de tes règles ou une info qu'elle n'a pas. Les messages avec une offre en attente sont laissés au module Offres. |
+| 📝 **Aide à la mise en ligne** | Onglet 📝 Annonce, sur le formulaire « Vendre » de Vinted : à partir de tes photos et de quelques notes, l'IA rédige le titre, la description (avec hashtags) et propose un prix, une catégorie, une taille et un état. **⤵ Remplir le formulaire** les met dans les champs de Vinted. Blocs de texte réutilisables (envoi, lots…) à ajouter d'un clic à la description. |
+| 🎁 **Messages après vente** | Un remerciement dès qu'un article est vendu, puis une demande d'avis N heures après la fin de la commande (24 h par défaut). Seules les ventes faites après l'activation sont concernées, et chaque message n'est envoyé qu'une fois. Vérifié lors de la synchro des ventes (toutes les 30 min). |
 | 📋 **Journal** | Chaque action est journalisée. Pas de limite par jour. Le délai aléatoire entre deux actions (25 à 75 s par défaut, réglable dès 1 s) sert seulement à ne pas se faire repérer par Vinted. Bouton Arrêter. |
 | 📊 **Tableau de bord** | Page de l'extension (popup > Tableau de bord). **Vue d'ensemble** : CA, marge, nombre de ventes, panier moyen, graphique CA et marge sur 12 mois, articles à republier. **Ventes** : toutes tes ventes Vinted synchronisées, avec prix d'achat, frais et notes saisis dans le tableau, ventes manuelles et export CSV. **Stock** : articles en ligne, prix d'achat (reporté sur la vente quand l'article part), marge potentielle, âge, favoris et vues. **Activité** : republications, messages et offres sur 30 jours, plus le journal. |
 | 🔔 **Notifications de vente** | Synchro automatique toutes les 30 min tant qu'un onglet Vinted est ouvert, avec une notification Chrome « Article vendu ! » à chaque nouvelle vente. |
+
+### Activer l'assistant IA
+
+L'IA utilise **Claude** (Anthropic) avec ta propre clé API : c'est toi qui paies, à l'usage, sans abonnement.
+
+1. Crée un compte sur https://console.anthropic.com, puis **Settings > Billing** : ajoute du crédit (5 € suffisent pour commencer).
+2. **Settings > API Keys > Create Key** : copie la clé (elle commence par `sk-ant-`).
+3. Dans VintPilot, ⚙ **Options > Assistant IA** : colle la clé, choisis le modèle, remplis ton profil de vendeur (délais d'envoi, remises sur les lots, ce que tu acceptes ou non), puis **Enregistrer**.
+
+Coût indicatif avec Claude Opus 5.5 : environ 1 centime par réponse, 2 à 3 centimes par annonce avec photos. Sonnet 5.5 coûte deux fois moins.
+La clé reste sur ton appareil : dans `chrome.storage.local` sur Chrome, dans le stockage privé de l'app Userscripts sur iPad (jamais dans le stockage de vinted.fr). Elle n'est envoyée qu'à `api.anthropic.com`.
 
 La marge n'est calculée que sur les ventes dont tu as saisi le prix d'achat. Le nombre de ventes sans prix d'achat est indiqué à côté.
 
@@ -47,14 +61,17 @@ Différences avec la version Chrome :
 - les automatisations (favoris, offres, synchro des ventes) ne tournent que **pendant que l'onglet Vinted est ouvert et affiché** : iPadOS met en pause les onglets en arrière-plan ;
 - « Article vendu ! » s'affiche en bandeau dans la page, pas en notification système.
 
+Depuis la version 0.3 (assistant IA), le script demande l'accès à `api.anthropic.com` : accepte-le dans Userscripts si l'app le propose.
+
 Pour mettre à jour : dans l'app Userscripts, appuie sur « Rechercher les mises à jour », ou réinstalle depuis le lien.
 Pour regénérer le script après une modification : `node tools/build-userscript.js`.
 
 ## Tests
 
 ```bash
+npm install                                # SDK Anthropic + esbuild (pour regénérer src/lib/anthropic.bundle.js)
 npm test                                   # logique (offres, compta, statistiques…)
-NODE_PATH=$(npm root -g) npm run test:e2e  # extension + tableau de bord dans Chromium face à un faux Vinted
+NODE_PATH=$(npm root -g) npm run test:e2e  # extension, tableau de bord et IA dans Chromium face à un faux Vinted et une fausse API Claude
 NODE_PATH=$(npm root -g) npm run test:ipad # version script, en émulation iPad tactile
 ```
 
@@ -68,7 +85,9 @@ NODE_PATH=$(npm root -g) npm run test:ipad # version script, en émulation iPad 
 - **Conditions d'utilisation de Vinted.** L'automatisation peut aller contre les CGU de Vinted et entraîner une restriction du compte.
   Si tu baisses beaucoup les délais, le risque augmente. Teste d'abord sur un compte secondaire.
 - Si l'identifiant de membre n'est pas détecté, renseigne-le dans les options.
+- **Formulaire « Vendre ».** Le remplissage cherche les champs `title`, `description` et `price`. Si Vinted les nomme autrement, le texte est copié dans le presse-papiers ; les sélecteurs sont dans `FORM` (`src/content/panel.js`).
+- **Réponses automatiques par IA.** L'IA peut se tromper : commence par les suggestions manuelles, et n'active le mode automatique qu'une fois ton profil de vendeur bien rempli.
 
 ## Prochaines étapes possibles
 
-Suggestions de réponse par IA, planification des publications, bordereaux PDF.
+Planification des publications, bordereaux PDF.

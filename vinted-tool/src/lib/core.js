@@ -28,6 +28,24 @@
       counterPct: 85,           // sinon contre-offre à 85 % du prix…
       minAcceptPct: 60,         // …et refuse sous ce seuil (pas de contre-offre)
     },
+    // Messages après la vente
+    postSale: {
+      enabled: false,
+      since: null, // seules les ventes postérieures à l'activation sont concernées
+      thankTemplate: "Merci beaucoup pour ton achat {username} ! 🙏 Je prépare ton colis « {title} » et je l'envoie au plus vite.",
+      reviewTemplate: "Coucou {username} ! J'espère que « {title} » te plaît 😊 Si tout est ok, un petit avis me ferait très plaisir. Merci et à bientôt !",
+      reviewDelayHours: 24,
+    },
+    // Assistant IA (clé API stockée à part : "aiKey")
+    ai: {
+      model: "claude-opus-5-5",
+      profile: "",          // infos et règles du vendeur : délais d'envoi, lots, remises, tutoiement…
+      autoReply: false,     // répondre seul aux messages des acheteurs (sinon : suggestions à la demande)
+    },
+    // Blocs de texte à insérer dans les annonces
+    listingTemplates: [
+      { name: "Fin d'annonce", body: "📦 Envoi rapide et soigné sous 24-48h\n💸 Réduction sur les lots, n'hésite pas à regrouper tes achats\n❓ Une question ? Écris-moi !" },
+    ],
     templates: [
       { name: "Toujours dispo", body: "Oui, toujours disponible ! Envoi rapide sous 24-48h 📦" },
       { name: "Lot", body: "Avec plaisir ! Ajoute les articles à un lot et je t'applique la réduction automatiquement 😊" },
@@ -44,6 +62,11 @@
       out[k] = k in base ? deepMerge(base[k], extra[k]) : extra[k];
     }
     return out;
+  }
+
+  /** Comme renderTemplate, pour un message à envoyer : les variables vides ne laissent pas d'espaces en trop */
+  function fillMessage(tpl, vars) {
+    return renderTemplate(tpl, vars).replace(/[ \t]{2,}/g, " ").replace(/ +([,.])/g, "$1").trim();
   }
 
   /** Remplace {username}, {title}, {price}… dans un modèle. Les variables inconnues restent telles quelles. */
@@ -150,6 +173,9 @@
     return out;
   }
 
+  // Champs saisis par l'utilisateur ou par VintPilot, jamais écrasés par une synchro
+  const USER_SALE_FIELDS = ["purchasePrice", "extraCosts", "note", "manual", "thanked", "reviewAsked", "completedSeenAt"];
+
   /** Fusionne des ventes synchronisées avec les existantes sans écraser prix d'achat / frais / notes saisis */
   function mergeSales(existing, incoming) {
     const byId = new Map((existing || []).map((s) => [String(s.id), s]));
@@ -157,7 +183,9 @@
     for (const s of incoming || []) {
       const prev = byId.get(String(s.id));
       if (prev) {
-        byId.set(String(s.id), { ...s, purchasePrice: prev.purchasePrice, extraCosts: prev.extraCosts, note: prev.note, manual: prev.manual });
+        const kept = {};
+        for (const f of USER_SALE_FIELDS) if (prev[f] !== undefined) kept[f] = prev[f];
+        byId.set(String(s.id), { ...s, ...kept });
       } else {
         byId.set(String(s.id), s);
         added++;
@@ -177,7 +205,7 @@
     return (now - ms) / 86400000;
   }
 
-  const api = { DEFAULT_SETTINGS, deepMerge, renderTemplate, randomDelayMs, applyPriceChange, roundPrice, decideOffer, todayKey, bumpStats, daysSince, saleMargin, computeKpis, monthlySeries, mergeSales, toCsv };
+  const api = { DEFAULT_SETTINGS, deepMerge, renderTemplate, fillMessage, randomDelayMs, applyPriceChange, roundPrice, decideOffer, todayKey, bumpStats, daysSince, saleMargin, computeKpis, monthlySeries, mergeSales, toCsv };
   root.VP = root.VP || {};
   root.VP.core = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

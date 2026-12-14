@@ -31,7 +31,15 @@ function api(route) {
   if (p === "/api/v2/conversations" && req.method() === "POST") return json({ conversation: { id: 555, transaction: { id: 888 } } });
   if (p === "/api/v2/conversations/555/replies") return json({ ok: 1 });
   if (p === "/api/v2/transactions/888/offers") return json({ ok: 1 });
-  if (p === "/api/v2/inbox") return json({ conversations: [{ id: 600, unread: true }] });
+  if (p === "/api/v2/inbox") return json({ conversations: [{ id: 600, unread: true }, { id: 700, unread: true }, { id: 710, unread: true }] });
+  // Conversations sans offre : une question simple (l'IA répond) et un litige (l'IA laisse la main)
+  if (p === "/api/v2/conversations/700" || p === "/api/v2/conversations/710") {
+    const id = Number(p.split("/").pop());
+    const text = id === 700 ? "Bonjour, il est encore dispo ? C'est quelle taille ?" : "Le colis est arrivé cassé, je veux un remboursement";
+    return json({ conversation: { id, opposite_user: { id: 88, login: id === 700 ? "lea" : "max" }, transaction: { id: id + 1, item_id: 1, item_title: "Pull rayé", item_price: { amount: "20.0" } },
+      messages: [{ entity_type: "message", id: id * 10, entity: { user_id: 88, body: text } }] } });
+  }
+  if (/^\/api\/v2\/conversations\/(700|7\d\d\d)\/replies$/.test(p)) return json({ ok: 1 });
   if (p === "/api/v2/conversations/600") return json({ conversation: { id: 600, opposite_user: { login: "paul" }, transaction: { id: 900, item_title: "Jean slim", item_price: { amount: "20.0" } }, messages: [{ entity_type: "offer_request_message", entity: { offer_request_id: 31, price: { amount: "15.0", currency_code: "EUR" }, status: "pending" } }] } });
   if (p === "/api/v2/transactions/900/offer_requests/31/reject") return json({ ok: 1 });
   if (p === "/api/v2/transactions/900/offers") return json({ ok: 1 });
@@ -59,6 +67,7 @@ function demoOrders() {
       price: { amount: String((8 + Math.round(rnd() * 50))) + ".0", currency_code: "EUR" },
       status: i % 17 === 0 ? "Commande annulée" : "Commande terminée",
       date: d.toISOString(),
+      conversation_id: 7000 + i,
     });
   }
   return out.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));

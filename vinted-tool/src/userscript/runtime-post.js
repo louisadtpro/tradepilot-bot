@@ -134,7 +134,7 @@
     if (!isLeader() || document.visibilityState === "hidden") return;
     const s = await store.getSettings();
     const now = Date.now();
-    if ((s.favorites.enabled || s.offers.enabled) && now - lastTick >= Math.max(1, s.favorites.pollMinutes) * 60000) {
+    if ((s.favorites.enabled || s.offers.enabled || s.ai.autoReply) && now - lastTick >= Math.max(1, s.favorites.pollMinutes) * 60000) {
       lastTick = now;
       chrome.runtime.sendMessage({ type: "vp:tick" });
     }
