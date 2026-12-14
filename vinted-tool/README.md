@@ -30,11 +30,32 @@ La marge n'est calculée que sur les ventes dont tu as saisi le prix d'achat. Le
 
 Les automatisations planifiées (favoris, offres) tournent tant qu'**un onglet Vinted reste ouvert** dans Chrome.
 
+## Installation sur iPad (sans Mac)
+
+Sur iPad, Chrome n'accepte pas d'extensions. On utilise donc la **version script** (`dist/vintpilot.user.js`) avec l'app gratuite **Userscripts**.
+
+1. Installe **Userscripts** (développeur Justin Wasack) depuis l'App Store et ouvre-la une fois.
+2. **Réglages > Apps > Safari > Extensions > Userscripts** : active-la, puis dans « Autres sites web », choisis **Autoriser**.
+3. Dans Safari, ouvre ce lien :
+   https://raw.githubusercontent.com/louisadtpro/tradepilot-bot/claude/loving-hopper-gsespc/vinted-tool/dist/vintpilot.user.js
+4. Touche l'icône **aA** (ou la pièce de puzzle) dans la barre d'adresse, puis **Userscripts** et **Installer**.
+5. Va sur https://www.vinted.fr, connecte-toi : le bouton ⚡ apparaît en bas à droite.
+   📊 dans le panneau ouvre le tableau de bord, ⚙ ouvre les options.
+
+Différences avec la version Chrome :
+- les données sont dans le stockage de vinted.fr sur l'iPad : elles ne sont pas partagées avec Chrome sur ordinateur ;
+- les automatisations (favoris, offres, synchro des ventes) ne tournent que **pendant que l'onglet Vinted est ouvert et affiché** : iPadOS met en pause les onglets en arrière-plan ;
+- « Article vendu ! » s'affiche en bandeau dans la page, pas en notification système.
+
+Pour mettre à jour : dans l'app Userscripts, appuie sur « Rechercher les mises à jour », ou réinstalle depuis le lien.
+Pour regénérer le script après une modification : `node tools/build-userscript.js`.
+
 ## Tests
 
 ```bash
 npm test                                   # logique (offres, compta, statistiques…)
 NODE_PATH=$(npm root -g) npm run test:e2e  # extension + tableau de bord dans Chromium face à un faux Vinted
+NODE_PATH=$(npm root -g) npm run test:ipad # version script, en émulation iPad tactile
 ```
 
 ## ⚠️ À savoir

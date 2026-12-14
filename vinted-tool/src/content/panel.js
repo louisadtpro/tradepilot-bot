@@ -7,10 +7,15 @@
   host.id = "vintpilot-host";
   document.documentElement.appendChild(host);
   const shadow = host.attachShadow({ mode: "open" });
-  const css = document.createElement("link");
-  css.rel = "stylesheet";
-  css.href = chrome.runtime.getURL("src/content/panel.css");
-  shadow.appendChild(css);
+  if (root.VP.panelCss) {
+    // Version userscript (iPad) : CSS embarqué
+    root.VP.adoptCss(shadow, root.VP.panelCss);
+  } else {
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = chrome.runtime.getURL("src/content/panel.css");
+    shadow.appendChild(css);
+  }
 
   const el = (tag, attrs = {}, ...kids) => {
     const n = document.createElement(tag);
@@ -54,7 +59,10 @@
     panel.replaceChildren(
       el("div", { class: "head" },
         el("strong", {}, "⚡ VintPilot"),
-        el("button", { class: "icon", title: "Fermer", onclick: () => toggle(false) }, "✕")),
+        el("span", { class: "head-actions" },
+          el("button", { class: "icon", title: "Tableau de bord", onclick: () => chrome.runtime.sendMessage({ type: "vp:openDashboard" }) }, "📊"),
+          el("button", { class: "icon", title: "Options", onclick: () => chrome.runtime.sendMessage({ type: "vp:openOptions" }) }, "⚙"),
+          el("button", { class: "icon", title: "Fermer", onclick: () => toggle(false) }, "✕"))),
       el("nav", { class: "tabs" }, TABS.map(([id, label]) =>
         el("button", { class: id === tab ? "tab active" : "tab", onclick: () => { tab = id; render(); } }, label))),
       status,

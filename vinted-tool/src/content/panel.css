@@ -1,6 +1,7 @@
 :host { all: initial; }
 * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 
+.fab, .btn, .tab, .icon, .tpl, .item { -webkit-tap-highlight-color: transparent; }
 .fab {
   position: fixed; right: 20px; bottom: 20px; z-index: 2147483646;
   width: 52px; height: 52px; border-radius: 50%; border: none; cursor: pointer;
@@ -10,13 +11,14 @@
 
 .panel {
   position: fixed; right: 20px; bottom: 84px; z-index: 2147483647;
-  width: 400px; max-height: calc(100vh - 110px); display: flex; flex-direction: column;
+  width: min(400px, calc(100vw - 24px)); max-height: calc(100vh - 110px); display: flex; flex-direction: column;
   background: #fff; color: #1d2329; border-radius: 14px; overflow: hidden;
   box-shadow: 0 12px 40px rgba(0,0,0,.22); font-size: 13px;
 }
 .panel.hidden { display: none; }
 .head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: #0b7a75; color: #fff; font-size: 15px; }
-.icon { background: none; border: none; color: inherit; cursor: pointer; font-size: 15px; }
+.icon { background: none; border: none; color: inherit; cursor: pointer; font-size: 15px; padding: 4px 6px; }
+.head-actions { display: flex; gap: 2px; }
 .tabs { display: flex; border-bottom: 1px solid #e6e9ec; overflow-x: auto; }
 .tab { flex: 1; padding: 9px 4px; background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; font-size: 12px; white-space: nowrap; color: #4b5560; }
 .tab.active { border-bottom-color: #0b7a75; color: #0b7a75; font-weight: 600; }
@@ -65,4 +67,4 @@
 .log.error { background: #fdecea; color: #8a1c12; }
 .log.warn { background: #fff6e0; }
 
-.toast { position: fixed; bottom: 90px; right: 440px; z-index: 2147483647; background: #1d2329; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 13px; }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 2147483647; background: #1d2329; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 13px; }
