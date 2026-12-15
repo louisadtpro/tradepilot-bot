@@ -126,14 +126,13 @@
         const f = fresh[i];
         const item = titles.get(String(f.itemId));
         try {
-          const conv = await api.openConversation(f.itemId, f.userId);
           const body = core.renderTemplate(s.favorites.template, {
             username: f.username || "",
-            title: item ? item.title : "ton article",
+            title: item ? item.title : (f.title || "ton article"),
             price: item ? item.price : "",
           });
-          await api.sendMessage(conv.id, body);
-          if (s.favorites.sendOffer && item && conv.transaction) {
+          const { conversation: conv } = await api.messageAboutItem(f.itemId, f.userId, body);
+          if (s.favorites.sendOffer && item && conv && conv.transaction) {
             const price = core.applyPriceChange(item.price, -Math.abs(s.favorites.offerDiscountPct));
             await api.sendOffer(conv.transaction.id, price, item.currency);
             await store.count("offer");
@@ -144,8 +143,8 @@
           sent++;
           await log("ok", `Message envoyé à ${f.username || f.userId} (${item ? item.title : f.itemId})`);
         } catch (e) {
-          await log("error", `Échec message favori : ${e.message}`);
-          if (e.status === 429 || e.status === 403) break;
+          await log("error", `Échec message favori (${f.username || f.userId}) : ${e.message}`);
+          if (e.status === 429 || e.status === 403 || /refuse|introuvable dans la page/.test(e.message)) break;
         }
         state.progress.done = i + 1;
         emit();

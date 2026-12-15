@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         VintPilot — Automatisation Vinted
 // @namespace    vintpilot
-// @version      0.4.6
+// @version      0.4.7
 // @description  Republication, messages aux favoris, offres automatiques, bordereaux en un clic, messages après vente et assistant IA, depuis un panneau intégré à Vinted.
 // @match        https://www.vinted.fr/*
 // @match        https://www.vinted.be/*
@@ -491,6 +491,12 @@ globalThis.VP.panelCss = ":host { all: initial; }\n* { box-sizing: border-box; f
     for (const e of entries) {
       let u;
       try { u = new URL(e.name); } catch (_) { continue; }
+      const external = /^api\./.test(u.hostname) && u.hostname.endsWith(location.hostname.replace(/^www\./, ""));
+      if (external) {
+        const short = u.host + u.pathname.replace(/\d{3,}/g, "…");
+        if (!seenApi.includes(short)) { seenApi.unshift(short); seenApi.length = Math.min(seenApi.length, 40); }
+        continue;
+      }
       if (u.origin !== location.origin || !u.pathname.includes("/api/")) continue;
       const path = u.pathname + u.search;
       if (ownCalls.has(path)) continue;
@@ -981,9 +987,91 @@ globalThis.VP.panelCss = ":host { all: initial; }\n* { box-sizing: border-box; f
   }
 
   async function sendMessage(conversationId, body) {
-    return call("POST", ENDPOINTS.reply(conversationId), {
-      reply: { body, photo_temp_uuids: null, is_personal_data_sharing_check_skipped: false },
-    });
+    try {
+      return await call("POST", ENDPOINTS.reply(conversationId), {
+        reply: { body, photo_temp_uuids: null, is_personal_data_sharing_check_skipped: false },
+      });
+    } catch (e) {
+      if (e.status !== 404) throw e;
+      // L'adresse a changé : on passe par la page de la conversation de Vinted
+      return sendViaPage(`/inbox/${conversationId}`, body);
+    }
+  }
+
+  /* ───────── Envoi par les pages de Vinted ─────────
+   * Quand l'API ne répond plus (adresses changées), on ouvre la page de Vinted dans un cadre
+   * invisible, on écrit le message dans sa zone de texte et on clique sur son bouton
+   * « Envoyer » : c'est le site lui-même qui envoie, avec ses adresses du moment. */
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  /** Bouton « Envoyer » voisin de la zone de texte (on remonte de quelques niveaux, pas toute la page) */
+  function findSendButton(doc, ta) {
+    const label = (b) => `${b.getAttribute("aria-label") || ""} ${b.getAttribute("title") || ""} ${b.getAttribute("data-testid") || ""} ${b.textContent || ""}`;
+    for (let el = ta.parentElement, i = 0; el && i < 6 && el !== doc.body; el = el.parentElement, i++) {
+      const buttons = [...el.querySelectorAll("button, [role=button]")];
+      const hit = buttons.find((b) => /envoyer|send|submit/i.test(label(b))) || (el.tagName === "FORM" && el.querySelector("button[type=submit]"));
+      if (hit) return hit;
+    }
+    return null;
+  }
+  async function sendViaPage(path, body, { timeout = 30000 } = {}) {
+    const frame = document.createElement("iframe");
+    frame.setAttribute("aria-hidden", "true");
+    frame.style.cssText = "position:fixed;left:-12000px;top:0;width:1024px;height:900px;opacity:0;pointer-events:none;border:0";
+    frame.src = path;
+    document.body.appendChild(frame);
+    try {
+      let doc, ta, btn = null;
+      // On attend une zone de texte accompagnée de son bouton « Envoyer »
+      for (const t0 = Date.now(); Date.now() - t0 < timeout; ) {
+        await wait(500);
+        try { doc = frame.contentDocument; } catch (_) { doc = null; }
+        if (!doc) throw new Error("Vinted refuse d'ouvrir sa messagerie en arrière-plan");
+        const areas = [...doc.querySelectorAll("textarea:not([disabled])")];
+        const withBtn = areas.find((a) => findSendButton(doc, a));
+        ta = withBtn || areas[0];
+        if (withBtn || (ta && Date.now() - t0 > 8000)) break;
+      }
+      if (!ta) throw new Error(`zone de message introuvable dans la page ${path}`);
+      await wait(800);
+      const win = frame.contentWindow;
+      ta.focus();
+      Object.getOwnPropertyDescriptor(win.HTMLTextAreaElement.prototype, "value").set.call(ta, body);
+      ta.dispatchEvent(new win.Event("input", { bubbles: true }));
+      ta.dispatchEvent(new win.Event("change", { bubbles: true }));
+      await wait(700);
+      btn = findSendButton(doc, ta);
+      for (let i = 0; btn && btn.disabled && i < 10; i++) { await wait(300); btn = findSendButton(doc, ta); }
+      if (btn && btn.disabled) throw new Error("le bouton Envoyer de Vinted reste grisé");
+      if (btn) btn.click();
+      else ta.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, bubbles: true }));
+      const probe = body.slice(0, 40);
+      for (const t0 = Date.now(); Date.now() - t0 < 15000; ) {
+        await wait(500);
+        const cur = doc.querySelector("textarea");
+        const shown = (doc.body.innerText || "").includes(probe);
+        if (shown || (cur && cur.value.trim() === "")) {
+          const m = (win.location.pathname || "").match(/inbox\/(\d+)/);
+          await wait(1000); // laisse partir la requête avant de fermer le cadre
+          return { viaPage: true, conversationId: m ? m[1] : null };
+        }
+      }
+      throw new Error(`envoi non confirmé par la page ${path}${btn ? "" : " (bouton Envoyer introuvable)"}`);
+    } finally {
+      frame.remove();
+    }
+  }
+
+  /** Écrit à un membre au sujet d'un article : API, sinon page « Je le veux » de Vinted */
+  async function messageAboutItem(itemId, userId, body) {
+    try {
+      const conv = await openConversation(itemId, userId);
+      await sendMessage(conv.id, body);
+      return { conversation: conv };
+    } catch (e) {
+      if (e.status !== 404) throw e;
+      await sendViaPage(`/inbox/want_it?receiver_id=${encodeURIComponent(userId)}&item_id=${encodeURIComponent(itemId)}`, body);
+      return { conversation: null, viaPage: true };
+    }
   }
 
   async function sendOffer(transactionId, price, currency = "EUR") {
@@ -1194,7 +1282,7 @@ globalThis.VP.panelCss = ":host { all: initial; }\n* { box-sizing: border-box; f
 
   root.VP.api = {
     ENDPOINTS, call, currentUserId, listMyItems, republishItem,
-    recentFavorites, openConversation, sendMessage, sendOffer,
+    recentFavorites, openConversation, sendMessage, sendOffer, messageAboutItem, sendViaPage,
     pendingOffers, acceptOffer, rejectOffer, listSoldOrders,
     getConversation, inboxConversations, itemDetails,
     shippingLabelUrl, downloadLabel,
@@ -1781,14 +1869,13 @@ Règles :
         const f = fresh[i];
         const item = titles.get(String(f.itemId));
         try {
-          const conv = await api.openConversation(f.itemId, f.userId);
           const body = core.renderTemplate(s.favorites.template, {
             username: f.username || "",
-            title: item ? item.title : "ton article",
+            title: item ? item.title : (f.title || "ton article"),
             price: item ? item.price : "",
           });
-          await api.sendMessage(conv.id, body);
-          if (s.favorites.sendOffer && item && conv.transaction) {
+          const { conversation: conv } = await api.messageAboutItem(f.itemId, f.userId, body);
+          if (s.favorites.sendOffer && item && conv && conv.transaction) {
             const price = core.applyPriceChange(item.price, -Math.abs(s.favorites.offerDiscountPct));
             await api.sendOffer(conv.transaction.id, price, item.currency);
             await store.count("offer");
@@ -1799,8 +1886,8 @@ Règles :
           sent++;
           await log("ok", `Message envoyé à ${f.username || f.userId} (${item ? item.title : f.itemId})`);
         } catch (e) {
-          await log("error", `Échec message favori : ${e.message}`);
-          if (e.status === 429 || e.status === 403) break;
+          await log("error", `Échec message favori (${f.username || f.userId}) : ${e.message}`);
+          if (e.status === 429 || e.status === 403 || /refuse|introuvable dans la page/.test(e.message)) break;
         }
         state.progress.done = i + 1;
         emit();

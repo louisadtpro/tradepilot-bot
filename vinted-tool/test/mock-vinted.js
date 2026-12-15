@@ -1,6 +1,6 @@
 /* Faux vinted.fr pour les tests (pages + API) */
 const calls = [];
-const mode = { notifApi404: false };
+const mode = { notifApi404: false, convApi404: false };
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
 
 const page404 = `<!doctype html><html><head><meta name="csrf-token" content="tok123"></head>
@@ -30,6 +30,8 @@ function api(route) {
   if (p === "/api/v2/items/1/delete") return json({ code: 0 });
   if (mode.notifApi404 && /notifications/.test(p)) return route.fulfill({ status: 404, body: "{}" });
   if (p === "/api/v2/notifications" || p === "/api/v3/notifications/feed") return json({ notifications: [{ id: 7, entry_type: 20, body: "marie a ajouté ton article en favori", link: "https://www.vinted.fr/items/1-pull", user_id: 77, subject_id: 1 }] });
+  if (p === "/api/v3/web_send") return json({ ok: 1 });
+  if (mode.convApi404 && p === "/api/v2/conversations") return route.fulfill({ status: 404, body: "{}" });
   if (p === "/api/v2/conversations" && req.method() === "POST") return json({ conversation: { id: 555, transaction: { id: 888 } } });
   if (p === "/api/v2/conversations/555/replies") return json({ ok: 1 });
   if (p === "/api/v2/transactions/888/offers") return json({ ok: 1 });
@@ -98,4 +100,15 @@ const notifDomPage = page404.replace("</body>", `<ul id="n"></ul><script>setTime
 }, 300)</script></body>`);
 const memberPage = (name) => page404.replace("</body>", `<a href="/member/93-${name}">${name}</a></body>`);
 
-module.exports = { api, calls, PNG, page404, demoOrders, notifPage, notifSsrPage, notifDomPage, memberPage, mode };
+// Page « Je le veux » : zone de message gérée par le site (vide après l'envoi)
+const wantItPage = page404.replace("</body>", `<div id="c"></div><script>setTimeout(() => {
+  const c = document.getElementById("c");
+  c.innerHTML = '<form><textarea placeholder="Écris ton message"></textarea><button type="button" disabled aria-label="Envoyer le message">➤</button></form><div id="msgs"></div>';
+  const ta = c.querySelector("textarea"); ta.addEventListener("input", () => { c.querySelector("button").disabled = !ta.value; });
+  c.querySelector("button").onclick = () => {
+    fetch("/api/v3/web_send", { method: "POST", body: JSON.stringify({ body: ta.value, q: location.search }) });
+    const d = document.createElement("p"); d.textContent = ta.value; document.getElementById("msgs").append(d); ta.value = "";
+  };
+}, 500)</script></body>`);
+
+module.exports = { wantItPage, api, calls, PNG, page404, demoOrders, notifPage, notifSsrPage, notifDomPage, memberPage, mode };

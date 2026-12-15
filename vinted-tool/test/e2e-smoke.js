@@ -11,7 +11,7 @@ const os = require("os");
 const fs = require("fs");
 
 const EXT = path.resolve(__dirname, "..");
-const { api, calls, PNG, page404, demoOrders, notifPage, notifSsrPage, notifDomPage, memberPage, mode } = require("./mock-vinted");
+const { api, calls, PNG, page404, demoOrders, notifPage, notifSsrPage, notifDomPage, memberPage, wantItPage, mode } = require("./mock-vinted");
 const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-anthropic");
 
 (async () => {
@@ -28,6 +28,7 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   await ctx.route("https://www.vinted.fr/**", (route) => {
     const u = new URL(route.request().url());
     if (u.pathname.startsWith("/api/")) return api(route);
+    if (u.pathname === "/inbox/want_it") return route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: wantItPage });
     if (u.pathname === "/member/notifications") return route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: notifDomPage });
     if (u.pathname === "/member/items/favourite_list") return route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: page404.replace("</body>", `<div id="bell"></div><script>setTimeout(() => { document.getElementById("bell").innerHTML = '<a href="/items/2-jean"><img src="x.png"><span>zoe a ajouté ton article Jean slim à ses favoris.</span><span>il y a 4 minutes</span></a><a href="/items/9-x">autre</a>' }, 400)</script></body>`) });
     if (u.pathname === "/member/jules_b") return route.fulfill({ status: 200, contentType: "text/html", body: memberPage("jules_b") });
@@ -157,10 +158,12 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   await shadow(".tab", { hasText: "Journal" }).click();
   await shadow(".diag summary").click();
   await shadow("button", { hasText: "Analyser la page Notifications" }).click();
-  await page.waitForFunction(() => /Objets de notification trouvés : 1/.test(document.getElementById("vintpilot-host").shadowRoot.querySelector(".diag pre").textContent));
+  await page.waitForFunction(() => /Objets de notification trouvés : 1/.test(document.getElementById("vintpilot-host").shadowRoot.querySelector(".diag pre")?.textContent));
 
-  // Plan C : rien dans le HTML, mais la page Notifications ouverte affiche les favoris
+  // Plan C : rien dans le HTML, mais la page Notifications ouverte affiche les favoris.
+  // L'API des conversations répond 404 aussi : les messages partent par la page « Je le veux ».
   mode.notifSsrEmpty = true;
+  mode.convApi404 = true;
   await page.goto("https://www.vinted.fr/member/notifications");
   await page.waitForSelector("#vintpilot-host", { state: "attached" });
   const recognized = () => sw.evaluate(() => chrome.storage.local.get("notifPagePath").then((r) => r.notifPagePath));
@@ -171,9 +174,13 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   await shadow("button", { hasText: "Traiter les favoris" }).click();
   const sentJules = () => sw.evaluate(() => chrome.storage.local.get("logs").then(({ logs }) => logs.some((l) => /Message envoyé à jules_b \(Pull rayé\)/.test(l.text))));
   for (let i = 0; i < 80 && !(await sentJules()); i++) await page.waitForTimeout(250);
+  if (!(await sentJules())) console.log(await sw.evaluate(() => chrome.storage.local.get("logs").then(({ logs }) => logs.slice(0, 6).map((l) => l.text).join("\n"))));
   assert(await sentJules(), "favori lu à l'écran (article retrouvé par son titre, membre par son pseudo)");
   const hasLog = (re) => sw.evaluate((src) => chrome.storage.local.get("logs").then(({ logs }) => logs.some((l) => new RegExp(src).test(l.text))), re.source);
   for (let i = 0; i < 40 && !(await hasLog(/Message envoyé à dambo79/)); i++) await page.waitForTimeout(250);
+  const webSends = calls.filter((c) => c.startsWith("POST /api/v3/web_send")).length;
+  assert(webSends === 2, "messages envoyés par la page « Je le veux » : " + webSends);
+  mode.convApi404 = false;
   assert(await hasLog(/Message envoyé à dambo79 \(Jean slim\)/), "favori lu avec le lien want_it (receiver_id, item_id)");
   assert(await hasLog(/Favori de emma ignoré : article « Article inconnu » introuvable/), "favori ignoré expliqué");
 
@@ -190,7 +197,7 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   await shadow(".tab", { hasText: "Journal" }).click();
   if (!(await shadow(".diag").getAttribute("open") !== null)) await shadow(".diag summary").click();
   await shadow("button", { hasText: "Analyser la page Notifications" }).click();
-  await page.waitForFunction(() => /Favoris visibles à l'écran : 1/.test(document.getElementById("vintpilot-host").shadowRoot.querySelector(".diag pre").textContent));
+  await page.waitForFunction(() => /Favoris visibles à l'écran : 1/.test(document.getElementById("vintpilot-host").shadowRoot.querySelector(".diag pre")?.textContent));
   mode.notifSsrEmpty = false;
   mode.notifApi404 = false;
 
