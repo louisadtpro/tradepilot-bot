@@ -147,8 +147,9 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   await shadow(".tab", { hasText: "Favoris" }).click();
   const convBefore = calls.filter((c) => c.startsWith("POST /api/v2/conversations ")).length;
   await shadow("button", { hasText: "Traiter les favoris" }).click();
-  await page.waitForTimeout(4000); if (process.env.DBG) console.log("LOGS", JSON.stringify((await sw.evaluate(() => chrome.storage.local.get("logs"))).logs.slice(0, 4)));
-  await shadow(".log.ok", { hasText: "melmnrc" }).waitFor({ timeout: 15000 });
+  const sentTo = () => sw.evaluate(() => chrome.storage.local.get("logs").then(({ logs }) => logs.some((l) => /Message envoyé à melmnrc/.test(l.text))));
+  for (let i = 0; i < 80 && !(await sentTo()); i++) await page.waitForTimeout(250);
+  assert(await sentTo(), "favori lu dans la page Notifications");
   assert(calls.filter((c) => c.startsWith("POST /api/v2/conversations ")).length === convBefore + 1, "message envoyé via la page");
   await shadow(".tab", { hasText: "Journal" }).click();
   await shadow(".diag summary").click();

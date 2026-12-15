@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         VintPilot — Automatisation Vinted
 // @namespace    vintpilot
-// @version      0.4.2
+// @version      0.4.3
 // @description  Republication, messages aux favoris, offres automatiques, bordereaux en un clic, messages après vente et assistant IA, depuis un panneau intégré à Vinted.
 // @match        https://www.vinted.fr/*
 // @match        https://www.vinted.be/*
@@ -515,6 +515,81 @@ globalThis.VP.panelCss = ":host { all: initial; }\n* { box-sizing: border-box; f
       new PerformanceObserver((list) => scanEntries(list.getEntries())).observe({ type: "resource", buffered: true });
     } catch (_) {}
   });
+  /* ───────── Lecture d'une page de Vinted (quand l'API répond 404) ─────────
+   * Certaines pages arrivent toutes faites dans le HTML (Next.js) : les données sont
+   * dans __NEXT_DATA__ ou dans les blocs self.__next_f.push([1,"..."]). On les décode
+   * puis on récupère les objets JSON qui contiennent une clé donnée. */
+  async function fetchPageText(path) {
+    ownCalls.add(path);
+    const res = await fetch(path, { credentials: "include", headers: { Accept: "text/html" } });
+    const html = await res.text();
+    return { status: res.status, html, text: decodePagePayload(html) };
+  }
+  function decodePagePayload(html) {
+    let out = "";
+    const nd = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+    if (nd) out += nd[1] + "\n";
+    const re = /self\.__next_f\.push\(\[\d+,("(?:[^"\\]|\\[\s\S])*")\]\)/g;
+    let m;
+    while ((m = re.exec(html))) { try { out += JSON.parse(m[1]); } catch (_) {} }
+    return out || html;
+  }
+  function matchBrace(t, s) {
+    let depth = 0, inStr = false;
+    for (let i = s; i < t.length && i - s < 20000; i++) {
+      const c = t[i];
+      if (inStr) { if (c === "\\") i++; else if (c === '"') inStr = false; continue; }
+      if (c === '"') inStr = true;
+      else if (c === "{") depth++;
+      else if (c === "}" && --depth === 0) return i;
+    }
+    return -1;
+  }
+  /** Objets JSON du texte qui ont `key` au premier niveau */
+  function extractObjects(text, key, max = 200) {
+    const out = [], starts = new Set(), needle = `"${key}"`;
+    let idx = text.indexOf(needle);
+    while (idx !== -1 && out.length < max) {
+      let start = idx;
+      for (let tries = 0; tries < 6; tries++) {
+        start = text.lastIndexOf("{", start - 1);
+        if (start < 0 || idx - start > 4000) break;
+        const end = matchBrace(text, start);
+        if (end <= idx) continue;
+        try {
+          const o = JSON.parse(text.slice(start, end + 1));
+          if (o && typeof o === "object" && key in o) {
+            if (!starts.has(start)) { starts.add(start); out.push(o); }
+            break;
+          }
+        } catch (_) {}
+      }
+      idx = text.indexOf(needle, idx + needle.length);
+    }
+    return out;
+  }
+  async function notificationsFromPage() {
+    const { text } = await fetchPageText("/notifications");
+    for (const key of ["entry_type", "subject_id", "notification_type"]) {
+      const objs = extractObjects(text, key);
+      if (objs.length) return objs;
+    }
+    return [];
+  }
+  /** Rapport sur la page Notifications, à copier pour me l'envoyer si les favoris ne marchent pas */
+  async function analyzeNotificationsPage() {
+    const { status, html, text } = await fetchPageText("/notifications");
+    const objs = await notificationsFromPage().catch(() => []);
+    const i = text.search(/ajouté ton article|a ajouté|favori/i);
+    return [
+      `Page /notifications → ${status}, HTML ${html.length} car., données décodées ${text.length} car.`,
+      `__NEXT_DATA__ : ${/__NEXT_DATA__/.test(html) ? "oui" : "non"} · blocs next_f : ${(html.match(/self\.__next_f\.push/g) || []).length}`,
+      `Objets de notification trouvés : ${objs.length}`,
+      objs[0] ? "Exemple : " + JSON.stringify(objs[0]).slice(0, 700) : "",
+      i >= 0 ? "Autour de « ajouté » : " + text.slice(Math.max(0, i - 400), i + 300) : "Texte « ajouté » introuvable dans la page.",
+    ].filter(Boolean).join("\n");
+  }
+
   /** Premier tableau trouvé dans une réponse (le nom de la clé change selon les versions de l'API) */
   function firstArray(data, keys) {
     for (const k of keys) if (data && Array.isArray(data[k])) return data[k];
@@ -735,25 +810,27 @@ globalThis.VP.panelCss = ":host { all: initial; }\n* { box-sizing: border-box; f
   /* ───────── Favoris ───────── */
 
   async function recentFavorites() {
-    let data;
+    let list;
     try {
-      data = await call("GET", ENDPOINTS.notifications(1));
+      list = firstArray(await call("GET", ENDPOINTS.notifications(1)), ["notifications"]);
     } catch (e) {
-      if (e.status === 404 || e.status === 401 || e.status === 403) {
-        e.message += " — Ouvre une fois la cloche 🔔 des notifications sur Vinted : VintPilot apprendra la bonne adresse.";
+      if (!(e.status === 404 || e.status === 401 || e.status === 403)) throw e;
+      // Plan B : lire les notifications dans la page de Vinted
+      list = await notificationsFromPage().catch(() => []);
+      if (!list.length) {
+        e.message += " — et rien trouvé dans la page Notifications. Journal > 🔧 Diagnostic > « Analyser la page Notifications », puis envoie le résultat.";
+        throw e;
       }
-      throw e;
     }
-    const list = firstArray(data, ["notifications"]);
     return list
       .filter((n) => FAVORITE_ENTRY_TYPES.includes(n.entry_type) || FAVORITE_TEXT.test(n.body || ""))
       .map((n) => {
-        const itemMatch = (n.link || "").match(/items\/(\d+)/);
-        const userMatch = (n.link || "").match(/(?:member|user)[s]?\/(\d+)/) || null;
+        const itemMatch = (n.link || n.url || "").match(/items\/(\d+)/);
+        const userMatch = (n.link || n.url || "").match(/(?:member|user)[s]?\/(\d+)/) || null;
         return {
           id: n.id,
-          userId: n.user_id || (userMatch && userMatch[1]),
-          itemId: n.subject_id || (itemMatch && itemMatch[1]),
+          userId: n.user_id || (n.user && n.user.id) || (userMatch && userMatch[1]),
+          itemId: n.subject_id || n.item_id || (itemMatch && itemMatch[1]),
           username: (n.body || "").split(/\s/)[0].replace(/[^\w.\-]/g, "") || "",
           body: n.body,
         };
@@ -988,6 +1065,7 @@ globalThis.VP.panelCss = ":host { all: initial; }\n* { box-sizing: border-box; f
     pendingOffers, acceptOffer, rejectOffer, listSoldOrders,
     getConversation, inboxConversations, itemDetails,
     shippingLabelUrl, downloadLabel,
+    analyzeNotificationsPage,
     learned: () => ({ ...learned }), seenApi: () => seenApi.slice(),
     forget: async () => { learned = {}; await root.VP.store.set("learnedEndpoints", {}); },
   };
@@ -2248,6 +2326,7 @@ Règles :
   }
 
   /** Adresses d'API apprises et vues : à copier pour signaler un problème */
+  let diagOpen = false, diagReport = "";
   function diagnostic() {
     const l = api.learned();
     const seen = api.seenApi();
@@ -2257,12 +2336,20 @@ Règles :
       "Bordereaux : " + (l.label || "par défaut (pas encore apprise)"),
       "Appels de Vinted vus sur cette page :", ...(seen.length ? seen : ["(aucun)"]),
     ].join("\n");
-    return el("details", { class: "diag" },
+    const box = el("details", { class: "diag", open: diagOpen, ontoggle: (e) => (diagOpen = e.target.open) },
       el("summary", {}, "🔧 Diagnostic des adresses Vinted"),
-      el("pre", {}, text),
+      el("pre", {}, diagReport || text),
       el("div", { class: "row" },
-        el("button", { class: "btn small", onclick: () => copy(text) }, "📋 Copier"),
-        el("button", { class: "btn small", onclick: async () => { await api.forget(); flash("Adresses oubliées"); render(); } }, "Oublier les adresses apprises")));
+        el("button", { class: "btn small", onclick: (e) => copy(e.target.closest(".diag").querySelector("pre").textContent) }, "📋 Copier"),
+        el("button", { class: "btn small", onclick: async () => { await api.forget(); flash("Adresses oubliées"); render(); } }, "Oublier les adresses apprises"),
+        el("button", { class: "btn small", onclick: async (e) => {
+          diagReport = "Analyse en cours…";
+          render();
+          try { diagReport = await api.analyzeNotificationsPage(); } catch (err) { diagReport = "Erreur : " + err.message; }
+          render();
+        } }, "🔍 Analyser la page Notifications"),
+        diagReport ? el("button", { class: "btn small", onclick: () => { diagReport = ""; render(); } }, "Revenir aux adresses") : null));
+    return box;
   }
 
   /* ───────── Petits composants ───────── */

@@ -441,6 +441,7 @@
   }
 
   /** Adresses d'API apprises et vues : à copier pour signaler un problème */
+  let diagOpen = false, diagReport = "";
   function diagnostic() {
     const l = api.learned();
     const seen = api.seenApi();
@@ -450,17 +451,20 @@
       "Bordereaux : " + (l.label || "par défaut (pas encore apprise)"),
       "Appels de Vinted vus sur cette page :", ...(seen.length ? seen : ["(aucun)"]),
     ].join("\n");
-    return el("details", { class: "diag" },
+    const box = el("details", { class: "diag", open: diagOpen, ontoggle: (e) => (diagOpen = e.target.open) },
       el("summary", {}, "🔧 Diagnostic des adresses Vinted"),
-      el("pre", {}, text),
+      el("pre", {}, diagReport || text),
       el("div", { class: "row" },
         el("button", { class: "btn small", onclick: (e) => copy(e.target.closest(".diag").querySelector("pre").textContent) }, "📋 Copier"),
         el("button", { class: "btn small", onclick: async () => { await api.forget(); flash("Adresses oubliées"); render(); } }, "Oublier les adresses apprises"),
         el("button", { class: "btn small", onclick: async (e) => {
-          const pre = e.target.closest(".diag").querySelector("pre");
-          pre.textContent = "Analyse en cours…";
-          try { pre.textContent = await api.analyzeNotificationsPage(); } catch (err) { pre.textContent = "Erreur : " + err.message; }
-        } }, "🔍 Analyser la page Notifications")));
+          diagReport = "Analyse en cours…";
+          render();
+          try { diagReport = await api.analyzeNotificationsPage(); } catch (err) { diagReport = "Erreur : " + err.message; }
+          render();
+        } }, "🔍 Analyser la page Notifications"),
+        diagReport ? el("button", { class: "btn small", onclick: () => { diagReport = ""; render(); } }, "Revenir aux adresses") : null));
+    return box;
   }
 
   /* ───────── Petits composants ───────── */
