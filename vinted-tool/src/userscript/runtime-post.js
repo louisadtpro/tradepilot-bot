@@ -25,7 +25,7 @@
     const page = VP_PAGES[name];
     const host = document.createElement("div");
     host.id = "vintpilot-page";
-    host.style.cssText = "position:fixed;inset:0;z-index:2147483647;overflow:auto;-webkit-overflow-scrolling:touch;background:#f4f6f8";
+    host.style.cssText = "position:fixed;inset:0;z-index:2147483647;overflow:auto;-webkit-overflow-scrolling:touch;background:#f7f5f9";
     const shadow = host.attachShadow({ mode: "open" });
     globalThis.VP.adoptCss(shadow, page.css + CLOSE_CSS);
     const rootEl = document.createElement("div");
@@ -35,7 +35,7 @@
 
     const close = document.createElement("button");
     close.className = "vp-close";
-    close.textContent = "✕ Fermer";
+    close.textContent = "Fermer";
     close.onclick = closePage;
     const slot = shadow.querySelector(".sync");
     if (slot) slot.appendChild(close);
@@ -71,7 +71,7 @@
   }
 
   const CLOSE_CSS = `
-    .vp-close { font: inherit; font-size: 13px; border: 1px solid #cfd6db; background: #fff; color: #1d2329; border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+    .vp-close { font: 600 14px system-ui, -apple-system, sans-serif; border: 1px solid #e7e2ec; background: #fff; color: #5a2d7a; border-radius: 12px; min-height: 40px; padding: 0 14px; cursor: pointer; box-shadow: 0 2px 8px rgba(33,18,44,.1); }
     .vp-closebar { height: 0; }
     .page-root > .vp-close { position: fixed; top: 12px; right: 16px; z-index: 10; }
     .page-root { min-height: 100%; }
@@ -83,7 +83,7 @@
     const host = document.createElement("div");
     host.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:2147483647";
     const sh = host.attachShadow({ mode: "open" });
-    globalThis.VP.adoptCss(sh, `.t{font:14px -apple-system,sans-serif;background:#1d2329;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:90vw}.t b{display:block;margin-bottom:2px}`);
+    globalThis.VP.adoptCss(sh, `.t{font:14px -apple-system,sans-serif;background:#211d27;color:#fff;padding:12px 16px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:90vw}.t b{display:block;margin-bottom:2px}`);
     const t = document.createElement("div");
     t.className = "t";
     t.innerHTML = "<b></b><span></span>";

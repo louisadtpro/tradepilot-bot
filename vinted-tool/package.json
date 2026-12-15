@@ -10,7 +10,8 @@
     "build:pdf": "esbuild tools/pdf-lib-entry.js --bundle --format=iife --platform=browser --target=es2020,safari15 --minify --legal-comments=eof --outfile=src/lib/pdf-lib.bundle.js",
     "build:ipad": "node tools/build-userscript.js",
     "test:ipad": "node tools/build-userscript.js && node test/e2e-userscript.js",
-    "zip": "zip -r vintpilot.zip manifest.json icons src -x '*.DS_Store'"
+    "zip": "zip -r vintpilot.zip manifest.json icons src -x '*.DS_Store'",
+    "build:icons": "node tools/build-icons.js"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

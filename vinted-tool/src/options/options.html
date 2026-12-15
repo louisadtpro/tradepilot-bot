@@ -4,62 +4,111 @@
   <meta charset="utf-8" />
   <title>VintPilot — Options</title>
   <style>
-    body { max-width: 720px; margin: 30px auto; padding: 0 20px; font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1d2329; }
-    h1 { color: #0b7a75; }
-    h2 { margin-top: 28px; font-size: 16px; border-bottom: 1px solid #e6e9ec; padding-bottom: 6px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
-    label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #4b5560; }
-    input, textarea, select { border: 1px solid #cfd6db; border-radius: 6px; padding: 7px; font: inherit; }
-    .tpl { display: grid; grid-template-columns: 160px 1fr 32px; gap: 8px; margin-bottom: 8px; }
-    button { border: 1px solid #cfd6db; background: #fff; border-radius: 8px; padding: 8px 14px; cursor: pointer; font: inherit; }
-    .primary { background: #0b7a75; color: #fff; border-color: #0b7a75; font-weight: 600; }
-    .muted { color: #6b7680; font-size: 13px; }
-    #saved { color: #0b7a75; margin-left: 10px; }
+    :root { --plum: #5a2d7a; --plum-soft: #f2ebf7; --ink: #211d27; --slate: #6b6574; --line: #e7e2ec; --ground: #f7f5f9; --paper: #fff; color-scheme: light; }
+    @media (prefers-color-scheme: dark) { :root { --plum: #b98ee0; --plum-soft: #2f2340; --ink: #f1edf5; --slate: #a69fb1; --line: #34303b; --ground: #1c1a20; --paper: #26232b; color-scheme: dark; } }
+    body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 28px 20px 80px; }
+    .top { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+    .top svg { flex: none; }
+    h1 { margin: 0; font: 700 26px/1.1 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; letter-spacing: -.3px; }
+    h1 + p { margin: 2px 0 0; color: var(--slate); font-size: 14px; }
+    section { margin-top: 26px; }
+    h2 { margin: 0 4px 8px; font: 650 17px/1.2 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: var(--slate); font-weight: 500; }
+    input, textarea, select { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 15px; color: var(--ink); background: var(--paper); min-height: 44px; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--plum); box-shadow: 0 0 0 3px var(--plum-soft); }
+    textarea { resize: vertical; line-height: 1.45; }
+    .tpl { display: grid; grid-template-columns: 170px 1fr 44px; gap: 8px; align-items: start; }
+    @media (max-width: 560px) { .tpl { grid-template-columns: 1fr 44px; } .tpl textarea { grid-column: 1 / -1; grid-row: 2; } }
+    button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 12px; min-height: 44px; padding: 0 16px; cursor: pointer; font: inherit; font-weight: 550; }
+    .tpl button { color: var(--slate); padding: 0; }
+    #templates, #listingTemplates { display: flex; flex-direction: column; gap: 10px; }
+    .add { align-self: flex-start; color: var(--plum); border-style: dashed; }
+    .primary { background: var(--plum); color: #fff; border-color: var(--plum); font-weight: 650; }
+    @media (prefers-color-scheme: dark) { .primary { color: #1c1222; } }
+    .muted { color: var(--slate); font-size: 13.5px; margin: 0; }
+    .savebar { position: sticky; bottom: 0; margin-top: 26px; padding: 14px 0; background: linear-gradient(to top, var(--ground) 70%, transparent); display: flex; align-items: center; gap: 12px; }
+    #saved { color: var(--plum); font-weight: 600; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    :focus-visible { outline: 2.5px solid var(--plum); outline-offset: 2px; }
   </style>
 </head>
 <body>
-  <h1>⚡ VintPilot — Options</h1>
+ <div class="wrap">
+  <header class="top">
+    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#5A2D7A"/><g color="#FFFFFF" transform="translate(3.2 4) scale(.8)"><path d="M16 13.4v-2.1A3.3 3.3 0 1 0 12.7 8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M10.6 6.9l2.1 2.4 2.2-2.3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 13.4L4.6 21.4c-1.1.8-.6 2.5.8 2.5h21.2c1.4 0 1.9-1.7.8-2.5L16 13.4z" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></g></svg>
+    <div><h1>Réglages</h1><p>VintPilot : rythme, compte, assistant IA et textes enregistrés.</p></div>
+  </header>
 
-  <h2>Rythme</h2>
-  <p class="muted">Délai aléatoire entre deux actions. Il n'y a aucune limite par jour ; le délai sert seulement à ne pas se faire repérer par Vinted. Plus il est court, plus le risque de blocage du compte augmente.</p>
-  <div class="grid">
-    <label>Délai min entre actions (s)<input type="number" id="minDelaySec" min="1" /></label>
-    <label>Délai max entre actions (s)<input type="number" id="maxDelaySec" min="1" /></label>
-  </div>
+  <section>
+    <h2>Rythme</h2>
+    <div class="card">
+      <p class="muted">Délai au hasard entre deux actions. Il n'y a pas de limite par jour : le délai sert à rester discret auprès de Vinted. Plus il est court, plus le compte risque d'être bloqué.</p>
+      <div class="grid">
+        <label>Délai minimum entre deux actions (secondes)<input type="number" id="minDelaySec" min="1" inputmode="numeric" /></label>
+        <label>Délai maximum (secondes)<input type="number" id="maxDelaySec" min="1" inputmode="numeric" /></label>
+      </div>
+    </div>
+  </section>
 
-  <h2>Compte Vinted</h2>
-  <label>Identifiant de membre (seulement si la détection automatique échoue — le nombre dans l'URL de ton profil /member/123456)
-    <input type="text" id="manualUserId" placeholder="détection automatique" /></label>
+  <section>
+    <h2>Compte Vinted</h2>
+    <div class="card">
+      <label>Numéro de membre, seulement si la détection automatique échoue (le nombre dans l'adresse de ton profil : /member/123456)
+        <input type="text" id="manualUserId" placeholder="Détection automatique" inputmode="numeric" /></label>
+    </div>
+  </section>
 
-  <h2>Assistant IA (Claude)</h2>
-  <p class="muted">Sert à rédiger tes annonces et à répondre aux acheteurs. Crée une clé sur console.anthropic.com (Settings → API Keys) et ajoute quelques euros de crédit : chaque appel coûte environ 1 à 3 centimes. La clé reste sur cet appareil et n'est envoyée qu'à api.anthropic.com.</p>
-  <div class="grid">
-    <label>Clé API<input type="password" id="aiKey" placeholder="sk-ant-…" autocomplete="off" /></label>
-    <label>Modèle
-      <select id="aiModel">
-        <option value="claude-opus-5-5">Claude Opus 5.5 (meilleure qualité)</option>
-        <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (2× moins cher)</option>
-        <option value="claude-haiku-5-5">Claude Haiku 5.5 (le moins cher)</option>
-      </select></label>
-  </div>
-  <label style="margin-top:12px">Ton profil de vendeur : ce que l'IA doit savoir pour répondre à ta place
-    <textarea id="aiProfile" rows="4" placeholder="Ex. : j'envoie sous 48 h via Mondial Relay ou Vinted Go. -15 % dès 3 articles. Je ne baisse pas sous 20 % du prix. Je tutoie. Pas d'échange, pas de remise en main propre."></textarea></label>
+  <section>
+    <h2>Assistant IA (Claude)</h2>
+    <div class="card">
+      <p class="muted">Rédige tes annonces et répond aux acheteurs. Crée une clé sur console.anthropic.com (Settings, puis API Keys) et ajoute quelques euros de crédit : chaque appel coûte environ 1 à 3 centimes. La clé reste sur cet appareil et n'est envoyée qu'à api.anthropic.com.</p>
+      <div class="grid">
+        <label>Clé API<input type="password" id="aiKey" placeholder="sk-ant-…" autocomplete="off" /></label>
+        <label>Modèle
+          <select id="aiModel">
+            <option value="claude-opus-5-5">Claude Opus 5.5 (meilleure qualité)</option>
+            <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (2 fois moins cher)</option>
+            <option value="claude-haiku-5-5">Claude Haiku 5.5 (le moins cher)</option>
+          </select></label>
+      </div>
+      <label>Ton profil de vendeuse : ce que l'IA doit savoir pour répondre à ta place
+        <textarea id="aiProfile" rows="4" placeholder="Ex. : j'envoie sous 48 h via Mondial Relay ou Vinted Go. −15 % dès 3 articles. Je ne baisse pas de plus de 20 %. Je tutoie. Pas d'échange, pas de remise en main propre."></textarea></label>
+    </div>
+  </section>
 
-  <h2>Blocs d'annonce</h2>
-  <p class="muted">Textes à ajouter d'un clic à la fin de tes descriptions (onglet 📝 Annonce du panneau).</p>
-  <div id="listingTemplates"></div>
-  <button id="addListingTpl">+ Ajouter un bloc</button>
+  <section>
+    <h2>Blocs d'annonce</h2>
+    <div class="card">
+      <p class="muted">Textes à ajouter d'un geste à la fin de tes descriptions (panneau, Annonces, Rédiger).</p>
+      <div id="listingTemplates"></div>
+      <button id="addListingTpl" class="add">Ajouter un bloc</button>
+    </div>
+  </section>
 
-  <h2>Modèles de réponse</h2>
-  <p class="muted">Variables disponibles : {username} {title} {price}</p>
-  <div id="templates"></div>
-  <button id="addTpl">+ Ajouter un modèle</button>
+  <section>
+    <h2>Réponses rapides</h2>
+    <div class="card">
+      <p class="muted">Variables : {username} pour le pseudo, {title} pour l'article, {price} pour le prix.</p>
+      <div id="templates"></div>
+      <button id="addTpl" class="add">Ajouter une réponse</button>
+    </div>
+  </section>
 
-  <p style="margin-top:28px"><button class="primary" id="save">Enregistrer</button><span id="saved"></span></p>
+  <div class="savebar"><button class="primary" id="save">Enregistrer</button><span id="saved" role="status"></span></div>
 
-  <h2>Données</h2>
-  <button id="export">Exporter le journal (CSV)</button>
-  <button id="resetSeen">Oublier les favoris / offres déjà traités</button>
+  <section>
+    <h2>Données</h2>
+    <div class="card">
+      <div class="row">
+        <button id="export">Exporter le journal (CSV)</button>
+        <button id="resetSeen">Oublier les favoris et offres déjà traités</button>
+      </div>
+    </div>
+  </section>
+ </div>
 
   <script src="../lib/core.js"></script>
   <script src="../lib/store.js"></script>

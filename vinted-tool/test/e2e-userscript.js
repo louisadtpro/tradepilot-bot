@@ -59,14 +59,19 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
   await page.goto("https://www.vinted.fr/");
   await page.addScriptTag({ path: SCRIPT });
   const sh = (sel, opts) => page.locator("#vintpilot-host").locator(sel, opts);
+  const nav = async (tab, sub) => {
+    await sh(".tab", { hasText: tab }).tap();
+    if (sub) await sh(".seg-btn", { hasText: sub }).tap();
+  };
 
   await sh(".fab").tap();
+  await nav("Annonces");
   await sh(".item").first().waitFor();
   if (process.env.SHOT1) await page.screenshot({ path: process.env.SHOT1 });
 
   // Republication
-  await sh("button", { hasText: "+ de 7 j" }).tap();
-  await sh("button", { hasText: "Lancer la republication" }).tap();
+  await sh("button", { hasText: "Plus de 7" }).tap();
+  await sh(".actionbar button", { hasText: "Republier 1 annonce" }).tap();
   await sh(".log.ok", { hasText: "Republié" }).waitFor({ timeout: 15000 });
 
   // Tableau de bord plein écran
@@ -91,7 +96,7 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
   // Fermeture puis options
   await pg(".vp-close").tap();
   assert((await page.locator("#vintpilot-page").count()) === 0, "page fermée");
-  await sh('button[title="Options"]').tap();
+  await sh('button[title="Réglages"]').tap();
   await pg("#templates .tpl").first().waitFor();
   if (process.env.SHOT3) await page.screenshot({ path: process.env.SHOT3 });
   // Clé API : stockée par GM.setValue, jamais dans le localStorage de vinted.fr
@@ -105,7 +110,7 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
   await page.goto("https://www.vinted.fr/items/new");
   await page.addScriptTag({ path: SCRIPT });
   await sh(".fab").tap();
-  await sh(".tab", { hasText: "Annonce" }).tap();
+  await nav("Annonces", "Rédiger");
   await sh("textarea").first().fill("pull zara taille M");
   await sh("button", { hasText: "Générer avec l'IA" }).tap();
   await sh(".card-title").waitFor({ timeout: 15000 });
@@ -119,7 +124,7 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
   await page.goto("https://www.vinted.fr/");
   await page.addScriptTag({ path: SCRIPT });
   await sh(".fab").tap();
-  await sh(".tab", { hasText: "Envois" }).tap();
+  await nav("Envois");
   await sh("button", { hasText: "Préparer" }).tap();
   await sh("button", { hasText: "Envoyer vers Labelnize" }).waitFor({ timeout: 20000 });
   if (process.env.SHOT5) await page.screenshot({ path: process.env.SHOT5 });
@@ -131,7 +136,7 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
   await page.reload();
   await page.addScriptTag({ path: SCRIPT });
   await sh(".fab").tap();
-  await sh(".tab", { hasText: "Journal" }).tap();
+  await nav("Journal");
   await sh(".log.ok", { hasText: "Republié" }).waitFor();
 
   assert(!errors.length, "erreurs JS : " + errors.join(" | "));

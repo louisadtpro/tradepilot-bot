@@ -4,30 +4,42 @@
   <meta charset="utf-8" />
   <title>VintPilot</title>
   <style>
-    body { width: 280px; margin: 0; font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1d2329; }
-    header { background: #0b7a75; color: #fff; padding: 12px 14px; font-size: 15px; font-weight: 600; }
-    main { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
-    .quotas { display: flex; gap: 6px; }
-    .q { flex: 1; background: #f3f6f7; border-radius: 8px; padding: 6px; text-align: center; }
-    .q b { display: block; color: #0b7a75; font-size: 15px; }
-    .q small { color: #6b7680; }
-    label { display: flex; gap: 6px; align-items: center; }
-    button { border: none; border-radius: 8px; padding: 9px; cursor: pointer; font-size: 13px; }
-    #open { background: #0b7a75; color: #fff; font-weight: 600; }
-    #options, #dashboard { background: #eef0f2; }
-    #running { color: #7a5300; background: #fff6e0; padding: 6px; border-radius: 6px; display: none; }
+    :root { --plum: #5a2d7a; --plum-soft: #f2ebf7; --ink: #211d27; --slate: #6b6574; --line: #e7e2ec; --ground: #f7f5f9; --paper: #fff; }
+    @media (prefers-color-scheme: dark) { :root { --plum: #b98ee0; --plum-soft: #2f2340; --ink: #f1edf5; --slate: #a69fb1; --line: #34303b; --ground: #1c1a20; --paper: #26232b; } }
+    body { width: 300px; margin: 0; background: var(--ground); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    header { display: flex; align-items: center; gap: 10px; padding: 14px 16px; background: var(--paper); border-bottom: 1px solid var(--line); }
+    header b { font: 700 17px ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
+    main { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .today { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+    .q { padding: 8px 4px; text-align: center; }
+    .q + .q { border-left: 1px solid var(--line); }
+    .q b { display: block; font: 700 20px ui-rounded, system-ui, sans-serif; }
+    .q small { color: var(--slate); font-size: 11.5px; }
+    .group { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+    .group label { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; min-height: 44px; cursor: pointer; }
+    .group label + label { border-top: 1px solid var(--line); }
+    input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--plum); }
+    button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 12px; min-height: 40px; padding: 0 12px; cursor: pointer; font: inherit; font-weight: 550; }
+    #open { background: var(--plum); border-color: var(--plum); color: #fff; font-weight: 650; min-height: 44px; }
+    @media (prefers-color-scheme: dark) { #open { color: #1c1222; } }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    #running { color: var(--plum); background: var(--plum-soft); padding: 8px 10px; border-radius: 10px; font-weight: 600; display: none; }
   </style>
 </head>
 <body>
-  <header>⚡ VintPilot</header>
+  <header><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#5A2D7A"/><g color="#FFFFFF" transform="translate(3.2 4) scale(.8)"><path d="M16 13.4v-2.1A3.3 3.3 0 1 0 12.7 8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M10.6 6.9l2.1 2.4 2.2-2.3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 13.4L4.6 21.4c-1.1.8-.6 2.5.8 2.5h21.2c1.4 0 1.9-1.7.8-2.5L16 13.4z" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></g></svg><b>VintPilot</b></header>
   <main>
-    <div class="quotas" id="quotas"></div>
-    <div id="running"></div>
-    <label><input type="checkbox" id="fav" /> Messages auto aux favoris</label>
-    <label><input type="checkbox" id="off" /> Réponses auto aux offres</label>
+    <div class="today" id="quotas"></div>
+    <div id="running" role="status"></div>
+    <div class="group">
+      <label for="fav">Messages aux favoris <input type="checkbox" id="fav" /></label>
+      <label for="off">Réponses aux offres <input type="checkbox" id="off" /></label>
+    </div>
     <button id="open">Ouvrir le panneau sur Vinted</button>
-    <button id="dashboard">📊 Tableau de bord</button>
-    <button id="options">⚙ Options</button>
+    <div class="row">
+      <button id="dashboard">Tableau de bord</button>
+      <button id="options">Réglages</button>
+    </div>
   </main>
   <script src="../lib/core.js"></script>
   <script src="../lib/store.js"></script>

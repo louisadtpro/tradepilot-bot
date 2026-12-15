@@ -43,6 +43,7 @@ const header = `// ==UserScript==
 ${matches.map((m) => `// @match        ${m}`).join("\n")}
 // @run-at       document-idle
 // @noframes
+// @icon         data:image/png;base64,${fs.readFileSync(path.join(ROOT, "icons/icon64.png")).toString("base64")}
 // @grant        GM.xmlHttpRequest
 // @grant        GM.getValue
 // @grant        GM.setValue
@@ -65,6 +66,7 @@ ${read("src/userscript/runtime-pre.js")}
 globalThis.VP.panelCss = ${JSON.stringify(read("src/content/panel.css"))};
 
 ${read("src/lib/core.js")}
+${read("src/lib/brand.js")}
 ${read("src/lib/store.js")}
 ${read("src/lib/vinted-api.js")}
 ${read("src/lib/pdf-lib.bundle.js")}

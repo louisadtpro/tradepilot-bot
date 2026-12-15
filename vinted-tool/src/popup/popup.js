@@ -1,14 +1,13 @@
 const { store } = globalThis.VP;
 const VINTED = /^https:\/\/www\.vinted\.(fr|be|es|it|de|nl|co\.uk)\//;
-const LABELS = { republish: "repubs", favMessage: "messages", offer: "offres", ai: "appels IA", aiReply: "réponses IA", postSale: "après-vente", label: "bordereaux" };
 
 async function init() {
   const [q, s] = await Promise.all([store.today(), store.getSettings()]);
   const box = document.getElementById("quotas");
-  for (const [k, v] of Object.entries(q)) {
+  for (const [k, label] of [["republish", "republiées"], ["favMessage", "messages"], ["offer", "offres"]]) {
     const d = document.createElement("div");
     d.className = "q";
-    d.innerHTML = `<b>${v}</b><small>${LABELS[k] || k} auj.</small>`;
+    d.innerHTML = `<b>${Number(q[k]) || 0}</b><small>${label}</small>`;
     box.append(d);
   }
   const fav = document.getElementById("fav");
@@ -24,7 +23,7 @@ async function init() {
       if (st && st.running) {
         const r = document.getElementById("running");
         r.style.display = "block";
-        r.textContent = `⏳ ${st.running} — ${st.progress.done}/${st.progress.total}`;
+        r.textContent = `${st.running} : ${st.progress.done} sur ${st.progress.total}`;
       }
     }).catch(() => {});
   }

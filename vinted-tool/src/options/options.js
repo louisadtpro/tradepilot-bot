@@ -6,7 +6,7 @@ function tplRow(t = { name: "", body: "" }) {
   row.className = "tpl";
   const name = Object.assign(document.createElement("input"), { value: t.name, placeholder: "Nom" });
   const body = Object.assign(document.createElement("textarea"), { value: t.body, rows: 2, placeholder: "Texte du message" });
-  const del = Object.assign(document.createElement("button"), { textContent: "✕", title: "Supprimer", onclick: () => row.remove() });
+  const del = Object.assign(document.createElement("button"), { textContent: "✕", title: "Supprimer", ariaLabel: "Supprimer", onclick: () => row.remove() });
   row.append(name, body, del);
   return row;
 }
@@ -43,7 +43,7 @@ $("save").onclick = async () => {
   await store.set("aiKey", $("aiKey").value.trim());
   const uid = $("manualUserId").value.trim();
   await store.set("manualUserId", /^\d+$/.test(uid) ? uid : null);
-  $("saved").textContent = "✓ Enregistré";
+  $("saved").textContent = "Enregistré";
   setTimeout(() => ($("saved").textContent = ""), 2000);
   load();
 };

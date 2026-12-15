@@ -45,33 +45,38 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   await page.goto("https://www.vinted.fr/");
   await page.waitForSelector("#vintpilot-host", { state: "attached" });
   const shadow = (sel, opts) => page.locator("#vintpilot-host").locator(sel, opts);
+  const nav = async (tab, sub) => {
+    await shadow(".tab", { hasText: tab }).click();
+    if (sub) await shadow(".seg-btn", { hasText: sub }).click();
+  };
 
   await shadow(".fab").click();
+  await nav("Annonces");
   await shadow(".item").first().waitFor();
   const titles = await shadow(".it-title").allTextContents();
   assert(titles.join() === "Pull rayé,Jean slim", "dressing listé : " + titles);
   await page.screenshot({ path: process.env.SHOT || path.join(dir, "panel.png") });
 
   // Republication de l'article de plus de 7 jours
-  await shadow("button", { hasText: "+ de 7 j" }).click();
+  await shadow("button", { hasText: "Plus de 7" }).click();
   page.once("dialog", (d) => d.accept());
-  await shadow("button", { hasText: "Lancer la republication" }).click();
+  await shadow(".actionbar button", { hasText: "Republier 1 annonce" }).click();
   await shadow(".log.ok", { hasText: "Republié" }).waitFor({ timeout: 15000 });
 
   // Favoris (manuel) avec offre
   await sw.evaluate(() => chrome.storage.local.get("settings").then(({ settings }) =>
     chrome.storage.local.set({ settings: { ...settings, favorites: { sendOffer: true, offerDiscountPct: 10 } } })));
-  await shadow(".tab", { hasText: "Favoris" }).click();
+  await nav("Acheteurs", "Favoris");
   await shadow("button", { hasText: "Traiter les favoris" }).click();
   await shadow(".log.ok", { hasText: "Message envoyé" }).waitFor({ timeout: 15000 });
 
   // Offres (manuel) : 15 € sur 20 € → contre-offre 17 €
-  await shadow(".tab", { hasText: "Offres" }).click();
+  await nav("Acheteurs", "Offres");
   await shadow("button", { hasText: "Traiter les offres" }).click();
   await shadow(".log.ok", { hasText: "Contre-offre 17" }).waitFor({ timeout: 15000 });
 
   // Réponse rapide insérée dans la zone de saisie
-  await shadow(".tab", { hasText: "Messages" }).click();
+  await nav("Acheteurs", "Messages");
   await shadow(".tpl").first().click();
   assert((await page.inputValue('textarea[name="reply"]')).startsWith("Oui, toujours disponible"), "réponse insérée");
 
@@ -80,7 +85,7 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   await page.goto("https://www.vinted.fr/inbox/700");
   await page.waitForSelector("#vintpilot-host", { state: "attached" });
   await shadow(".fab").click();
-  await shadow(".tab", { hasText: "Messages" }).click();
+  await nav("Acheteurs", "Messages");
   await shadow("button", { hasText: "Suggérer une réponse" }).click();
   await shadow(".card-text").waitFor({ timeout: 15000 });
   assert((await page.inputValue('textarea[name="reply"]')).startsWith("Bonjour ! Oui il est toujours disponible"), "suggestion IA insérée");
@@ -94,7 +99,7 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   await page.goto("https://www.vinted.fr/items/new");
   await page.waitForSelector("#vintpilot-host", { state: "attached" });
   await shadow(".fab").click();
-  await shadow(".tab", { hasText: "Annonce" }).click();
+  await nav("Annonces", "Rédiger");
   await shadow("textarea").first().fill("pull zara laine taille M porté 2 fois");
   await shadow("button", { hasText: "Générer avec l'IA" }).click();
   await shadow(".card-title").waitFor({ timeout: 15000 });
@@ -111,7 +116,7 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   assert(desc.startsWith("Pull Zara en laine") && desc.includes("Envoi rapide"), "description + bloc : " + desc);
 
   // Réponses automatiques aux messages non lus : 700 → réponse, 710 (litige) → laissé au vendeur
-  await shadow(".tab", { hasText: "Messages" }).click();
+  await nav("Acheteurs", "Messages");
   await shadow("button", { hasText: "Traiter les messages non lus" }).click();
   await shadow(".log.ok", { hasText: "IA → lea" }).waitFor({ timeout: 15000 });
   await shadow(".log.warn", { hasText: "À toi de répondre à max" }).waitFor({ timeout: 15000 });
@@ -119,7 +124,7 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   assert(!calls.some((c) => c.startsWith("POST /api/v2/conversations/710/")), "pas de réponse au litige");
   // Deuxième passage : rien de nouveau, aucun appel IA
   const before = aiCalls.length;
-  await shadow(".tab", { hasText: "Messages" }).click();
+  await nav("Acheteurs", "Messages");
   await shadow("button", { hasText: "Traiter les messages non lus" }).click();
   await page.waitForTimeout(1500);
   assert(aiCalls.length === before, "messages déjà traités ignorés");
@@ -134,11 +139,11 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   }
   assert(learned === "/api/v3/notifications/feed?page={page}&per_page=20", "adresse apprise : " + learned);
   await shadow(".fab").click();
-  await shadow(".tab", { hasText: "Favoris" }).click();
+  await nav("Acheteurs", "Favoris");
   await shadow("button", { hasText: "Traiter les favoris" }).click();
   for (let i = 0; i < 20 && !calls.includes("GET /api/v3/notifications/feed csrf=tok123"); i++) await page.waitForTimeout(250);
   assert(calls.includes("GET /api/v3/notifications/feed csrf=tok123"), "adresse apprise utilisée");
-  await shadow(".tab", { hasText: "Journal" }).click();
+  await nav("Journal");
   await shadow(".diag summary").click();
   assert((await shadow(".diag pre").textContent()).includes("/api/v3/notifications/feed"), "diagnostic");
 
@@ -148,14 +153,14 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   await page.goto("https://www.vinted.fr/");
   await page.waitForSelector("#vintpilot-host", { state: "attached" });
   await shadow(".fab").click();
-  await shadow(".tab", { hasText: "Favoris" }).click();
+  await nav("Acheteurs", "Favoris");
   const convBefore = calls.filter((c) => c.startsWith("POST /api/v2/conversations ")).length;
   await shadow("button", { hasText: "Traiter les favoris" }).click();
   const sentTo = () => sw.evaluate(() => chrome.storage.local.get("logs").then(({ logs }) => logs.some((l) => /Message envoyé à melmnrc/.test(l.text))));
   for (let i = 0; i < 80 && !(await sentTo()); i++) await page.waitForTimeout(250);
   assert(await sentTo(), "favori lu dans la page Notifications");
   assert(calls.filter((c) => c.startsWith("POST /api/v2/conversations ")).length === convBefore + 1, "message envoyé via la page");
-  await shadow(".tab", { hasText: "Journal" }).click();
+  await nav("Journal");
   await shadow(".diag summary").click();
   await shadow("button", { hasText: "Analyser la page Notifications" }).click();
   await page.waitForFunction(() => /Objets de notification trouvés : 1/.test(document.getElementById("vintpilot-host").shadowRoot.querySelector(".diag pre")?.textContent));
@@ -170,7 +175,7 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   for (let i = 0; i < 40 && !(await recognized()); i++) await page.waitForTimeout(250);
   assert((await recognized()) === "/member/notifications", "page des notifications reconnue");
   await shadow(".fab").click();
-  await shadow(".tab", { hasText: "Favoris" }).click();
+  await nav("Acheteurs", "Favoris");
   await shadow("button", { hasText: "Traiter les favoris" }).click();
   const sentJules = () => sw.evaluate(() => chrome.storage.local.get("logs").then(({ logs }) => logs.some((l) => /Message envoyé à jules_b \(Pull rayé\)/.test(l.text))));
   for (let i = 0; i < 80 && !(await sentJules()); i++) await page.waitForTimeout(250);
@@ -189,12 +194,12 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   await page.waitForSelector("#vintpilot-host", { state: "attached" });
   await page.waitForTimeout(2500);
   await shadow(".fab").click();
-  await shadow(".tab", { hasText: "Favoris" }).click();
+  await nav("Acheteurs", "Favoris");
   await shadow("button", { hasText: "Traiter les favoris" }).click();
   for (let i = 0; i < 80 && !(await hasLog(/Favori de zoe ignoré : membre zoe introuvable/)); i++) await page.waitForTimeout(250);
   assert(await hasLog(/Favori de zoe ignoré : membre zoe introuvable \(liens vus : \/items\/2-jean/), "favori de la cloche lu, membre introuvable expliqué");
   assert((await recognized()) === "/member/notifications", "page apprise inchangée");
-  await shadow(".tab", { hasText: "Journal" }).click();
+  await nav("Journal");
   if (!(await shadow(".diag").getAttribute("open") !== null)) await shadow(".diag summary").click();
   await shadow("button", { hasText: "Analyser la page Notifications" }).click();
   await page.waitForFunction(() => /Favoris visibles à l'écran : 1/.test(document.getElementById("vintpilot-host").shadowRoot.querySelector(".diag pre")?.textContent));
@@ -207,7 +212,7 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
     chrome.storage.local.set({ settings: { ...settings, postSale: { enabled: true, since } } })), since);
   const recent = demoOrders().filter((o) => Date.parse(o.date) >= since && !/annul/i.test(o.status));
 
-  await shadow(".tab", { hasText: "Journal" }).click();
+  await nav("Journal");
   await page.waitForTimeout(400);
   if (process.env.SHOT2) await page.screenshot({ path: process.env.SHOT2 });
 
@@ -245,7 +250,7 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   await page.goto("https://www.vinted.fr/");
   await page.waitForSelector("#vintpilot-host", { state: "attached" });
   await shadow(".fab").click();
-  await shadow(".tab", { hasText: "Envois" }).click();
+  await nav("Envois");
   assert((await shadow(".ship").count()) === 3, "3 ventes à expédier : " + (await shadow(".ship").count()));
   await shadow("select").first().selectOption("thermal");
   await shadow("button", { hasText: "Préparer" }).click();

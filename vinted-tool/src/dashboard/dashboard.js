@@ -279,7 +279,7 @@ function renderStock() {
   const cols = [
     { label: "" }, { label: "Article", sort: "title" }, { label: "Prix", sort: "price", num: true },
     { label: "Prix d'achat", num: true }, { label: "Marge potentielle", sort: "potential", num: true },
-    { label: "En ligne", sort: "age", num: true }, { label: "❤", sort: "fav", num: true }, { label: "👁", sort: "views", num: true },
+    { label: "En ligne", sort: "age", num: true }, { label: "Favoris", sort: "fav", num: true }, { label: "Vues", sort: "views", num: true },
   ];
   $("stockTable").innerHTML = header("stock", cols, st) + (rows.length ? rows.map((i) => `<tr data-id="${esc(i.id)}">
       <td>${i.thumb ? `<img src="${esc(i.thumb)}" alt="">` : ""}</td>
@@ -368,7 +368,7 @@ $("syncBtn").onclick = async () => {
     else banner((r && r.error) || "Synchro impossible.");
   } finally {
     btn.disabled = false;
-    btn.textContent = "↻ Synchroniser";
+    btn.textContent = "Synchroniser";
   }
 };
 

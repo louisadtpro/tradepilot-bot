@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         VintPilot — Automatisation Vinted
 // @namespace    vintpilot
-// @version      0.4.7
+// @version      0.5.0
 // @description  Republication, messages aux favoris, offres automatiques, bordereaux en un clic, messages après vente et assistant IA, depuis un panneau intégré à Vinted.
 // @match        https://www.vinted.fr/*
 // @match        https://www.vinted.be/*
@@ -12,6 +12,7 @@
 // @match        https://www.vinted.co.uk/*
 // @run-at       document-idle
 // @noframes
+// @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAJEklEQVR4AeRZCVgV1xX+76DgEuMaFXeiYZOXmGr9rE2+EpeGfrYFQf0AqflsZbMJ0VY0EMRHTEBRGyJVcYm7PJpEDPFLI41GmpiUz8Zo4IkUJC6ASESjQUW2N71n2hnesL4n7z0W38dhzj33zD3n/2fmnjt3BJj5C9BEuQZ6RK0I9Ig+FqiJygnQRJdw2/1ATbRoS6GYFJtykHLhOXGbq5lwYDIBHFxIgEf0RQZ2AYxtAMOLANMwYCQD6w0b/ygm47HBc5By4Tkxnhvl6D8xKhgm/tokwN89eiZn9j98vO2MYTw/duo/ylEQ2I4Aj6gLgROj+UVqPd0WCQiZHNKT31rbBDsc58w6tz5M5+tljLny+/sYYdBC2yLOZjvmu2sHVVYPyeK3Vljng2ZmRgxhBZrqTMLU3JlNCAh6Osalh131GcYwvbkTuqaNzSJMhK1x/ioCPKHtYTDUv8vAxqGb/RjHZBANb3tyjDD6CUY6HD2q/wrGfm5s62b6rySMRqAUAgLcX/NijIUa9XVLlTASVhmcRIAWWoEJbJNs7O5HZscSZYwSAQWamkX81neXjd3/yDR8jeBPOCUCRIhdv9wRGjNEFMRl5C7Md48cDhFTqfFICccc5BbtKNgJ9j58YmC2Bs9jYtSEYZKQ3gHxWZ0d8xYYM0yzZXC3KU5Ysz8Ue7+Ow/r0CElIX7MvBK6Tbbv8YDBMEpjIhtuCgB497RCsnYuY3UvgPGkMqC3HJd352bFYvSdY8qG23Gfpo/F4/M4bLvAJ0CYELIj4JTx9pxjHb1Ynn/kvz262z9JGURTHCWCwyn1HIFL++TpmLZgKl5+MxZyXnoP8q66qRXFhOVL/8gne+XMqju7+HPd+fCB349eLn8dTz4xR2lZTOHaBgfW3dIBJz7vAJ8QT/Qb2weIYbwRFzmkIIQIOvXti9FPD4LVwOs6cvIC0pEzELUoBvyKKn1fQdEW3lkLYBWsM3vdx9QbRkxNHNoRhDWrvvr3An0PJUPrdDeSfuSzp9M/JbQQdrC5WISA7MweF315tM/mP932Butp6xa/scoWiDxszmN8p9krbWopVCKivMyBx6T7QVW0p8c8zvsGR7SdV3UMcByjtmge1IFEMVlKsQgDler/yAdaF7sHtikpqquT0p+exIzZdZRs+djDcpz6p2C7nl6nmBKXDworVCKA8b5XfQULIHlTdq6amJPrsi0hemaYC5zhuCCI2BqjWBifePy35W/ufVQmg5EsulmNNUAr+fSIPf99/ChtfOQBDvQHhb82TFkUbP1qODRnLMNbFkdwlKTh3FaeOnpV0a/+zOgEEoLToeyQtP4RDGz9BbXUdmTBeMxq0LKarL1cC6qD+3WszSLWJ2IQAU5FQGVzx27dRXHjd1FPa7dcpCPjx1l2paqxdvBMVZbfbDcqcATqEgMf698bAof2UPO179URRbrHStqVicwJombwhYzl69XFQcJJOtmees/0HKJsRQFf596u9EbllER4f1FcBLytkW7n1JZAP+cp2ax9tQgC9C6w7HIGZ89U7b7TSozdDY5DkQ750jrH9YfW2zrM6Ab5hM7BWtxTDRg9S5VKkL0GkdxJW+b4D0o07yVd7IAx+4TPBt+uNuyyuW42AJ0YOxBup4fBbOlOVdH1dPd5L/lRaHNGMf6P0B0n/YMtx0DuE7GzXQ4Bv+AzEHQwDjSXbLX0ULD0gjTdj3k+lvb7xHqOoqcj1KxVYHbgNGTuzIBpExU46vRitDtyK70tuKXZSaIz16a82eXyozxJiUQLkiewPsT5NXmX/ocvGa37JuMJfclpKnPpW+W5G4/cA2kChyZEmSYrR0vkPY7cYAc/+whWJHy5D41JGb4PxS97FvoSjqK353zK4tURpYqSl8Prwvbhz867KlcamGBRL1dGORrsJoJK1ZM1crEj+HfoN6KNK5ZusC9JEd/70dyq7KY2cLwux0icJ354qULlTDIoVHOfb5C5TOZrYaBcBVKrW8739F/ymqMJV3a1GSswH2BRxELQvoOo0o3H3TpW0RN4VdwTVVTWqMz3nTkbikYh2b54+FAH8cxLm/XGWNEMPHaUubwXnrmCV32Z88dFZVcLtaZw8/DVobmhcLoeMGIjYvcFY8MpsUE4PE8NsAqgkvXEoDHNDX2gSNE3a3d2Bm1Z4oaFyGcsryOGtJ1Q4Cbh3sCfebGatoXJsoSG0YG/WTBuV2gOhcHI32uXlntcu3UDUvGRpf583rfqXnvIZYvy3orxYXS7HujpKn9yGjhpoVnyzCFjCy9uAIQ1vcRTp2MGvpInuaoHt3uEv5ZXykroZx987TSko0n/wY6ASrBhMUMwiwHjTsvKH+3iLl7cDiR+bEMbyLlQu97yZAdp9Nv6q5DFtglnBzCLAeOTK2/fgNtlJWq/Tmr2jZIJmNGhDxTg3c3SzCNBnFyljj3B6Qlqr03q9o4X2FeXEcr4qlFWTjgL/HtewZ93GKYe3qWfgNtw7pLtxlWgtCRHiHfo4avLsVXD2CmIXbkPFNdvu27UGQu6jqhDjvwUXc4plU5tHBnZdEJloMgE0YlFuCV712oCFT7/eqeRPczbhUt41StFk4Xf/dbPuAJNH7iqODJcF/hxkd5V8LZ6nAecEQy3S+a3QsDth8Sidc0AJM2M64W/5CQVgUC+pOmfOls2KY9bp48uldQADS7Hs6J1/NGZgSZSlRIBzrv1+QMwlw6Mg/HnXp56PTyOsEgFaaGmLMpYMj4TUGyJlnBIB1NDlJnwoithFencWPvlt1+WtOyZjVAggQ5nePhyi+CXp3VE4+H+V6R1eNsamIiAL2jqxxsFHhFhg7NQddH53F/asw2+yOEZjPCoCqENXoK2oq3f4GSAep3Z3EBHiZ3UG+2n78xNuNsbThAByeD9Pe8s51+FFiOjy5ZFf+V0uuQ6zCRNhayzNEkBOVBlS9fHhMMCLPzv5ZOtKQqXOUI9ZOn18MGFpKfcWCZBP4PUyU6dPcDMYxBDOZsOOiOzQyY7/zzFUlxuvScuLb3MDo00CZHxp5xN26vTxE/jz5MYrRSR/PDL5PJHLmS7ltirZz1ZHikmxKQcpF1GM5DY3yjE1N36HqXn8FwAA//+G04OFAAAABklEQVQDAJG5pKhrd3oHAAAAAElFTkSuQmCC
 // @grant        GM.xmlHttpRequest
 // @grant        GM.getValue
 // @grant        GM.setValue
@@ -174,7 +175,7 @@ if (typeof GM !== "undefined" && GM && typeof GM.xmlHttpRequest === "function") 
 }
 
 
-globalThis.VP.panelCss = ":host { all: initial; }\n* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n\n.fab, .btn, .tab, .icon, .tpl, .item { -webkit-tap-highlight-color: transparent; }\n.fab {\n  position: fixed; right: 20px; bottom: 20px; z-index: 2147483646;\n  width: 52px; height: 52px; border-radius: 50%; border: none; cursor: pointer;\n  background: #0b7a75; color: #fff; font-size: 24px; box-shadow: 0 6px 20px rgba(0,0,0,.25);\n}\n.fab:hover { background: #09625e; }\n\n.panel {\n  position: fixed; right: 20px; bottom: 84px; z-index: 2147483647;\n  width: min(470px, calc(100vw - 24px)); max-height: calc(100vh - 110px); display: flex; flex-direction: column;\n  background: #fff; color: #1d2329; border-radius: 14px; overflow: hidden;\n  box-shadow: 0 12px 40px rgba(0,0,0,.22); font-size: 13px;\n}\n.panel.hidden { display: none; }\n.head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: #0b7a75; color: #fff; font-size: 15px; }\n.icon { background: none; border: none; color: inherit; cursor: pointer; font-size: 15px; padding: 4px 6px; }\n.head-actions { display: flex; gap: 2px; }\n.tabs { display: flex; border-bottom: 1px solid #e6e9ec; overflow-x: auto; }\n.tab { flex: 1 0 auto; padding: 9px 3px; background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; font-size: 11.5px; letter-spacing: -.1px; white-space: nowrap; color: #4b5560; }\n.tab.active { border-bottom-color: #0b7a75; color: #0b7a75; font-weight: 600; }\n.status { display: flex; justify-content: space-between; align-items: center; padding: 6px 14px; background: #f3f6f7; font-size: 12px; color: #4b5560; }\n.status.running { background: #fff6e0; color: #7a5300; }\n.body { padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }\n\n.muted { color: #6b7680; margin: 0; }\n.hint { background: #eef7f6; padding: 8px; border-radius: 8px; margin: 0; }\n.err { color: #b42318; }\n.row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }\n\n.btn { border: 1px solid #cfd6db; background: #fff; border-radius: 8px; padding: 8px 12px; cursor: pointer; font-size: 13px; }\n.btn.small { padding: 4px 9px; font-size: 12px; }\n.btn.primary { background: #0b7a75; color: #fff; border-color: #0b7a75; font-weight: 600; }\n.btn.danger { background: #b42318; color: #fff; border-color: #b42318; }\n.btn:disabled { opacity: .5; cursor: not-allowed; }\n\n.items { max-height: 280px; overflow-y: auto; border: 1px solid #e6e9ec; border-radius: 8px; }\n.item { display: grid; grid-template-columns: 18px 40px 1fr; grid-template-rows: auto auto; column-gap: 8px; padding: 6px 8px; border-bottom: 1px solid #f0f2f4; cursor: pointer; align-items: center; }\n.item:last-child { border-bottom: none; }\n.item.fresh { opacity: .6; }\n.item input { grid-row: span 2; }\n.item img, .item .noimg { grid-row: span 2; width: 40px; height: 40px; object-fit: cover; border-radius: 6px; background: #eef0f2; }\n.it-title { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.it-meta { font-size: 11px; color: #6b7680; }\n\n.settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; align-items: end; }\n.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4b5560; }\n.field input, .field textarea { border: 1px solid #cfd6db; border-radius: 6px; padding: 6px; font-size: 13px; width: 100%; }\n.field textarea { resize: vertical; }\n.check { display: flex; gap: 6px; align-items: center; font-size: 12px; }\n\n.tpl { display: flex; flex-direction: column; gap: 2px; text-align: left; border: 1px solid #e6e9ec; background: #fafbfc; border-radius: 8px; padding: 8px; cursor: pointer; }\n.tpl:hover { border-color: #0b7a75; }\n.tpl span { color: #4b5560; font-size: 12px; }\n\n.quotas { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }\n.quota { flex: 1; background: #f3f6f7; border-radius: 8px; padding: 8px; text-align: center; display: flex; flex-direction: column; }\n.quota b { font-size: 16px; color: #0b7a75; }\n.quota small { color: #6b7680; }\n.logs { max-height: 260px; overflow-y: auto; font-size: 12px; display: flex; flex-direction: column; gap: 3px; }\n.log { padding: 4px 6px; border-radius: 5px; background: #f6f8f9; }\n.log time { color: #8a949c; margin-right: 6px; }\n.log.ok { background: #ecf8f1; }\n.log.error { background: #fdecea; color: #8a1c12; }\n.log.warn { background: #fff6e0; }\n\n.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 2147483647; background: #1d2329; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 13px; }\n\nh4 { margin: 6px 0 0; font-size: 13px; color: #1d2329; border-top: 1px solid #eef0f2; padding-top: 10px; }\nh4:first-child { border-top: none; padding-top: 0; margin-top: 0; }\n.card { border: 1px solid #cfe5e3; background: #f7fbfb; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }\n.card-title { font-weight: 600; margin: 0; font-size: 14px; }\n.card-text { margin: 0; white-space: pre-wrap; line-height: 1.4; }\n.kv { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #4b5560; }\n.kv b { color: #1d2329; text-align: right; }\n.diag summary { cursor: pointer; color: #4b5560; font-size: 12px; }\n.diag pre { white-space: pre-wrap; word-break: break-all; font-size: 11px; background: #f6f8f9; padding: 8px; border-radius: 6px; margin: 6px 0; }\n.ship { display: grid; grid-template-columns: 18px 40px 1fr; column-gap: 8px; align-items: center; padding: 6px 8px; border-bottom: 1px solid #f0f2f4; cursor: pointer; }\n.ship:last-child { border-bottom: none; }\n.ship img, .ship .noimg { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; background: #eef0f2; }\n.ship small { display: block; color: #6b7680; font-size: 11px; }\n.btn.big { display: block; text-align: center; text-decoration: none; padding: 12px; font-size: 15px; }\nselect { border: 1px solid #cfd6db; border-radius: 6px; padding: 6px; font-size: 13px; background: #fff; }\n.order { margin: 0; padding-left: 22px; font-size: 12px; display: flex; flex-direction: column; gap: 2px; }\n.body > * { flex-shrink: 0; }\n";
+globalThis.VP.panelCss = "/* VintPilot — panneau intégré à Vinted (Shadow DOM : isolé du CSS du site)\n * Couleur « mûre » pour se distinguer du turquoise de Vinted sans jurer avec lui.\n * Listes groupées à la manière d'iPadOS, cibles tactiles d'au moins 44 px. */\n:host {\n  all: initial;\n  --plum: #5a2d7a;\n  --plum-deep: #45205f;\n  --plum-soft: #f2ebf7;\n  --plum-line: #dccbe8;\n  --ink: #211d27;\n  --slate: #6b6574;\n  --line: #e7e2ec;\n  --ground: #f7f5f9;\n  --paper: #ffffff;\n  --ok: #1d7a4b;      --ok-soft: #e6f4ec;\n  --warn: #8a5a00;    --warn-soft: #fff3d6;\n  --bad: #b3261e;     --bad-soft: #fceae8;\n  --shadow: 0 18px 48px rgba(33, 18, 44, .22), 0 2px 6px rgba(33, 18, 44, .08);\n  --round: ui-rounded, \"SF Pro Rounded\", system-ui, -apple-system, \"Segoe UI\", sans-serif;\n  --sans: system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif;\n}\n@media (prefers-color-scheme: dark) {\n  :host {\n    --plum: #b98ee0;\n    --plum-deep: #d2b3ef;\n    --plum-soft: #2f2340;\n    --plum-line: #4a3763;\n    --ink: #f1edf5;\n    --slate: #a69fb1;\n    --line: #34303b;\n    --ground: #1c1a20;\n    --paper: #26232b;\n    --ok: #6fd39d;      --ok-soft: #1f3529;\n    --warn: #f0c060;    --warn-soft: #3a3020;\n    --bad: #ff8a80;     --bad-soft: #3d2423;\n    --shadow: 0 18px 48px rgba(0, 0, 0, .55);\n  }\n}\n\n* { box-sizing: border-box; font-family: var(--sans); -webkit-tap-highlight-color: transparent; }\nsvg { display: block; flex: none; }\nbutton, input, textarea, select { font: inherit; color: inherit; }\nbutton { cursor: pointer; }\n:focus-visible { outline: 2.5px solid var(--plum); outline-offset: 2px; }\n\n/* ───────── Bouton flottant : le cintre dans un cadran ───────── */\n.fab {\n  position: fixed; right: 20px; bottom: 20px; z-index: 2147483646;\n  width: 58px; height: 58px; border-radius: 50%; border: none; padding: 0;\n  background: #5a2d7a; color: #fff; box-shadow: 0 8px 24px rgba(69, 32, 95, .38);\n  display: grid; place-items: center; transition: transform .15s ease;\n}\n.fab:active { transform: scale(.94); }\n.fab .ring { position: absolute; inset: -5px; width: 68px; height: 68px; transform: rotate(-90deg); pointer-events: none; }\n.fab .ring circle { fill: none; stroke-width: 3.5; }\n.fab .ring .track { stroke: transparent; }\n.fab .ring .done { stroke: #e9b949; stroke-linecap: round; transition: stroke-dashoffset .4s ease; }\n.fab.busy .ring .track { stroke: rgba(90, 45, 122, .18); }\n.fab .badge {\n  position: absolute; top: -3px; right: -3px; min-width: 22px; height: 22px; padding: 0 6px;\n  border-radius: 11px; background: #e9b949; color: #2b1d00; border: 2px solid #fff;\n  font: 700 12px/18px var(--round); text-align: center;\n}\n.fab .badge[hidden] { display: none; }\n\n/* ───────── Panneau ───────── */\n.panel {\n  position: fixed; right: 20px; bottom: 90px; z-index: 2147483647;\n  width: 400px; height: min(720px, calc(100vh - 112px)); display: flex; flex-direction: column;\n  background: var(--ground); color: var(--ink); border-radius: 20px; overflow: hidden;\n  box-shadow: var(--shadow); font-size: 14.5px; line-height: 1.4;\n  transform-origin: bottom right; animation: rise .18s ease-out;\n}\n.panel.hidden { display: none; }\n@keyframes rise { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }\n@media (max-width: 560px) {\n  .panel { left: 8px; right: 8px; width: auto; bottom: 86px; height: calc(100vh - 100px); border-radius: 18px; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .panel, .fab, .fab .ring .done { animation: none; transition: none; }\n}\n\n.head { display: flex; align-items: center; gap: 12px; padding: 14px 10px 12px 16px; background: var(--paper); border-bottom: 1px solid var(--line); }\n.head .mark { width: 38px; height: 38px; }\n.head .mark svg { width: 38px; height: 38px; }\n.titles { flex: 1; min-width: 0; display: flex; flex-direction: column; }\n.titles strong { font: 700 18px/1.15 var(--round); letter-spacing: -.2px; }\n.titles .state { font-size: 13px; color: var(--slate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.titles .state.busy { color: var(--plum); font-weight: 600; }\n.icon { width: 40px; height: 40px; border-radius: 12px; border: none; background: none; color: var(--slate); display: grid; place-items: center; }\n.icon:hover { background: var(--ground); color: var(--ink); }\n\n.runbar { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; padding: 10px 16px; background: var(--plum-soft); border-bottom: 1px solid var(--plum-line); }\n.runbar .what { font-weight: 600; color: var(--plum-deep); font-size: 13.5px; }\n.runbar .bar { grid-column: 1; height: 6px; border-radius: 3px; background: var(--plum-line); overflow: hidden; }\n.runbar .bar i { display: block; height: 100%; background: var(--plum); border-radius: 3px; transition: width .3s ease; }\n.runbar .btn { grid-column: 2; grid-row: 1 / span 2; }\n\n.body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px 16px 0; display: flex; flex-direction: column; gap: 18px; }\n.body > * { flex-shrink: 0; }\n.body::after { content: \"\"; display: block; height: 4px; }\n\n/* Barre d'onglets en bas, au plus près du pouce */\n.tabbar { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--paper); border-top: 1px solid var(--line); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }\n.tab { border: none; background: none; min-height: 52px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--slate); font-size: 11.5px; font-weight: 500; position: relative; }\n.tab.active { color: var(--plum); font-weight: 650; }\n.tab .dot { position: absolute; top: 7px; left: calc(50% + 8px); width: 8px; height: 8px; border-radius: 50%; background: #e9b949; }\n\n/* Contrôle segmenté pour les sous-parties */\n.seg { display: flex; gap: 2px; padding: 3px; background: var(--line); border-radius: 12px; }\n.seg-btn { flex: 1; border: none; background: none; border-radius: 9px; min-height: 36px; font-size: 13.5px; font-weight: 550; color: var(--slate); display: flex; align-items: center; justify-content: center; gap: 6px; }\n.seg-btn.active { background: var(--paper); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }\n\n/* ───────── Groupes (listes à la iPadOS) ───────── */\n.group { display: flex; flex-direction: column; gap: 7px; }\n.group-title { margin: 0 4px; font: 650 15px/1.2 var(--round); color: var(--ink); display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }\n.group-title small { font: 500 12.5px var(--sans); color: var(--slate); }\n.group-body { background: var(--paper); border-radius: 14px; border: 1px solid var(--line); overflow: hidden; }\n.group-body > * + * { box-shadow: inset 0 1px 0 var(--line); }\n.group-note { margin: 0 4px; font-size: 12.5px; color: var(--slate); }\n.pad { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }\n\n.line { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 14px; min-height: 54px; width: 100%; text-align: left; border: none; background: none; }\nbutton.line:active, label.line:active { background: var(--ground); }\n.line .glyph { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--plum-soft); color: var(--plum); }\n.line .glyph.warn { background: var(--warn-soft); color: var(--warn); }\n.line .glyph.bad { background: var(--bad-soft); color: var(--bad); }\n.line .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }\n.line .text b { font-weight: 600; }\n.line .text span { font-size: 12.5px; color: var(--slate); }\n.line .go { color: var(--slate); opacity: .7; }\n\n/* Interrupteur */\n.switch { flex: none; width: 51px; height: 31px; border-radius: 16px; border: none; padding: 2px; background: #d6d1db; position: relative; transition: background .15s; }\n.switch::after { content: \"\"; display: block; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2); transition: transform .15s; }\n.switch[aria-checked=\"true\"] { background: var(--plum); }\n.switch[aria-checked=\"true\"]::after { transform: translateX(20px); }\n.switch:disabled { opacity: .45; }\n\n/* Chiffres du jour */\n.today { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--paper); border: 1px solid var(--line); border-radius: 14px; }\n.today div { padding: 12px 6px 10px; text-align: center; display: flex; flex-direction: column; gap: 2px; }\n.today div + div { border-left: 1px solid var(--line); }\n.today b { font: 700 26px/1 var(--round); font-variant-numeric: tabular-nums; color: var(--ink); }\n.today b.zero { color: var(--slate); opacity: .55; }\n.today span { font-size: 11.5px; color: var(--slate); }\n\n/* ───────── Boutons ───────── */\n.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: 14.5px; font-weight: 550; text-decoration: none; }\n.btn.primary { background: var(--plum); border-color: var(--plum); color: #fff; font-weight: 650; }\n.btn.primary:active { background: var(--plum-deep); }\n.btn.danger { background: var(--bad); border-color: var(--bad); color: #fff; }\n.btn.ghost { background: none; border-color: transparent; color: var(--plum); padding: 0 8px; }\n.btn.small { min-height: 34px; padding: 0 12px; font-size: 13px; border-radius: 10px; }\n.btn.wide { width: 100%; }\n.btn:disabled { opacity: .45; cursor: not-allowed; }\n@media (prefers-color-scheme: dark) { .btn.primary { color: #1c1222; } }\n\n.chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }\n.chip { min-height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid var(--line); background: var(--paper); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }\n.chip:active, .chip.on { background: var(--plum-soft); border-color: var(--plum-line); color: var(--plum-deep); }\n.chips .count { margin-left: auto; font-size: 12.5px; color: var(--slate); display: inline-flex; align-items: center; gap: 2px; }\n.chips .count .icon { width: 34px; height: 34px; }\n\n/* Barre d'action collée en bas du contenu */\n.actionbar { position: sticky; bottom: 0; margin: 0 -16px; padding: 12px 16px; background: linear-gradient(to top, var(--ground) 75%, transparent); display: flex; flex-direction: column; gap: 8px; z-index: 2; }\n\n/* ───────── Champs ───────── */\n.fields.stack { grid-template-columns: 1fr; }\n.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }\n.field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--slate); font-weight: 500; }\n.field .box { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); min-height: 42px; padding: 0 10px; }\n.field .box:focus-within { border-color: var(--plum); box-shadow: 0 0 0 3px var(--plum-soft); }\n.field input, .field select { border: none; outline: none; background: none; width: 100%; min-height: 40px; font-size: 15px; color: var(--ink); }\n.field .unit { color: var(--slate); font-size: 13.5px; padding-left: 6px; }\n.field textarea, textarea.input { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 14.5px; line-height: 1.45; width: 100%; resize: vertical; background: var(--paper); color: var(--ink); }\n.field textarea:focus, textarea.input:focus { outline: none; border-color: var(--plum); box-shadow: 0 0 0 3px var(--plum-soft); }\n.vars { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12.5px; color: var(--slate); }\n.var { border: 1px dashed var(--plum-line); background: var(--plum-soft); color: var(--plum-deep); border-radius: 8px; padding: 3px 8px; font-size: 12.5px; }\n.tick { display: flex; align-items: center; gap: 10px; font-size: 14px; }\n.tick input, .check-input { width: 20px; height: 20px; accent-color: var(--plum); margin: 0; }\n\n/* ───────── Textes ───────── */\n.lead { margin: 0; color: var(--slate); font-size: 13.5px; }\n.muted { color: var(--slate); margin: 0; font-size: 13px; }\n.note { margin: 0; font-size: 12.5px; color: var(--slate); padding: 0 4px; }\n.hint { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--warn-soft); color: var(--warn); font-size: 13.5px; display: flex; flex-direction: column; gap: 4px; }\n.info { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--plum-soft); color: var(--plum-deep); font-size: 13.5px; }\n.err { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--bad-soft); color: var(--bad); font-size: 13.5px; }\n.empty { padding: 22px 16px; text-align: center; color: var(--slate); font-size: 13.5px; display: flex; flex-direction: column; align-items: center; gap: 10px; }\n\n/* ───────── Listes d'articles / de ventes ───────── */\n.items { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }\n.item, .ship { display: grid; grid-template-columns: 22px 48px 1fr; align-items: center; column-gap: 12px; padding: 8px 12px; min-height: 64px; cursor: pointer; }\n.items > * + * { box-shadow: inset 0 1px 0 var(--line); }\n.item.fresh .it-title, .item.fresh img { opacity: .55; }\n.item img, .item .noimg, .ship img, .ship .noimg { width: 48px; height: 48px; object-fit: cover; border-radius: 10px; background: var(--ground); }\n.it-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }\n.it-title { font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.it-meta { display: flex; gap: 12px; font-size: 12.5px; color: var(--slate); font-variant-numeric: tabular-nums; }\n.it-meta .price { color: var(--ink); font-weight: 600; }\n.it-meta .done { color: var(--ok); }\n.item input, .ship input { width: 22px; height: 22px; margin: 0; accent-color: var(--plum); }\n\n/* ───────── Modèles, carte IA ───────── */\n.tpl { display: flex; flex-direction: column; gap: 3px; text-align: left; border: none; background: none; padding: 11px 14px; width: 100%; }\n.tpl strong { font-weight: 600; font-size: 14px; }\n.tpl span { color: var(--slate); font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }\n.tpl:active { background: var(--plum-soft); }\n.card { background: var(--paper); border: 1px solid var(--plum-line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }\n.card-title { margin: 0; font: 650 16px/1.3 var(--round); }\n.card-text { margin: 0; white-space: pre-wrap; line-height: 1.5; }\n.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13.5px; }\n.kv span { color: var(--slate); }\n.kv b { font-weight: 600; text-align: right; }\n.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }\n\n/* ───────── Envois ───────── */\n.result { display: flex; flex-direction: column; gap: 8px; }\n.btn.big { min-height: 52px; font-size: 15.5px; }\n.order { margin: 0; padding: 12px 14px 12px 34px; font-size: 13.5px; display: flex; flex-direction: column; gap: 4px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; }\n\n/* ───────── Journal ───────── */\n.logs { display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }\n.log { display: grid; grid-template-columns: 8px 1fr; column-gap: 10px; padding: 9px 12px; font-size: 13px; line-height: 1.4; }\n.log + .log { border-top: 1px solid var(--line); }\n.log::before { content: \"\"; width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; background: var(--slate); opacity: .5; }\n.log.ok::before { background: var(--ok); opacity: 1; }\n.log.warn::before { background: #e9b949; opacity: 1; }\n.log.error::before { background: var(--bad); opacity: 1; }\n.log.error { color: var(--bad); }\n.log time { display: block; font-size: 11.5px; color: var(--slate); font-variant-numeric: tabular-nums; }\n.log .msg { overflow-wrap: anywhere; }\n.diag { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 4px 14px; }\n.diag summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; color: var(--slate); font-size: 13.5px; font-weight: 550; list-style: none; }\n.diag summary::-webkit-details-marker { display: none; }\n.diag[open] summary { color: var(--ink); }\n.diag pre { white-space: pre-wrap; word-break: break-all; font: 12px/1.45 ui-monospace, Menlo, monospace; background: var(--ground); padding: 10px; border-radius: 10px; margin: 4px 0 10px; }\n.diag .row { padding-bottom: 12px; }\n\n.toast { position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%); z-index: 2147483647; background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 12px; font-size: 14px; max-width: calc(100vw - 32px); box-shadow: var(--shadow); }\n.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }\n";
 
 /*
  * VintPilot — logique pure (sans navigateur), testable sous Node.
@@ -390,6 +391,77 @@ globalThis.VP.panelCss = ":host { all: initial; }\n* { box-sizing: border-box; f
   root.VP.core = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
+
+/*
+ * VintPilot — identité visuelle partagée : logo (un cintre dont le crochet est une flèche
+ * qui tourne : les annonces qui se remettent en ligne toutes seules) et icônes au trait.
+ * Expose globalThis.VP.brand. Aucun émoji dans l'interface : ces icônes les remplacent.
+ */
+(function (root) {
+  root.VP = root.VP || {};
+
+  // Pictogramme du logo, dessiné sur une grille de 32
+  const MARK = '<path d="M16 13.4v-2.1A3.3 3.3 0 1 0 12.7 8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>'
+    + '<path d="M10.6 6.9l2.1 2.4 2.2-2.3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<path d="M16 13.4L4.6 21.4c-1.1.8-.6 2.5.8 2.5h21.2c1.4 0 1.9-1.7.8-2.5L16 13.4z" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/>';
+
+  /** Logo complet : pastille mûre et cintre blanc (pour les icônes et l'en-tête) */
+  function logo(size = 32, { bg = "#5A2D7A", fg = "#FFFFFF" } = {}) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true">`
+      + `<rect width="32" height="32" rx="9" fill="${bg}"/>`
+      + `<g color="${fg}" transform="translate(3.2 4) scale(.8)">${MARK}</g></svg>`;
+  }
+  /** Pictogramme seul, couleur du texte (pour le bouton flottant) */
+  function mark(size = 26) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true">${MARK}</svg>`;
+  }
+
+  // Icônes 24×24 au trait (stroke = currentColor)
+  const P = {
+    home: '<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>',
+    tag: '<path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1.4 1.4 0 0 1 0 2l-6.6 6.6a1.4 1.4 0 0 1-2 0z"/><circle cx="8.2" cy="8.2" r="1.4"/>',
+    people: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M15.5 5.6a3.1 3.1 0 0 1 0 5.8M17.3 14.8c1.7.6 2.9 2.2 3.2 4.7"/>',
+    box: '<path d="M3.8 7.6 12 3.5l8.2 4.1v8.8L12 20.5l-8.2-4.1z"/><path d="M3.8 7.6 12 11.7l8.2-4.1M12 11.7v8.8M7.9 5.5l8.2 4.1"/>',
+    list: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.8" cy="6.5" r=".6"/><circle cx="4.8" cy="12" r=".6"/><circle cx="4.8" cy="17.5" r=".6"/>',
+    chart: '<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
+    gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    chevron: '<path d="M9.5 6 15.5 12l-6 6"/>',
+    play: '<path d="M8 5.5v13l10-6.5z"/>',
+    stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/>',
+    refresh: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>',
+    printer: '<path d="M7 9V3.8h10V9"/><rect x="3.5" y="9" width="17" height="7.5" rx="1.5"/><path d="M7 14h10v6.2H7z"/>',
+    share: '<path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M6.5 11H5a1 1 0 0 0-1 1v7.5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V12a1 1 0 0 0-1-1h-1.5"/>',
+    doc: '<path d="M6 3.5h8l4.5 4.5v12.5H6z"/><path d="M14 3.5V8h4.5M9 13h6M9 16.5h6"/>',
+    copy: '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="1.5"/><path d="M15.5 8.5V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v9.5a1 1 0 0 0 1 1h3.5"/>',
+    wand: '<path d="M4 20 15 9"/><path d="M15 9l2-2"/><path d="M18 3.5v3M16.5 5h3M8 3.5v2M7 4.5h2M19.5 11.5v2M18.5 12.5h2"/>',
+    heart: '<path d="M12 19.5s-7.5-4.5-7.5-9.6A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.3c0 5.1-7.5 9.6-7.5 9.6z"/>',
+    offer: '<path d="M4 12.5 11.5 5H19v7.5L11.5 20z"/><path d="M9.5 12.5l5-5"/>',
+    chat: '<path d="M4.5 5.5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.5 3.5v-3.5h-1a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/>',
+    gift: '<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M3 9h18M12 9v11M12 9c-1.5-3-5-4-5-1.5S12 9 12 9zM12 9c1.5-3 5-4 5-1.5S12 9 12 9z"/>',
+    insert: '<path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 19.5h14"/>',
+    alert: '<path d="M12 4.5 21 19.5H3z"/><path d="M12 10v4M12 16.8v.2"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    wrench: '<path d="M14.5 4a5 5 0 0 0-4.8 6.4L4 16.1V20h3.9l5.7-5.7A5 5 0 0 0 20 9.5l-3 3-3.5-1-1-3.5 3-3a5 5 0 0 0-1-.5z"/>',
+  };
+  function icon(name, size = 20) {
+    const fill = name === "play" || name === "stop" ? "currentColor" : "none";
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ""}</svg>`;
+  }
+  /** Même chose en élément DOM (pour les pages qui construisent leur interface en JS) */
+  function iconEl(name, size) {
+    const t = document.createElement("template");
+    t.innerHTML = icon(name, size);
+    return t.content.firstChild;
+  }
+  function logoEl(size, opts) {
+    const t = document.createElement("template");
+    t.innerHTML = logo(size, opts);
+    return t.content.firstChild;
+  }
+
+  root.VP.brand = { logo, mark, icon, iconEl, logoEl, names: Object.keys(P) };
+})(globalThis);
 
 /* VintPilot — stockage chrome.storage.local (réglages, statistiques, journal, ventes, déjà-traités) */
 (function (root) {
@@ -2126,10 +2198,15 @@ Règles :
   root.VP.jobs = { state, onChange, stop, republish, processFavorites, processOffers, processAiReplies, processPostSale, syncSales, items: safeItems };
 })(globalThis);
 
-/* VintPilot — panneau intégré à Vinted (Shadow DOM, isolé du CSS du site) */
+/* VintPilot — panneau intégré à Vinted (Shadow DOM, isolé du CSS du site)
+ *
+ * Organisation : 5 onglets en bas (Accueil, Annonces, Acheteurs, Envois, Journal).
+ * Annonces et Acheteurs ont des sous-parties (contrôle segmenté).
+ * L'accueil montre ce qui tourne tout seul, ce qui attend, et l'activité récente.
+ */
 (function (root) {
   if (window.top !== window || document.getElementById("vintpilot-host")) return;
-  const { core, store, jobs, api, ai } = root.VP;
+  const { core, store, jobs, api, ai, brand } = root.VP;
 
   const host = document.createElement("div");
   host.id = "vintpilot-host";
@@ -2145,6 +2222,7 @@ Règles :
     shadow.appendChild(css);
   }
 
+  /* ───────── Construction du DOM ───────── */
   const el = (tag, attrs = {}, ...kids) => {
     const n = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -2153,170 +2231,338 @@ Règles :
       else if (v === true) n.setAttribute(k, "");
       else if (v !== false && v != null) n.setAttribute(k, v);
     }
-    for (const k of kids.flat()) if (k != null) n.append(k.nodeType ? k : document.createTextNode(String(k)));
+    add(n, kids);
     return n;
   };
+  /** append() qui aplatit les listes et ignore null/false */
+  function add(parent, ...kids) {
+    for (const k of kids.flat(3)) if (k != null && k !== false) parent.append(k.nodeType ? k : document.createTextNode(String(k)));
+    return parent;
+  }
+  const ico = (name, size = 20) => brand.iconEl(name, size);
+  const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
 
-  const fab = el("button", { class: "fab", title: "VintPilot", onclick: () => toggle() }, "⚡");
-  const panel = el("div", { class: "panel hidden" });
+  /* ───────── Bouton flottant : cintre + anneau de progression + pastille ───────── */
+  const R = 31, C = 2 * Math.PI * R;
+  const ring = el("span", {});
+  ring.innerHTML = `<svg class="ring" viewBox="0 0 68 68" aria-hidden="true"><circle class="track" cx="34" cy="34" r="${R}"/><circle class="done" cx="34" cy="34" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>`;
+  const markEl = el("span", {});
+  markEl.innerHTML = brand.mark(28);
+  const badge = el("span", { class: "badge", hidden: true });
+  const fab = el("button", { class: "fab", "aria-label": "Ouvrir VintPilot", "aria-expanded": "false", onclick: () => toggle() },
+    ring.firstChild, markEl.firstChild, badge);
+  const panel = el("section", { class: "panel hidden", role: "dialog", "aria-label": "VintPilot" });
   shadow.append(fab, panel);
 
+  function updateFab() {
+    const run = jobs.state.running;
+    const { done = 0, total = 0 } = jobs.state.progress || {};
+    fab.classList.toggle("busy", !!run);
+    const frac = run ? (total ? Math.max(.04, done / total) : .08) : 0;
+    fab.querySelector(".done").style.strokeDashoffset = String(C * (1 - frac));
+    fab.setAttribute("aria-label", run ? `VintPilot : ${run}, ${done} sur ${total}` : "Ouvrir VintPilot");
+  }
+  async function updateBadge() {
+    try {
+      const n = (await root.VP.labels.pendingShipments()).filter((s) => !s.labelPrintedAt).length;
+      badge.hidden = !n;
+      badge.textContent = String(n);
+      badge.title = `${plural(n, "bordereau", "bordereaux")} à imprimer`;
+    } catch (_) {}
+  }
+
+  /* ───────── Navigation ───────── */
   const TABS = [
-    ["republish", "🔄 Republier"],
-    ["favorites", "💙 Favoris"],
-    ["offers", "💸 Offres"],
-    ["replies", "💬 Messages"],
-    ["listing", "📝 Annonce"],
-    ["shipping", "📦 Envois"],
-    ["journal", "📋 Journal"],
+    ["home", "Accueil", "home"],
+    ["listings", "Annonces", "tag"],
+    ["buyers", "Acheteurs", "people"],
+    ["shipping", "Envois", "box"],
+    ["journal", "Journal", "list"],
   ];
-  let tab = "republish";
+  const SUBS = {
+    listings: [["republish", "Republier"], ["draft", "Rédiger"]],
+    buyers: [["favorites", "Favoris"], ["offers", "Offres"], ["messages", "Messages"]],
+  };
+  let tab = "home";
+  const sub = { listings: "republish", buyers: "favorites" };
+  /** Aller à un onglet (et éventuellement à une sous-partie) */
+  function go(t, s) {
+    tab = t;
+    if (s) sub[t] = s;
+    render();
+    const b = panel.querySelector(".body");
+    if (b) b.scrollTop = 0;
+  }
 
   function toggle(force) {
     const show = force !== undefined ? force : panel.classList.contains("hidden");
     panel.classList.toggle("hidden", !show);
-    if (show) render();
+    fab.setAttribute("aria-expanded", String(show));
+    if (show) render().then(() => { const h = panel.querySelector(".titles strong"); if (h) h.focus({ preventScroll: true }); });
   }
+  panel.addEventListener("keydown", (e) => { if (e.key === "Escape") { toggle(false); fab.focus(); } });
 
+  /* ───────── Rendu ───────── */
+  let renderId = 0;
   async function render() {
-    const status = jobs.state.running
-      ? el("div", { class: "status running" },
-          `⏳ ${jobs.state.running} — ${jobs.state.progress.done}/${jobs.state.progress.total}`,
-          el("button", { class: "btn small danger", onclick: () => jobs.stop() }, "Arrêter"))
-      : el("div", { class: "status" }, "✅ Prêt");
+    const id = ++renderId;
+    const running = jobs.state.running;
+    const { done = 0, total = 0 } = jobs.state.progress || {};
+    const body = el("main", { class: "body" });
+    const head = el("header", { class: "head" },
+      el("span", { class: "mark" }, brand.logoEl(38)),
+      el("div", { class: "titles" },
+        el("strong", { tabindex: "-1" }, "VintPilot"),
+        el("span", { class: "state" + (running ? " busy" : "") }, running ? `${running} : ${done} sur ${total}` : "Prêt")),
+      iconButton("chart", "Tableau de bord", () => chrome.runtime.sendMessage({ type: "vp:openDashboard" })),
+      iconButton("gear", "Réglages", () => chrome.runtime.sendMessage({ type: "vp:openOptions" })),
+      iconButton("close", "Fermer", () => toggle(false)));
+    const runbar = running ? el("div", { class: "runbar" },
+      el("span", { class: "what" }, `${running} en cours`),
+      el("button", { class: "btn small danger", onclick: () => jobs.stop() }, ico("stop", 14), "Arrêter"),
+      el("div", { class: "bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(total || 1), "aria-valuenow": String(done) },
+        el("i", { style: `width:${total ? Math.round((done / total) * 100) : 5}%` }))) : null;
+    const tabbar = el("nav", { class: "tabbar", "aria-label": "Sections" }, TABS.map(([t, label, icon]) =>
+      el("button", { class: "tab" + (t === tab ? " active" : ""), "aria-current": t === tab ? "page" : false, onclick: () => go(t) },
+        ico(icon, 22), el("span", {}, label))));
 
-    const body = el("div", { class: "body" });
-    panel.replaceChildren(
-      el("div", { class: "head" },
-        el("strong", {}, "⚡ VintPilot"),
-        el("span", { class: "head-actions" },
-          el("button", { class: "icon", title: "Tableau de bord", onclick: () => chrome.runtime.sendMessage({ type: "vp:openDashboard" }) }, "📊"),
-          el("button", { class: "icon", title: "Options", onclick: () => chrome.runtime.sendMessage({ type: "vp:openOptions" }) }, "⚙"),
-          el("button", { class: "icon", title: "Fermer", onclick: () => toggle(false) }, "✕"))),
-      el("nav", { class: "tabs" }, TABS.map(([id, label]) =>
-        el("button", { class: id === tab ? "tab active" : "tab", onclick: () => { tab = id; render(); } }, label))),
-      status,
-      body,
-    );
-    const views = { republish: viewRepublish, favorites: viewFavorites, offers: viewOffers, replies: viewReplies, listing: viewListing, shipping: viewShipping, journal: viewJournal };
+    const views = { home: viewHome, listings: viewListings, buyers: viewBuyers, shipping: viewShipping, journal: viewJournal };
     try {
       await views[tab](body);
     } catch (e) {
       body.replaceChildren(el("p", { class: "err" }, e.message));
     }
+    if (id !== renderId) return; // un rendu plus récent est passé entre-temps
+    panel.replaceChildren(...[head, runbar, body, tabbar].filter(Boolean));
+    updateFab();
   }
 
-  /* ───────── Republier ───────── */
+  function subNav(t) {
+    return el("div", { class: "seg", role: "tablist" }, SUBS[t].map(([s, label]) =>
+      el("button", { class: "seg-btn" + (sub[t] === s ? " active" : ""), role: "tab", "aria-selected": String(sub[t] === s), onclick: () => go(t, s) }, label)));
+  }
+
+  /* ───────── Accueil ───────── */
+  async function viewHome(body) {
+    const [s, q, logs, hasKey, pending] = await Promise.all([
+      store.getSettings(), store.today(), store.get("logs", []), store.get("aiKey", "").then(Boolean),
+      root.VP.labels.pendingShipments().catch(() => []),
+    ]);
+    const toPrint = pending.filter((p) => !p.labelPrintedAt).length;
+    const startOfDay = new Date().setHours(0, 0, 0, 0);
+    const errorsToday = logs.filter((l) => l.level === "error" && l.t >= startOfDay).length;
+
+    const autoRow = (icon, title, detail, on, save, onOpen, disabled) => el("div", { class: "line" },
+      el("span", { class: "glyph" }, ico(icon)),
+      el("button", { class: "text", style: "border:none;background:none;padding:0;text-align:left", onclick: onOpen },
+        el("b", {}, title), el("span", {}, detail)),
+      switchEl(title, on, save, disabled));
+
+    const todo = [
+      toPrint ? todoRow("printer", plural(toPrint, "bordereau à imprimer", "bordereaux à imprimer"), "Les réunir dans un seul PDF", () => go("shipping")) : null,
+      errorsToday ? todoRow("alert", plural(errorsToday, "erreur aujourd'hui", "erreurs aujourd'hui"), "Voir ce qui a bloqué", () => go("journal"), "bad") : null,
+    ].filter(Boolean);
+
+    add(body,
+      group("Aujourd'hui", null, el("div", { "data-live": "today" }, todayGrid(q))),
+      group("Automatique", null, el("div", { class: "group-body" },
+        autoRow("heart", "Favoris", `Un message à chaque nouveau favori, toutes les ${s.favorites.pollMinutes} min`, s.favorites.enabled,
+          (v) => store.saveSettings({ favorites: { enabled: v } }).then(syncAlarm), () => go("buyers", "favorites")),
+        autoRow("offer", "Offres", `Accepte dès ${s.offers.autoAcceptPct} %, contre-offre à ${s.offers.counterPct} %`, s.offers.enabled,
+          (v) => store.saveSettings({ offers: { enabled: v } }).then(syncAlarm), () => go("buyers", "offers")),
+        autoRow("chat", "Réponses IA", hasKey ? "Répond seule aux questions simples" : "Ajoute ta clé Claude dans les réglages", s.ai.autoReply,
+          (v) => store.saveSettings({ ai: { autoReply: v } }).then(syncAlarm), () => go("buyers", "messages"), !hasKey),
+        autoRow("gift", "Après la vente", "Merci, puis demande d'avis", s.postSale.enabled,
+          (v) => store.saveSettings({ postSale: { enabled: v, since: v ? Date.now() : s.postSale.since } }).then(() => { if (v) flash("Activé pour les prochaines ventes"); }),
+          () => go("buyers", "messages"))),
+        "Les automatismes tournent tant qu'un onglet Vinted reste ouvert."),
+      todo.length ? group("À faire", null, el("div", { class: "group-body" }, todo)) : null,
+      group("Activité récente", el("button", { class: "btn ghost small", onclick: () => go("journal") }, "Tout voir"),
+        el("div", { "data-live": "activity" }, activity(logs))),
+    );
+  }
+  function todayGrid(q) {
+    const num = (v) => el("b", { class: v ? "" : "zero" }, String(v || 0));
+    return el("div", { class: "today" },
+      el("div", {}, num(q.republish), el("span", {}, "republiées")),
+      el("div", {}, num(q.favMessage), el("span", {}, "messages")),
+      el("div", {}, num(q.offer), el("span", {}, "offres")),
+      el("div", {}, num(q.aiReply), el("span", {}, "réponses IA")));
+  }
+  const activity = (logs) => logs.length ? logList(logs.slice(0, 4)) : el("div", { class: "empty" }, "Rien pour l'instant. Lance une action depuis Annonces ou Acheteurs.");
+  function todoRow(icon, title, detail, onClick, tone = "warn") {
+    return el("button", { class: "line", onclick: onClick },
+      el("span", { class: "glyph " + tone }, ico(icon)),
+      el("span", { class: "text" }, el("b", {}, title), el("span", {}, detail)),
+      el("span", { class: "go" }, ico("chevron", 18)));
+  }
+
+  /* ───────── Annonces ───────── */
+  async function viewListings(body) {
+    body.append(subNav("listings"));
+    return sub.listings === "draft" ? viewDraft(body) : viewRepublish(body);
+  }
+
   let selected = new Set();
   async function viewRepublish(body) {
     const s = await store.getSettings();
-    body.append(el("p", { class: "muted" }, "Chargement du dressing…"));
+    const loading = el("p", { class: "muted" }, "Chargement du dressing…");
+    body.append(loading);
     const items = await jobs.items();
+    loading.remove();
     const minDays = s.republish.minDaysOnline;
-    const list = el("div", { class: "items" });
-    const counter = el("span", { class: "muted" });
-    const refreshCounter = () => (counter.textContent = `${selected.size} sélectionné(s)`);
-
-    for (const it of items) {
-      const age = core.daysSince(it.createdAt);
-      const cb = el("input", { type: "checkbox", checked: selected.has(it.id), onchange: (e) => {
-        e.target.checked ? selected.add(it.id) : selected.delete(it.id);
-        refreshCounter();
-      } });
-      list.append(el("label", { class: "item" + (age < minDays ? " fresh" : "") }, cb,
-        it.thumb ? el("img", { src: it.thumb, alt: "" }) : el("span", { class: "noimg" }),
-        el("span", { class: "it-title" }, it.title),
-        el("span", { class: "it-meta" }, `${it.price} € · ❤ ${it.favourites} · 👁 ${it.views}` + (isFinite(age) ? ` · ${Math.floor(age)} j` : ""))));
-    }
-    refreshCounter();
-
-    const selectOld = () => {
-      selected = new Set(items.filter((i) => core.daysSince(i.createdAt) >= minDays).map((i) => i.id));
-      render();
+    const launch = el("button", { class: "btn primary wide", onclick: () => {
+      const chosen = items.filter((i) => selected.has(i.id));
+      if (!chosen.length) return flash("Coche au moins une annonce");
+      if (!confirm(`Republier ${plural(chosen.length, "annonce", "annonces")} ? Chaque annonce est recréée avec ses photos, puis l'ancienne est ${s.republish.deleteOld ? "supprimée" : "gardée"}.`)) return;
+      selected.clear();
+      jobs.republish(chosen).catch((e) => store.log("error", e.message));
+      go("journal");
+    } });
+    const count = el("span", {});
+    const refresh = () => {
+      const n = selected.size;
+      count.textContent = `${n} sur ${items.length}`;
+      launch.replaceChildren(ico("refresh", 18), n ? `Republier ${plural(n, "annonce", "annonces")}` : "Republier");
+      launch.disabled = !n || !!jobs.state.running;
     };
-    body.replaceChildren(
-      el("p", { class: "muted" }, `${items.length} annonces en ligne`),
+
+    const list = el("div", { class: "items" }, items.map((it) => {
+      const age = core.daysSince(it.createdAt);
+      return el("label", { class: "item" + (age < minDays ? " fresh" : "") },
+        el("input", { type: "checkbox", checked: selected.has(it.id), "aria-label": it.title, onchange: (e) => { e.target.checked ? selected.add(it.id) : selected.delete(it.id); refresh(); } }),
+        it.thumb ? el("img", { src: it.thumb, alt: "", loading: "lazy" }) : el("span", { class: "noimg" }),
+        el("span", { class: "it-text" },
+          el("span", { class: "it-title" }, it.title),
+          el("span", { class: "it-meta" },
+            el("span", { class: "price" }, `${it.price} €`),
+            el("span", {}, plural(it.favourites || 0, "favori", "favoris")),
+            el("span", {}, plural(it.views || 0, "vue", "vues")),
+            isFinite(age) ? el("span", {}, `${Math.floor(age)} j`) : null)));
+    }));
+    refresh();
+
+    add(body,
+      el("p", { class: "lead" }, "Remets tes annonces en tête des résultats : chaque annonce est recréée avec ses photos."),
+      el("div", { class: "chips" },
+        el("button", { class: "chip", onclick: () => { selected = new Set(items.map((i) => i.id)); render(); } }, "Toutes"),
+        el("button", { class: "chip", title: `En ligne depuis ${minDays} jours ou plus`, onclick: () => { selected = new Set(items.filter((i) => core.daysSince(i.createdAt) >= minDays).map((i) => i.id)); render(); } }, `Plus de ${minDays} j`),
+        el("button", { class: "chip", onclick: () => { selected.clear(); render(); } }, "Aucune"),
+        el("span", { class: "count" }, count,
+          iconButton("refresh", "Recharger le dressing", async () => { await jobs.items(true); render(); }))),
+      items.length ? list : el("div", { class: "empty" }, "Aucune annonce en ligne."),
+      group("Réglages", null, el("div", { class: "group-body" },
+        el("div", { class: "pad" }, el("div", { class: "fields" },
+          numberField("Changer le prix de", s.republish.priceChangePct, "%", (v) => store.saveSettings({ republish: { priceChangePct: v } }), -50, 50),
+          numberField("Annonces anciennes dès", s.republish.minDaysOnline, "jours", (v) => store.saveSettings({ republish: { minDaysOnline: v } }).then(render), 0, 365))),
+        switchLine("Supprimer l'ancienne annonce", "Sinon elle reste en ligne en double", s.republish.deleteOld, (v) => store.saveSettings({ republish: { deleteOld: v } }))),
+        "Un prix négatif baisse le prix à chaque republication (ex. −5 %)."),
+      el("div", { class: "actionbar" }, launch),
+    );
+  }
+
+  let draft = null;
+  let notesValue = "";
+  async function viewDraft(body) {
+    const [s, hasKey] = await Promise.all([store.getSettings(), store.get("aiKey", "").then(Boolean)]);
+    const notes = el("textarea", { class: "input", rows: 4, placeholder: "Ex. : écharpe Burberry vintage, 100 % laine d'agneau, 30 × 160 cm, petite tache au bout, achetée 40 €", oninput: (e) => (notesValue = e.target.value) }, notesValue);
+    const usePhotos = el("input", { type: "checkbox", checked: true, class: "check-input" });
+    const btn = el("button", { class: "btn primary wide", disabled: !hasKey, onclick: async () => {
+      btn.disabled = true;
+      btn.replaceChildren(ico("wand", 18), "Rédaction en cours…");
+      try {
+        const images = usePhotos.checked ? await ai.collectPagePhotos(4) : [];
+        draft = await ai.draftListing({ notes: notes.value, images });
+        draft.photoCount = images.length;
+      } catch (e) {
+        draft = { error: e.message };
+      }
+      render();
+    } }, ico("wand", 18), "Générer avec l'IA");
+
+    add(body,
+      el("p", { class: "lead" }, "Ajoute tes photos dans le formulaire « Vendre » de Vinted, écris quelques notes : l'IA propose le titre, la description et un prix."),
+      hasKey ? null : el("p", { class: "info" }, "Pour utiliser l'IA, ajoute ta clé Claude dans les réglages."),
+      el("label", { class: "field" }, "Tes notes : marque, taille, état, défauts, mesures", notes),
+      el("label", { class: "tick" }, usePhotos, "Utiliser les photos affichées sur la page"),
+      btn,
+      draft ? draftCard(draft) : null,
+      group("Blocs à ajouter", null, el("div", { class: "group-body" },
+        s.listingTemplates.map((t) => el("button", { class: "tpl", onclick: () => appendDescription(t.body) }, el("strong", {}, t.name), el("span", {}, t.body)))),
+        "Ajoute le bloc à la fin de la description. Modifiables dans les réglages."),
+    );
+  }
+
+  function draftCard(d) {
+    if (d.error) return el("p", { class: "err" }, d.error);
+    const pairs = [["Prix conseillé", d.suggested_price ? `${d.suggested_price} €` : ""], ["Marque", d.brand], ["Catégorie", d.category], ["Taille", d.size], ["État", d.condition]].filter(([, v]) => v);
+    return el("div", { class: "card" },
+      el("p", { class: "card-title" }, d.title),
+      el("p", { class: "card-text" }, d.description),
+      pairs.length ? el("div", { class: "kv" }, pairs.map(([k, v]) => [el("span", {}, k), el("b", {}, v)])) : null,
+      d.tips ? el("p", { class: "info" }, d.tips) : null,
+      d.photoCount === 0 ? el("p", { class: "muted" }, "Rédigé sans photo : vérifie bien les infos.") : null,
       el("div", { class: "row" },
-        el("button", { class: "btn small", onclick: () => { selected = new Set(items.map((i) => i.id)); render(); } }, "Tout"),
-        el("button", { class: "btn small", onclick: selectOld }, `+ de ${minDays} j`),
-        el("button", { class: "btn small", onclick: () => { selected.clear(); render(); } }, "Aucun"),
-        el("button", { class: "btn small", onclick: async () => { await jobs.items(true); render(); } }, "↻"),
-        counter),
-      list,
-      settingsRow([
-        numberField("Variation de prix (%)", s.republish.priceChangePct, (v) => store.saveSettings({ republish: { priceChangePct: v } }), -50, 50),
-        numberField("Âge min. (jours)", s.republish.minDaysOnline, (v) => store.saveSettings({ republish: { minDaysOnline: v } }), 0, 365),
-        checkField("Supprimer l'ancienne", s.republish.deleteOld, (v) => store.saveSettings({ republish: { deleteOld: v } })),
-      ]),
-      el("button", { class: "btn primary", disabled: !!jobs.state.running, onclick: () => {
-        const chosen = items.filter((i) => selected.has(i.id));
-        if (!chosen.length) return alert("Sélectionne au moins une annonce.");
-        if (!confirm(`Republier ${chosen.length} annonce(s) ? Chaque annonce est recréée avec ses photos puis l'ancienne est ${s.republish.deleteOld ? "supprimée" : "conservée"}.`)) return;
-        selected.clear();
-        jobs.republish(chosen).catch((e) => store.log("error", e.message));
-        tab = "journal";
-        render();
-      } }, "🚀 Lancer la republication"),
-    );
+        el("button", { class: "btn primary small", onclick: () => fillListingForm(d) }, ico("insert", 16), "Remplir le formulaire"),
+        el("button", { class: "btn small", onclick: () => copy(`${d.title}\n\n${d.description}`) }, ico("copy", 16), "Copier"),
+        el("button", { class: "btn ghost small", onclick: () => { draft = null; render(); } }, "Effacer")));
   }
 
-  /* ───────── Favoris ───────── */
+  /* ───────── Acheteurs ───────── */
+  async function viewBuyers(body) {
+    body.append(subNav("buyers"));
+    if (sub.buyers === "offers") return viewOffers(body);
+    if (sub.buyers === "messages") return viewMessages(body);
+    return viewFavorites(body);
+  }
+
   async function viewFavorites(body) {
-    const s = await store.getSettings();
-    const q = await store.today();
-    const tpl = el("textarea", { rows: 5 }, s.favorites.template);
-    body.append(
-      el("p", { class: "muted" }, "Envoie automatiquement un message (et en option une offre) aux personnes qui ajoutent un de tes articles en favori. Variables : {username} {title} {price}."),
-      checkField("Activer l'envoi automatique", s.favorites.enabled, (v) => store.saveSettings({ favorites: { enabled: v } }).then(syncAlarm)),
-      el("label", { class: "field" }, "Message", tpl),
-      el("button", { class: "btn small", onclick: async () => { await store.saveSettings({ favorites: { template: tpl.value } }); flash("Modèle enregistré"); } }, "Enregistrer le message"),
-      settingsRow([
-        numberField("Vérifier toutes les (min)", s.favorites.pollMinutes, (v) => store.saveSettings({ favorites: { pollMinutes: v } }).then(syncAlarm), 5, 120),
-        checkField("Envoyer une offre", s.favorites.sendOffer, (v) => store.saveSettings({ favorites: { sendOffer: v } })),
-        numberField("Remise (%)", s.favorites.offerDiscountPct, (v) => store.saveSettings({ favorites: { offerDiscountPct: v } }), 1, 80),
-      ]),
-      el("p", { class: "muted" }, `Aujourd'hui : ${q.favMessage} message(s) · ${q.offer} offre(s) envoyée(s)`),
-      el("button", { class: "btn primary", disabled: !!jobs.state.running, onclick: () => {
-        jobs.processFavorites({ manual: true });
-        tab = "journal";
-        render();
-      } }, "▶ Traiter les favoris maintenant"),
+    const [s, q] = await Promise.all([store.getSettings(), store.today()]);
+    const tpl = el("textarea", { class: "input", rows: 5, "aria-label": "Message envoyé" }, s.favorites.template);
+    add(body,
+      el("p", { class: "lead" }, "Écris à chaque personne qui ajoute un de tes articles en favori, avec une offre si tu veux."),
+      group(null, null, el("div", { class: "group-body" },
+        switchLine("Écrire automatiquement", `Vérifie tes notifications toutes les ${s.favorites.pollMinutes} min`, s.favorites.enabled, (v) => store.saveSettings({ favorites: { enabled: v } }).then(syncAlarm)),
+        switchLine("Joindre une offre", `−${s.favorites.offerDiscountPct} % sur le prix affiché`, s.favorites.sendOffer, (v) => store.saveSettings({ favorites: { sendOffer: v } })),
+        el("div", { class: "pad" }, el("div", { class: "fields" },
+          numberField("Vérifier toutes les", s.favorites.pollMinutes, "min", (v) => store.saveSettings({ favorites: { pollMinutes: v } }).then(syncAlarm), 5, 120),
+          numberField("Remise de l'offre", s.favorites.offerDiscountPct, "%", (v) => store.saveSettings({ favorites: { offerDiscountPct: v } }), 1, 80))))),
+      group("Message", null, el("div", { class: "group-body" }, el("div", { class: "pad" },
+        tpl,
+        varChips(tpl),
+        el("button", { class: "btn small", onclick: async () => { await store.saveSettings({ favorites: { template: tpl.value } }); flash("Message enregistré"); } }, "Enregistrer le message")))),
+      el("p", { class: "note" }, `Aujourd'hui : ${plural(q.favMessage, "message envoyé", "messages envoyés")}, ${plural(q.offer, "offre", "offres")}. VintPilot lit tes favoris dans les notifications de Vinted : ouvre la cloche de temps en temps pour qu'il les voie.`),
+      el("div", { class: "actionbar" },
+        el("button", { class: "btn primary wide", disabled: !!jobs.state.running, onclick: () => { jobs.processFavorites({ manual: true }); go("journal"); } }, ico("play", 16), "Traiter les favoris maintenant")),
     );
   }
 
-  /* ───────── Offres ───────── */
   async function viewOffers(body) {
     const s = await store.getSettings();
     const o = s.offers;
-    const example = core.decideOffer(20, 15, o);
-    body.append(
-      el("p", { class: "muted" }, "Répond automatiquement aux offres reçues selon tes règles (en % du prix affiché)."),
-      checkField("Activer les réponses automatiques", o.enabled, (v) => store.saveSettings({ offers: { enabled: v } }).then(syncAlarm)),
-      settingsRow([
-        numberField("Accepter dès (%)", o.autoAcceptPct, (v) => store.saveSettings({ offers: { autoAcceptPct: v } }).then(render), 1, 100),
-        numberField("Contre-offre à (%)", o.counterPct, (v) => store.saveSettings({ offers: { counterPct: v } }).then(render), 1, 100),
-        numberField("Refuser sous (%)", o.minAcceptPct, (v) => store.saveSettings({ offers: { minAcceptPct: v } }).then(render), 0, 100),
-      ]),
-      el("p", { class: "hint" }, `Exemple : article à 20 €, offre à 15 € → ${({ accept: "acceptée", counter: `contre-offre à ${example.price} €`, decline: "refusée", ignore: "ignorée" })[example.action]}`),
-      el("button", { class: "btn primary", disabled: !!jobs.state.running, onclick: () => {
-        jobs.processOffers({ manual: true });
-        tab = "journal";
-        render();
-      } }, "▶ Traiter les offres maintenant"),
+    const ex = core.decideOffer(20, 15, o);
+    const outcome = ({ accept: "acceptée", counter: `contre-offre à ${ex.price} €`, decline: "refusée", ignore: "ignorée" })[ex.action];
+    add(body,
+      el("p", { class: "lead" }, "Réponds aux offres reçues selon tes règles, en pourcentage du prix affiché."),
+      group(null, null, el("div", { class: "group-body" },
+        switchLine("Répondre automatiquement", "Accepter, contre-proposer ou refuser", o.enabled, (v) => store.saveSettings({ offers: { enabled: v } }).then(syncAlarm)),
+        el("div", { class: "pad" }, el("div", { class: "fields" },
+          numberField("Accepter dès", o.autoAcceptPct, "%", (v) => store.saveSettings({ offers: { autoAcceptPct: v } }).then(render), 1, 100),
+          numberField("Contre-offre à", o.counterPct, "%", (v) => store.saveSettings({ offers: { counterPct: v } }).then(render), 1, 100),
+          numberField("Refuser sous", o.minAcceptPct, "%", (v) => store.saveSettings({ offers: { minAcceptPct: v } }).then(render), 0, 100))))),
+      el("p", { class: "info" }, `Exemple : article à 20 €, offre à 15 € : ${outcome}.`),
+      el("div", { class: "actionbar" },
+        el("button", { class: "btn primary wide", disabled: !!jobs.state.running, onclick: () => { jobs.processOffers({ manual: true }); go("journal"); } }, ico("play", 16), "Traiter les offres maintenant")),
     );
   }
 
-  /* ───────── Messages : assistant IA, après-vente, réponses rapides ───────── */
-  let suggestion = null; // { convId, text, reason }
-  async function viewReplies(body) {
+  let suggestion = null; // { convId, text, reason, error }
+  async function viewMessages(body) {
     const [s, hasKey] = await Promise.all([store.getSettings(), store.get("aiKey", "").then(Boolean)]);
     const convId = (location.pathname.match(/\/inbox\/(\d+)/) || [])[1];
-    const out = el("div", {});
-    if (suggestion && suggestion.convId === convId) out.append(suggestionCard(suggestion));
-
-    const suggestBtn = el("button", { class: "btn primary", disabled: !hasKey || !convId, onclick: async () => {
+    const suggestBtn = el("button", { class: "btn primary wide", disabled: !hasKey || !convId, onclick: async () => {
       suggestBtn.disabled = true;
-      suggestBtn.textContent = "✨ L'IA réfléchit…";
+      suggestBtn.replaceChildren(ico("wand", 18), "L'IA lit la conversation…");
       try {
         const conv = await api.getConversation(convId);
         const item = (conv.itemId && (await api.itemDetails(conv.itemId).catch(() => null))) || { title: conv.itemTitle, price: conv.itemPrice };
@@ -2327,81 +2573,55 @@ Règles :
         suggestion = { convId, text: "", reason: e.message, error: true };
       }
       render();
-    } }, "✨ Suggérer une réponse (IA)");
+    } }, ico("wand", 18), "Suggérer une réponse");
 
     add(body,
-      el("h4", {}, "🤖 Assistant IA"),
-      hasKey ? null : el("p", { class: "hint" }, "Ajoute ta clé API Claude dans ⚙ Options pour activer l'assistant."),
-      el("p", { class: "muted" }, convId ? "L'IA lit la conversation ouverte et prépare une réponse que tu peux relire avant d'envoyer." : "Ouvre une conversation dans ta messagerie Vinted pour demander une suggestion."),
-      suggestBtn,
-      out,
-      checkField("Répondre seul aux messages non lus (IA)", s.ai.autoReply, (v) => store.saveSettings({ ai: { autoReply: v } }).then(syncAlarm)),
-      el("p", { class: "muted" }, "Quand l'IA ne doit pas répondre seule (litige, colis, question qu'elle ne sait pas), elle te laisse la main et le note dans le journal."),
-      el("button", { class: "btn small", disabled: !hasKey || !!jobs.state.running, onclick: () => {
-        jobs.processAiReplies({ manual: true });
-        tab = "journal";
-        render();
-      } }, "▶ Traiter les messages non lus maintenant"),
+      group("Assistant IA", null, el("div", { class: "group-body" },
+        el("div", { class: "pad" },
+          hasKey ? null : el("p", { class: "info" }, "Ajoute ta clé Claude dans les réglages pour activer l'assistant."),
+          el("p", { class: "muted" }, convId ? "L'IA lit la conversation ouverte et écrit une réponse dans la zone de message. Relis-la avant d'envoyer." : "Ouvre une conversation dans ta messagerie Vinted pour demander une suggestion."),
+          suggestBtn,
+          suggestion && suggestion.convId === convId ? suggestionCard(suggestion) : null),
+        switchLine("Répondre seule aux messages non lus", "Elle te laisse la main pour un litige, un colis ou une photo à prendre", s.ai.autoReply, (v) => store.saveSettings({ ai: { autoReply: v } }).then(syncAlarm), !hasKey),
+        el("div", { class: "pad" },
+          el("button", { class: "btn small", disabled: !hasKey || !!jobs.state.running, onclick: () => { jobs.processAiReplies({ manual: true }); go("journal"); } }, ico("play", 14), "Traiter les messages non lus maintenant")))),
 
-      el("h4", {}, "🎁 Après la vente"),
-      el("p", { class: "muted" }, "Un remerciement dès qu'un article est vendu, puis une demande d'avis quand la commande est terminée. Variables : {username} {title} {price}."),
-      checkField("Activer les messages après vente", s.postSale.enabled, (v) =>
-        store.saveSettings({ postSale: { enabled: v, since: v ? Date.now() : s.postSale.since } }).then(() => { if (v) flash("Activé pour les prochaines ventes"); })),
-      textSetting("Remerciement", s.postSale.thankTemplate, (v) => store.saveSettings({ postSale: { thankTemplate: v } })),
-      textSetting("Demande d'avis", s.postSale.reviewTemplate, (v) => store.saveSettings({ postSale: { reviewTemplate: v } })),
-      settingsRow([
-        numberField("Avis après (heures)", s.postSale.reviewDelayHours, (v) => store.saveSettings({ postSale: { reviewDelayHours: v } }), 0, 240),
-      ]),
+      group("Après la vente", null, el("div", { class: "group-body" },
+        switchLine("Envoyer les messages après vente", "Un merci dès la vente, puis une demande d'avis", s.postSale.enabled, (v) =>
+          store.saveSettings({ postSale: { enabled: v, since: v ? Date.now() : s.postSale.since } }).then(() => { if (v) flash("Activé pour les prochaines ventes"); })),
+        el("div", { class: "pad" },
+          textSetting("Remerciement", s.postSale.thankTemplate, (v) => store.saveSettings({ postSale: { thankTemplate: v } })),
+          textSetting("Demande d'avis", s.postSale.reviewTemplate, (v) => store.saveSettings({ postSale: { reviewTemplate: v } })),
+          el("div", { class: "fields" },
+            numberField("Demander l'avis après", s.postSale.reviewDelayHours, "h", (v) => store.saveSettings({ postSale: { reviewDelayHours: v } }), 0, 240))))),
 
-      el("h4", {}, "⚡ Réponses rapides"),
-      el("p", { class: "muted" }, "Clique sur un modèle pour l'insérer dans la conversation ouverte (ou le copier)."),
-      s.templates.map((t) => el("button", { class: "tpl", onclick: () => insertReply(t.body) }, el("strong", {}, t.name), el("span", {}, t.body))),
-      el("button", { class: "btn small", onclick: () => chrome.runtime.sendMessage({ type: "vp:openOptions" }) }, "⚙ Gérer les modèles et l'IA"),
+      group("Réponses rapides", el("button", { class: "btn ghost small", onclick: () => chrome.runtime.sendMessage({ type: "vp:openOptions" }) }, "Modifier"),
+        el("div", { class: "group-body" }, s.templates.map((t) => el("button", { class: "tpl", onclick: () => insertReply(t.body) }, el("strong", {}, t.name), el("span", {}, t.body)))),
+        "Touche un modèle pour l'écrire dans la conversation ouverte (ou le copier)."),
     );
   }
 
   function suggestionCard(sg) {
-    if (!sg.text) return el("p", { class: sg.error ? "err" : "hint" }, (sg.error ? "⚠ " : "🙋 À toi de répondre : ") + (sg.reason || ""));
+    if (!sg.text) return el("p", { class: sg.error ? "err" : "hint" }, sg.error ? sg.reason : `À toi de répondre : ${sg.reason || ""}`);
     return el("div", { class: "card" },
       el("p", { class: "card-text" }, sg.text),
       el("div", { class: "row" },
-        el("button", { class: "btn small", onclick: () => insertText(sg.text) }, "↩ Réinsérer"),
-        el("button", { class: "btn small", onclick: () => copy(sg.text) }, "📋 Copier")));
+        el("button", { class: "btn small", onclick: () => insertText(sg.text) }, ico("insert", 16), "Réécrire dans la conversation"),
+        el("button", { class: "btn small", onclick: () => copy(sg.text) }, ico("copy", 16), "Copier")));
   }
 
-  function insertReply(text) {
-    const username = (document.querySelector('[data-testid*="conversation-header"] a, [class*="conversation"] h2') || {}).textContent || "";
-    insertText(core.renderTemplate(text, { username: username.trim() }));
-  }
-
-  function insertText(value) {
-    const box = document.querySelector('textarea[name="reply"], textarea[placeholder]:not([name="description"])');
-    if (box && setNative(box, value)) {
-      box.focus();
-      flash("Réponse insérée — relis-la puis envoie");
-    } else copy(value);
-  }
-
-  /* ───────── Bordereaux en un clic ───────── */
+  /* ───────── Envois : bordereaux en un clic ───────── */
   let shipSel = null;      // ids cochés (null = sélection par défaut)
-  let shipResult = null;   // { url, count, failed }
+  let shipResult = null;   // { url, count, failed, file, order }
   let shipBusy = "";
   async function viewShipping(body) {
     const { LAYOUTS, REGIONS, captionOf } = root.VP.labels;
     const [pending, s] = await Promise.all([root.VP.labels.pendingShipments(), store.getSettings()]);
     const prefs = s.labels;
-    if (shipSel === null) shipSel = new Set(pending.filter((s) => !s.labelPrintedAt).map((s) => String(s.id)));
-    const list = el("div", { class: "items" }, pending.map((s) => el("label", { class: "ship" },
-      el("input", { type: "checkbox", checked: shipSel.has(String(s.id)), onchange: (e) => { e.target.checked ? shipSel.add(String(s.id)) : shipSel.delete(String(s.id)); } }),
-      s.thumb ? el("img", { src: s.thumb, alt: "" }) : el("span", { class: "noimg" }),
-      el("span", {}, s.title, el("small", {}, [
-        s.buyer && `pour ${s.buyer}`,
-        new Date(s.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }),
-        s.labelPrintedAt ? "✅ déjà imprimé" : "",
-      ].filter(Boolean).join(" · "))))));
+    if (shipSel === null) shipSel = new Set(pending.filter((p) => !p.labelPrintedAt).map((p) => String(p.id)));
 
-    const go = el("button", { class: "btn primary", disabled: !!shipBusy || !pending.length, onclick: async () => {
-      const chosen = pending.filter((s) => shipSel.has(String(s.id)));
+    const go2 = el("button", { class: "btn primary wide", disabled: !!shipBusy || !pending.length, onclick: async () => {
+      const chosen = pending.filter((p) => shipSel.has(String(p.id)));
       if (!chosen.length) return flash("Coche au moins une vente");
       if (shipResult && shipResult.url) URL.revokeObjectURL(shipResult.url);
       shipResult = null;
@@ -2409,163 +2629,125 @@ Règles :
       render();
       try {
         const r = await root.VP.labels.buildPdf(chosen, { ...prefs, onProgress: (i, n) => {
-          shipBusy = `Bordereau ${i + 1} / ${n}…`;
-          const b = panel.querySelector(".btn.primary");
-          if (b && tab === "shipping") b.textContent = "⏳ " + shipBusy;
+          shipBusy = `Bordereau ${i + 1} sur ${n}…`;
+          const b = panel.querySelector(".actionbar .btn.primary");
+          if (b && tab === "shipping") b.textContent = shipBusy;
         } });
         const fileName = `bordereaux-${new Date().toISOString().slice(0, 10)}.pdf`;
-        shipResult = { url: r.bytes ? URL.createObjectURL(new Blob([r.bytes], { type: "application/pdf" })) : null, count: r.ok.length, failed: r.failed,
+        shipResult = {
+          url: r.bytes ? URL.createObjectURL(new Blob([r.bytes], { type: "application/pdf" })) : null,
+          count: r.ok.length, failed: r.failed,
           file: r.bytes ? new File([r.bytes], fileName, { type: "application/pdf" }) : null,
-          order: r.ok.map((o) => captionOf(o.sale, o.n - 1, r.ok.length)) };
+          order: r.ok.map((o) => captionOf(o.sale, o.n - 1, r.ok.length)),
+        };
         for (const f of r.failed) await store.log("error", `Bordereau « ${f.sale.title} » : ${f.error}`);
-        if (r.ok.length) await store.log("ok", `${r.ok.length} bordereau(x) prêt(s) à imprimer`);
+        if (r.ok.length) await store.log("ok", `${plural(r.ok.length, "bordereau prêt", "bordereaux prêts")} à imprimer`);
         shipSel = null;
+        updateBadge();
       } catch (e) {
         shipResult = { url: null, count: 0, failed: [{ sale: { title: "—" }, error: e.message }] };
       }
       shipBusy = "";
       render();
-    } }, shipBusy ? "⏳ " + shipBusy : `🖨 Préparer ${shipSel.size || ""} bordereau(x)`.replace("  ", " "));
+    } }, shipBusy || [ico("printer", 18), shipSel.size ? `Préparer ${plural(shipSel.size, "bordereau", "bordereaux")}` : "Préparer les bordereaux"]);
+
+    const result = shipResult ? el("div", { class: "result" },
+      shipResult.failed.length ? el("div", { class: "hint" }, `${plural(shipResult.failed.length, "échec", "échecs")} :`,
+        shipResult.failed.map((f) => el("span", {}, `${f.sale.title} : ${f.error}`))) : null,
+      shipResult.url ? el("a", { class: "btn primary big", href: shipResult.url, target: "_blank", rel: "noopener", download: `bordereaux-${new Date().toISOString().slice(0, 10)}.pdf` },
+        ico("doc", 18), `Ouvrir le PDF (${plural(shipResult.count, "bordereau", "bordereaux")})`) : null,
+      shipResult.file && canShareFile(shipResult.file) ? el("button", { class: "btn big", onclick: () => {
+        navigator.share({ files: [shipResult.file], title: "Bordereaux" }).catch((e) => { if (e.name !== "AbortError") flash("Partage impossible : " + e.message); });
+      } }, ico("share", 18), "Envoyer vers Labelnize ou une autre app") : null,
+      shipResult.order && shipResult.order.length ? [
+        el("p", { class: "note" }, "Ordre dans le PDF. Dans le menu Partager, choisis Labelnize (sinon « Plus… », ou « Enregistrer dans Fichiers » puis importe le PDF dans l'app)."),
+        el("ol", { class: "order" }, shipResult.order.map((t) => el("li", {}, t.replace(/^\d+\/\d+\s+·\s+/, "")))),
+      ] : null) : null;
+
+    const list = el("div", { class: "items" }, pending.map((p) => el("label", { class: "ship" },
+      el("input", { type: "checkbox", checked: shipSel.has(String(p.id)), "aria-label": p.title, onchange: (e) => { e.target.checked ? shipSel.add(String(p.id)) : shipSel.delete(String(p.id)); } }),
+      p.thumb ? el("img", { src: p.thumb, alt: "", loading: "lazy" }) : el("span", { class: "noimg" }),
+      el("span", { class: "it-text" },
+        el("span", { class: "it-title" }, p.title),
+        el("span", { class: "it-meta" },
+          p.buyer ? el("span", {}, `pour ${p.buyer}`) : null,
+          el("span", {}, new Date(p.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })),
+          p.labelPrintedAt ? el("span", { class: "done" }, "déjà imprimé") : null)))));
 
     add(body,
-      el("p", { class: "muted" }, "Récupère les bordereaux de tes ventes à expédier et les réunit dans un seul PDF, prêt à imprimer."),
-      shipResult && shipResult.url ? el("a", { class: "btn primary big", href: shipResult.url, target: "_blank", rel: "noopener", download: `bordereaux-${new Date().toISOString().slice(0, 10)}.pdf` },
-        `📄 Ouvrir le PDF (${shipResult.count} bordereau${shipResult.count > 1 ? "x" : ""})`) : null,
-      shipResult && shipResult.file && canShareFile(shipResult.file) ? el("button", { class: "btn big", onclick: () => {
-        navigator.share({ files: [shipResult.file], title: "Bordereaux" }).catch((e) => { if (e.name !== "AbortError") flash("Partage impossible : " + e.message); });
-      } }, "📤 Envoyer vers Labelnize (ou une autre app)") : null,
-      shipResult && shipResult.url ? el("p", { class: "muted" }, "Dans le menu Partager, choisis Labelnize (s'il n'apparaît pas : « Plus… », ou « Enregistrer dans Fichiers » puis importe le PDF depuis l'app). Ordre dans le PDF :") : null,
-      shipResult && shipResult.order && shipResult.order.length ? el("ol", { class: "order" }, shipResult.order.map((t) => el("li", {}, t.replace(/^\d+\/\d+\s+·\s+/, "")))) : null,
-      shipResult && shipResult.failed.length ? el("div", { class: "hint" }, `⚠ ${shipResult.failed.length} échec(s) :`,
-        shipResult.failed.map((f) => el("div", {}, `• ${f.sale.title} : ${f.error}`))) : null,
+      el("p", { class: "lead" }, "Réunis les bordereaux de tes ventes à expédier dans un seul PDF, au format de ton imprimante."),
+      result,
       pending.length
-        ? [el("div", { class: "row" },
-            el("button", { class: "btn small", onclick: () => { shipSel = new Set(pending.map((s) => String(s.id))); render(); } }, "Tout"),
-            el("button", { class: "btn small", onclick: () => { shipSel = new Set(); render(); } }, "Aucun"),
-            el("span", { class: "muted" }, `${pending.length} vente(s) à expédier`)),
+        ? [el("div", { class: "chips" },
+            el("button", { class: "chip", onclick: () => { shipSel = new Set(pending.map((p) => String(p.id))); render(); } }, "Toutes"),
+            el("button", { class: "chip", onclick: () => { shipSel = new Set(); render(); } }, "Aucune"),
+            el("span", { class: "count" }, plural(pending.length, "vente à expédier", "ventes à expédier"))),
            list]
-        : el("p", { class: "hint" }, "Aucune vente en attente d'envoi. Si tu viens de vendre, synchronise tes ventes."),
-      settingsRow([
-        el("label", { class: "field" }, "Format d'impression",
-          el("select", { onchange: (e) => store.saveSettings({ labels: { layout: e.target.value } }) },
-            Object.entries(LAYOUTS).map(([v, o]) => el("option", { value: v, selected: v === prefs.layout }, o.label)))),
-        el("label", { class: "field" }, "Partie du PDF Vinted à garder",
-          el("select", { onchange: (e) => store.saveSettings({ labels: { region: e.target.value } }) },
-            Object.entries(REGIONS).map(([v, o]) => el("option", { value: v, selected: v === prefs.region }, o.label)))),
-      ]),
-      checkField("Écrire l'article et l'acheteur sous chaque bordereau", prefs.caption, (v) => store.saveSettings({ labels: { caption: v } })),
-      el("p", { class: "muted" }, "Si le bordereau sort tout petit avec beaucoup de blanc, c'est que Vinted le place dans un coin d'une page A4 : choisis la partie à garder (ex. « Quart haut gauche »)."),
-      go,
-      el("button", { class: "btn small", disabled: !!jobs.state.running, onclick: async () => {
-        flash("Synchronisation des ventes…");
-        try { await jobs.syncSales(); } catch (e) { flash(e.message); }
-        shipSel = null;
-        render();
-      } }, "↻ Synchroniser les ventes"),
+        : el("div", { class: "empty" }, "Aucune vente en attente d'envoi.",
+            el("button", { class: "btn small", disabled: !!jobs.state.running, onclick: syncSales }, ico("refresh", 16), "Synchroniser les ventes")),
+      group("Impression", null, el("div", { class: "group-body" },
+        el("div", { class: "pad" }, el("div", { class: "fields stack" },
+          selectField("Format", prefs.layout, LAYOUTS, (v) => store.saveSettings({ labels: { layout: v } })),
+          selectField("Partie du bordereau Vinted", prefs.region, REGIONS, (v) => store.saveSettings({ labels: { region: v } })))),
+        switchLine("Écrire l'article et l'acheteur sous chaque bordereau", "Pour savoir quel colis va à qui", prefs.caption, (v) => store.saveSettings({ labels: { caption: v } }))),
+        "Bordereau minuscule avec beaucoup de blanc ? Vinted l'a placé dans un coin d'une page A4 : choisis la partie à garder (par exemple « Quart haut gauche »)."),
+      pending.length ? el("button", { class: "btn ghost small", disabled: !!jobs.state.running, onclick: syncSales }, ico("refresh", 16), "Synchroniser les ventes") : null,
+      el("div", { class: "actionbar" }, go2),
     );
   }
-
+  async function syncSales() {
+    flash("Synchronisation des ventes…");
+    try { await jobs.syncSales(); } catch (e) { flash(e.message); }
+    shipSel = null;
+    updateBadge();
+    render();
+  }
   function canShareFile(file) {
     try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (_) { return false; }
   }
 
-  /* ───────── Aide à la mise en ligne ───────── */
-  let draft = null;
-  let notesValue = "";
-  async function viewListing(body) {
-    const [s, hasKey] = await Promise.all([store.getSettings(), store.get("aiKey", "").then(Boolean)]);
-    const notes = el("textarea", { rows: 4, placeholder: "Ex. : pull Zara laine mérinos, taille M, porté 2 fois, petite bouloche sous le bras, acheté 40 €", oninput: (e) => (notesValue = e.target.value) }, notesValue);
-    const usePhotos = el("input", { type: "checkbox", checked: true });
-    const btn = el("button", { class: "btn primary", disabled: !hasKey, onclick: async () => {
-      btn.disabled = true;
-      btn.textContent = "✨ Rédaction en cours…";
-      try {
-        const images = usePhotos.checked ? await ai.collectPagePhotos(4) : [];
-        draft = await ai.draftListing({ notes: notes.value, images });
-        draft.photoCount = images.length;
-      } catch (e) {
-        draft = { error: e.message };
-      }
-      render();
-    } }, "✨ Générer avec l'IA");
-
-    add(body,
-      el("p", { class: "muted" }, "Ajoute tes photos dans le formulaire « Vendre » de Vinted, écris quelques notes, et l'IA rédige le titre, la description et un prix conseillé."),
-      hasKey ? null : el("p", { class: "hint" }, "Ajoute ta clé API Claude dans ⚙ Options pour activer la rédaction."),
-      el("label", { class: "field" }, "Tes notes (marque, taille, état, défauts, mesures…)", notes),
-      el("label", { class: "check" }, usePhotos, "Utiliser les photos affichées sur la page"),
-      btn,
-      draft ? draftCard(draft) : null,
-      el("h4", {}, "🧩 Blocs à ajouter"),
-      el("p", { class: "muted" }, "Ajoute un bloc à la fin de la description (modifiable dans ⚙ Options)."),
-      s.listingTemplates.map((t) => el("button", { class: "tpl", onclick: () => appendDescription(t.body) }, el("strong", {}, t.name), el("span", {}, t.body))),
-    );
-  }
-
-  function draftCard(d) {
-    if (d.error) return el("p", { class: "err" }, "⚠ " + d.error);
-    const line = (label, v) => (v ? el("div", { class: "kv" }, el("span", {}, label), el("b", {}, v)) : null);
-    return el("div", { class: "card" },
-      el("p", { class: "card-title" }, d.title),
-      el("p", { class: "card-text" }, d.description),
-      line("Prix conseillé", d.suggested_price ? `${d.suggested_price} €` : ""),
-      line("Marque", d.brand), line("Catégorie", d.category), line("Taille", d.size), line("État", d.condition),
-      d.tips ? el("p", { class: "hint" }, "💡 " + d.tips) : null,
-      d.photoCount === 0 ? el("p", { class: "muted" }, "Rédigé sans photo : vérifie bien les infos.") : null,
-      el("div", { class: "row" },
-        el("button", { class: "btn small primary", onclick: () => fillListingForm(d) }, "⤵ Remplir le formulaire"),
-        el("button", { class: "btn small", onclick: () => copy(`${d.title}\n\n${d.description}`) }, "📋 Copier"),
-        el("button", { class: "btn small", onclick: () => { draft = null; render(); } }, "Effacer")));
-  }
-
-  const FORM = {
-    title: 'input[name="title"], #title, input[data-testid*="title"]',
-    description: 'textarea[name="description"], #description, textarea[data-testid*="description"]',
-    price: 'input[name="price"], #price, input[data-testid*="price"]',
-  };
-  function fillListingForm(d) {
-    let n = 0;
-    const put = (sel, v) => { const f = v !== "" && v != null && document.querySelector(sel); if (f && setNative(f, String(v))) n++; };
-    put(FORM.title, d.title);
-    put(FORM.description, d.description);
-    if (d.suggested_price) put(FORM.price, d.suggested_price);
-    if (n) flash(`${n} champ(s) rempli(s) — complète catégorie, taille et état`);
-    else copy(`${d.title}\n\n${d.description}`, "Formulaire introuvable : texte copié");
-  }
-  function appendDescription(text) {
-    const f = document.querySelector(FORM.description);
-    if (f && setNative(f, (f.value.trim() ? f.value.trimEnd() + "\n\n" : "") + text)) flash("Bloc ajouté à la description");
-    else copy(text);
-  }
-
-  function setNative(field, value) {
-    const proto = field.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : field.tagName === "INPUT" ? HTMLInputElement.prototype : null;
-    if (!proto) return false;
-    Object.getOwnPropertyDescriptor(proto, "value").set.call(field, value);
-    field.dispatchEvent(new Event("input", { bubbles: true }));
-    field.dispatchEvent(new Event("change", { bubbles: true }));
-    return true;
-  }
-  function copy(text, msg = "Copié dans le presse-papiers") {
-    Promise.resolve(navigator.clipboard && navigator.clipboard.writeText(text)).then(() => flash(msg), () => flash("Copie impossible"));
-  }
-
   /* ───────── Journal ───────── */
+  let onlyErrors = false;
   async function viewJournal(body) {
-    const [logs, q, s] = await Promise.all([store.get("logs", []), store.today(), store.getSettings()]);
-    body.append(
-      el("div", { class: "quotas" }, Object.entries(q).map(([k, v]) =>
-        el("div", { class: "quota" }, el("b", {}, String(v)), el("small", {}, ({ republish: "republications", favMessage: "messages", offer: "offres", ai: "appels IA", aiReply: "réponses IA", postSale: "après-vente", label: "bordereaux" })[k] || k)))),
-      el("button", { class: "btn small", onclick: () => chrome.runtime.sendMessage({ type: "vp:openDashboard" }) }, "📊 Ouvrir le tableau de bord"),
-      settingsRow([
-        numberField("Délai min (s)", s.minDelaySec, (v) => store.saveSettings({ minDelaySec: v }), 1, 600),
-        numberField("Délai max (s)", s.maxDelaySec, (v) => store.saveSettings({ maxDelaySec: v }), 1, 900),
-      ]),
-      el("div", { class: "logs" }, logs.length ? logs.map((l) =>
-        el("div", { class: "log " + l.level }, el("time", {}, new Date(l.t).toLocaleTimeString("fr-FR")), l.text)) : el("p", { class: "muted" }, "Aucune activité pour l'instant.")),
-      el("button", { class: "btn small", onclick: async () => { await store.set("logs", []); render(); } }, "Vider le journal"),
+    const [logs, q] = await Promise.all([store.get("logs", []), store.today()]);
+    add(body,
+      el("div", { class: "seg", role: "tablist" },
+        el("button", { class: "seg-btn" + (onlyErrors ? "" : " active"), role: "tab", "aria-selected": String(!onlyErrors), onclick: () => { onlyErrors = false; render(); } }, "Tout"),
+        el("button", { class: "seg-btn" + (onlyErrors ? " active" : ""), role: "tab", "aria-selected": String(onlyErrors), onclick: () => { onlyErrors = true; render(); } }, "Erreurs")),
+      el("div", { "data-live": "journal", style: "display:flex;flex-direction:column;gap:10px" }, journalContent(logs, q)),
+      el("div", { class: "row" },
+        el("button", { class: "btn small", onclick: () => chrome.runtime.sendMessage({ type: "vp:openDashboard" }) }, ico("chart", 16), "Tableau de bord"),
+        logs.length ? el("button", { class: "btn ghost small", onclick: async () => { if (confirm("Vider le journal ?")) { await store.set("logs", []); render(); } } }, "Vider le journal") : null),
       diagnostic(),
     );
+  }
+  function journalContent(logs, q) {
+    const shown = onlyErrors ? logs.filter((l) => l.level === "error") : logs;
+    const LABELS = { republish: "republications", favMessage: "messages aux favoris", offer: "offres", ai: "appels IA", aiReply: "réponses IA", postSale: "messages après vente", label: "bordereaux" };
+    const summary = Object.entries(q).filter(([, v]) => v).map(([k, v]) => `${v} ${LABELS[k] || k}`).join(", ");
+    return [
+      el("p", { class: "note" }, summary ? `Aujourd'hui : ${summary}.` : "Aucune action aujourd'hui."),
+      shown.length ? logList(shown) : el("div", { class: "empty" }, onlyErrors ? "Aucune erreur." : "Aucune activité pour l'instant."),
+    ];
+  }
+  /** Pendant une tâche : on ne redessine que les zones qui changent (pas les boutons sous le doigt) */
+  async function liveRefresh() {
+    const zones = panel.querySelectorAll("[data-live]");
+    if (!zones.length) return;
+    const [logs, q] = await Promise.all([store.get("logs", []), store.today()]);
+    for (const z of zones) {
+      const kind = z.getAttribute("data-live");
+      const kids = kind === "today" ? [todayGrid(q)] : kind === "activity" ? [activity(logs)] : journalContent(logs, q);
+      z.replaceChildren(...kids);
+    }
+  }
+  function logList(logs) {
+    const today = new Date().toDateString();
+    return el("div", { class: "logs" }, logs.map((l) => {
+      const d = new Date(l.t);
+      const when = d.toDateString() === today ? d.toLocaleTimeString("fr-FR") : d.toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      return el("div", { class: "log " + l.level }, el("span", { class: "msg" }, el("time", {}, when), l.text));
+    }));
   }
 
   /** Adresses d'API apprises et vues : à copier pour signaler un problème */
@@ -2579,65 +2761,158 @@ Règles :
       "Bordereaux : " + (l.label || "par défaut (pas encore apprise)"),
       "Appels de Vinted vus sur cette page :", ...(seen.length ? seen : ["(aucun)"]),
     ].join("\n");
-    const box = el("details", { class: "diag", open: diagOpen, ontoggle: (e) => (diagOpen = e.target.open) },
-      el("summary", {}, "🔧 Diagnostic des adresses Vinted"),
+    return el("details", { class: "diag", open: diagOpen, ontoggle: (e) => (diagOpen = e.target.open) },
+      el("summary", {}, ico("wrench", 16), "Diagnostic des adresses Vinted"),
       el("pre", {}, diagReport || text),
       el("div", { class: "row" },
-        el("button", { class: "btn small", onclick: (e) => copy(e.target.closest(".diag").querySelector("pre").textContent) }, "📋 Copier"),
-        el("button", { class: "btn small", onclick: async () => { await api.forget(); flash("Adresses oubliées"); render(); } }, "Oublier les adresses apprises"),
-        el("button", { class: "btn small", onclick: async (e) => {
+        el("button", { class: "btn small", onclick: (e) => copy(e.target.closest(".diag").querySelector("pre").textContent) }, ico("copy", 14), "Copier"),
+        el("button", { class: "btn small", onclick: async () => {
           diagReport = "Analyse en cours…";
           render();
           try { diagReport = await api.analyzeNotificationsPage(); } catch (err) { diagReport = "Erreur : " + err.message; }
           render();
-        } }, "🔍 Analyser la page Notifications"),
-        diagReport ? el("button", { class: "btn small", onclick: () => { diagReport = ""; render(); } }, "Revenir aux adresses") : null));
-    return box;
+        } }, "Analyser la page Notifications"),
+        diagReport ? el("button", { class: "btn small", onclick: () => { diagReport = ""; render(); } }, "Revenir aux adresses") : null,
+        el("button", { class: "btn ghost small", onclick: async () => { await api.forget(); flash("Adresses oubliées"); render(); } }, "Oublier les adresses apprises")));
+  }
+
+  /* ───────── Écrire dans la page de Vinted ───────── */
+  function insertReply(text) {
+    const username = (document.querySelector('[data-testid*="conversation-header"] a, [class*="conversation"] h2') || {}).textContent || "";
+    insertText(core.renderTemplate(text, { username: username.trim() }));
+  }
+  function insertText(value) {
+    const box = document.querySelector('textarea[name="reply"], textarea[placeholder]:not([name="description"])');
+    if (box && setNative(box, value)) {
+      box.focus();
+      flash("Réponse écrite : relis-la puis envoie");
+    } else copy(value);
+  }
+  const FORM = {
+    title: 'input[name="title"], #title, input[data-testid*="title"]',
+    description: 'textarea[name="description"], #description, textarea[data-testid*="description"]',
+    price: 'input[name="price"], #price, input[data-testid*="price"]',
+  };
+  function fillListingForm(d) {
+    let n = 0;
+    const put = (sel, v) => { const f = v !== "" && v != null && document.querySelector(sel); if (f && setNative(f, String(v))) n++; };
+    put(FORM.title, d.title);
+    put(FORM.description, d.description);
+    if (d.suggested_price) put(FORM.price, d.suggested_price);
+    if (n) flash(`${plural(n, "champ rempli", "champs remplis")} : complète catégorie, taille et état`);
+    else copy(`${d.title}\n\n${d.description}`, "Formulaire introuvable : texte copié");
+  }
+  function appendDescription(text) {
+    const f = document.querySelector(FORM.description);
+    if (f && setNative(f, (f.value.trim() ? f.value.trimEnd() + "\n\n" : "") + text)) flash("Bloc ajouté à la description");
+    else copy(text);
+  }
+  function setNative(field, value) {
+    const proto = field.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : field.tagName === "INPUT" ? HTMLInputElement.prototype : null;
+    if (!proto) return false;
+    Object.getOwnPropertyDescriptor(proto, "value").set.call(field, value);
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    field.dispatchEvent(new Event("change", { bubbles: true }));
+    return true;
+  }
+  function copy(text, msg = "Copié") {
+    Promise.resolve(navigator.clipboard && navigator.clipboard.writeText(text)).then(() => flash(msg), () => flash("Copie impossible"));
   }
 
   /* ───────── Petits composants ───────── */
-  function numberField(label, value, save, min, max) {
-    return el("label", { class: "field" }, label, el("input", { type: "number", value, min, max, onchange: (e) => {
-      const v = Math.min(max, Math.max(min, Number(e.target.value)));
-      e.target.value = v;
-      save(v);
-    } }));
+  function iconButton(icon, label, onclick) {
+    return el("button", { class: "icon", "aria-label": label, title: label, onclick }, ico(icon, 21));
   }
-  function checkField(label, value, save) {
-    return el("label", { class: "check" }, el("input", { type: "checkbox", checked: !!value, onchange: (e) => save(e.target.checked) }), label);
+  function group(title, action, content, note) {
+    if (note === true) note = null;
+    return el("section", { class: "group" },
+      title ? el("h3", { class: "group-title" }, title, action) : null,
+      content,
+      note ? el("p", { class: "group-note" }, note) : null);
+  }
+  function switchEl(label, on, save, disabled) {
+    const b = el("button", { class: "switch", role: "switch", "aria-checked": String(!!on), "aria-label": label, disabled: !!disabled, onclick: async () => {
+      const v = b.getAttribute("aria-checked") !== "true";
+      b.setAttribute("aria-checked", String(v));
+      await save(v);
+    } });
+    return b;
+  }
+  function switchLine(title, detail, on, save, disabled) {
+    return el("div", { class: "line" },
+      el("span", { class: "text" }, el("b", {}, title), detail ? el("span", {}, detail) : null),
+      switchEl(title, on, save, disabled));
+  }
+  function numberField(label, value, unit, save, min, max) {
+    return el("label", { class: "field" }, label, el("span", { class: "box" },
+      el("input", { type: "number", inputmode: "numeric", value, min, max, onchange: (e) => {
+        const v = Math.min(max, Math.max(min, Number(e.target.value)));
+        e.target.value = v;
+        save(v);
+      } }),
+      unit ? el("span", { class: "unit" }, unit) : null));
+  }
+  function selectField(label, value, options, save) {
+    return el("label", { class: "field" }, label, el("span", { class: "box" },
+      el("select", { onchange: (e) => save(e.target.value) },
+        Object.entries(options).map(([v, o]) => el("option", { value: v, selected: v === value }, o.label)))));
   }
   function textSetting(label, value, save) {
     const ta = el("textarea", { rows: 3, onchange: async (e) => { await save(e.target.value); flash("Enregistré"); } }, value);
-    return el("label", { class: "field" }, label, ta);
+    return el("label", { class: "field" }, label, ta, varChips(ta));
   }
-  /** append() qui aplatit les listes et ignore null */
-  const add = (parent, ...kids) => { for (const k of kids.flat()) if (k != null) parent.append(k); };
-  const settingsRow = (kids) => el("div", { class: "settings" }, kids);
+  /** Variables à toucher pour les insérer à l'endroit du curseur */
+  function varChips(ta) {
+    const put = (v) => {
+      const start = ta.selectionStart ?? ta.value.length, end = ta.selectionEnd ?? start;
+      ta.value = ta.value.slice(0, start) + v + ta.value.slice(end);
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = start + v.length;
+      ta.dispatchEvent(new Event("change"));
+    };
+    return el("div", { class: "vars" }, "Insérer :",
+      [["{username}", "pseudo"], ["{title}", "article"], ["{price}", "prix"]].map(([v, label]) =>
+        el("button", { class: "var", type: "button", title: v, onclick: (e) => { e.preventDefault(); put(v); } }, label)));
+  }
   function flash(text) {
-    const t = el("div", { class: "toast" }, text);
+    shadow.querySelectorAll(".toast").forEach((t) => t.remove());
+    const t = el("div", { class: "toast", role: "status" }, text);
     shadow.append(t);
-    setTimeout(() => t.remove(), 2000);
+    setTimeout(() => t.remove(), 2400);
   }
   const syncAlarm = () => chrome.runtime.sendMessage({ type: "vp:syncAlarm" });
 
-  let pending = null;
+  /* ───────── Suivi des tâches en cours ───────── */
+  let pendingRender = null;
   jobs.onChange(() => {
-    if (panel.classList.contains("hidden") || pending) return;
-    pending = setTimeout(() => { pending = null; if (tab === "journal" || !jobs.state.running) render(); else updateStatus(); }, 300);
+    updateFab();
+    if (panel.classList.contains("hidden") || pendingRender) return;
+    pendingRender = setTimeout(() => {
+      pendingRender = null;
+      if (!jobs.state.running) render(); // fin de tâche : tout se met à jour (boutons réactivés)
+      else { updateRunbar(); liveRefresh(); }
+    }, 300);
   });
-  function updateStatus() {
-    const st = panel.querySelector(".status");
-    if (st && jobs.state.running) st.firstChild.textContent = `⏳ ${jobs.state.running} — ${jobs.state.progress.done}/${jobs.state.progress.total}`;
+  function updateRunbar() {
+    if (!panel.querySelector(".runbar")) return render();
+    const { done = 0, total = 0 } = jobs.state.progress || {};
+    const st = panel.querySelector(".titles .state");
+    if (st && jobs.state.running) st.textContent = `${jobs.state.running} : ${done} sur ${total}`;
+    const bar = panel.querySelector(".runbar .bar i");
+    if (bar) bar.style.width = `${total ? Math.round((done / total) * 100) : 5}%`;
   }
 
+  updateFab();
+  updateBadge();
+  chrome.storage.onChanged && chrome.storage.onChanged.addListener((changes) => { if (changes.sales) updateBadge(); });
   chrome.runtime.onMessage.addListener((msg) => { if (msg && msg.type === "vp:openPanel") toggle(true); });
 })(globalThis);
 
 
 const VP_PAGES = {
   dashboard: {
-    html: "<header class=\"top\">\n    <div class=\"brand\">⚡ VintPilot <span>tableau de bord</span></div>\n    <nav id=\"nav\">\n      <button data-view=\"overview\" class=\"active\">Vue d'ensemble</button>\n      <button data-view=\"sales\">Ventes</button>\n      <button data-view=\"stock\">Stock</button>\n      <button data-view=\"activity\">Activité</button>\n    </nav>\n    <div class=\"sync\">\n      <span id=\"lastSync\" class=\"muted\"></span>\n      <button id=\"syncBtn\" class=\"btn primary\">↻ Synchroniser</button>\n    </div>\n  </header>\n\n  <div id=\"banner\" class=\"banner hidden\"></div>\n\n  <main>\n    <div class=\"filters\" id=\"filters\">\n      <label>Période\n        <select id=\"period\">\n          <option value=\"month\">Ce mois-ci</option>\n          <option value=\"lastMonth\">Mois dernier</option>\n          <option value=\"30d\">30 derniers jours</option>\n          <option value=\"year\">Cette année</option>\n          <option value=\"lastYear\">Année dernière</option>\n          <option value=\"all\">Tout</option>\n        </select>\n      </label>\n    </div>\n\n    <section id=\"view-overview\" class=\"view\">\n      <div class=\"tiles\" id=\"kpis\"></div>\n      <div class=\"card\">\n        <div class=\"card-head\">\n          <h2>Chiffre d'affaires et marge par mois</h2>\n          <div class=\"legend\"><span class=\"sw s1\"></span>CA <span class=\"sw s2\"></span>Marge</div>\n        </div>\n        <div id=\"chart\" class=\"chart\"></div>\n        <details><summary>Voir en tableau</summary><div id=\"chartTable\"></div></details>\n      </div>\n      <div class=\"grid2\">\n        <div class=\"card\">\n          <h2>Dernières ventes</h2>\n          <div id=\"recentSales\"></div>\n        </div>\n        <div class=\"card\">\n          <h2>À republier</h2>\n          <p class=\"muted small\">Articles en ligne depuis le plus longtemps, avec peu de favoris.</p>\n          <div id=\"stale\"></div>\n        </div>\n      </div>\n    </section>\n\n    <section id=\"view-sales\" class=\"view hidden\">\n      <div class=\"card\">\n        <div class=\"card-head\">\n          <h2>Ventes <span id=\"salesCount\" class=\"muted\"></span></h2>\n          <div class=\"row\">\n            <input id=\"salesSearch\" type=\"search\" placeholder=\"Rechercher un article…\" />\n            <button id=\"addSaleBtn\" class=\"btn\">+ Vente manuelle</button>\n            <button id=\"exportSales\" class=\"btn\">Exporter CSV</button>\n          </div>\n        </div>\n        <form id=\"addSaleForm\" class=\"addform hidden\">\n          <label>Date<input type=\"date\" name=\"date\" required /></label>\n          <label>Article<input name=\"title\" required /></label>\n          <label>Prix de vente (€)<input name=\"price\" type=\"number\" step=\"0.01\" min=\"0\" required /></label>\n          <label>Prix d'achat (€)<input name=\"purchasePrice\" type=\"number\" step=\"0.01\" min=\"0\" /></label>\n          <label>Frais (€)<input name=\"extraCosts\" type=\"number\" step=\"0.01\" min=\"0\" /></label>\n          <button class=\"btn primary\">Ajouter</button>\n        </form>\n        <p class=\"muted small\">Saisis le prix d'achat et les frais (emballage, transport…) directement dans le tableau : la marge se recalcule toute seule.</p>\n        <div class=\"tablewrap\"><table id=\"salesTable\"></table></div>\n      </div>\n    </section>\n\n    <section id=\"view-stock\" class=\"view hidden\">\n      <div class=\"tiles\" id=\"stockKpis\"></div>\n      <div class=\"card\">\n        <div class=\"card-head\">\n          <h2>Articles en ligne</h2>\n          <div class=\"row\">\n            <input id=\"stockSearch\" type=\"search\" placeholder=\"Rechercher…\" />\n            <button id=\"exportStock\" class=\"btn\">Exporter CSV</button>\n          </div>\n        </div>\n        <p class=\"muted small\">Le prix d'achat saisi ici est reporté automatiquement sur la vente quand l'article part.</p>\n        <div class=\"tablewrap\"><table id=\"stockTable\"></table></div>\n      </div>\n    </section>\n\n    <section id=\"view-activity\" class=\"view hidden\">\n      <div class=\"tiles\" id=\"activityKpis\"></div>\n      <div class=\"card\">\n        <h2>Activité des 30 derniers jours</h2>\n        <div class=\"tablewrap\"><table id=\"activityTable\"></table></div>\n      </div>\n      <div class=\"card\">\n        <h2>Journal</h2>\n        <div id=\"logs\" class=\"logs\"></div>\n      </div>\n    </section>\n  </main>\n\n  <div id=\"tooltip\" class=\"tooltip hidden\"></div>",
-    css: ":host {\n  --surface-0: #f4f6f8;\n  --surface-1: #ffffff;\n  --border: #e3e7eb;\n  --text-primary: #1d2329;\n  --text-secondary: #5f6b76;\n  --grid: #e9edf0;\n  --brand: #0b7a75;\n  --series-1: #257de0; /* CA */\n  --series-2: #f47230; /* Marge */\n  --good: #0f7b3d;\n  --critical: #c1272d;\n  color-scheme: light;\n}\n@media (prefers-color-scheme: dark) {\n  :host {\n    --surface-0: #111315;\n    --surface-1: #191919;\n    --border: #2c3035;\n    --text-primary: #efefef;\n    --text-secondary: #9c9c9c;\n    --grid: #2a2d31;\n    --brand: #19a39c;\n    --series-1: #338ced;\n    --series-2: #e76624;\n    --good: #3cbf6e;\n    --critical: #f0656b;\n    color-scheme: dark;\n  }\n}\n\n* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }\n.page-root { margin: 0; background: var(--surface-0); color: var(--text-primary); font: 14px/1.45 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n.hidden { display: none !important; }\n.muted { color: var(--text-secondary); }\n.small { font-size: 12.5px; margin: 0 0 10px; }\n\n.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 24px; padding: 12px 28px; background: var(--surface-1); border-bottom: 1px solid var(--border); }\n.brand { font-weight: 700; font-size: 17px; color: var(--brand); white-space: nowrap; }\n.brand span { font-weight: 400; color: var(--text-secondary); font-size: 14px; }\nnav { display: flex; gap: 4px; flex: 1; }\nnav button { background: none; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; color: var(--text-secondary); font: inherit; }\nnav button.active { background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand); font-weight: 600; }\n.sync { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }\n\n.banner { margin: 16px 28px 0; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--critical) 12%, var(--surface-1)); color: var(--text-primary); }\n.banner.ok { background: color-mix(in srgb, var(--good) 14%, var(--surface-1)); }\n\nmain { padding: 18px 28px 40px; max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }\n.filters { display: flex; gap: 12px; }\n.filters label { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); }\nselect, input { font: inherit; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; }\n.view { display: flex; flex-direction: column; gap: 16px; }\n\n.btn { font: inherit; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); border-radius: 8px; padding: 7px 12px; cursor: pointer; }\n.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }\n.btn:disabled { opacity: .55; cursor: progress; }\n.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }\n\n.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }\n.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }\n.tile .label { color: var(--text-secondary); font-size: 12.5px; }\n.tile .value { font-size: 26px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }\n.tile .sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }\n\n.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }\n.card h2 { font-size: 15px; margin: 0 0 10px; }\n.card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }\n.card-head h2 { margin: 0; }\n.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }\n@media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } .top { flex-wrap: wrap; } }\n\n.legend { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 12.5px; }\n.sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-left: 8px; }\n.sw.s1 { background: var(--series-1); }\n.sw.s2 { background: var(--series-2); }\n\n.chart { width: 100%; height: 280px; }\n.chart svg { display: block; width: 100%; height: 100%; }\n.chart .gridline { stroke: var(--grid); stroke-width: 1; }\n.chart .baseline { stroke: var(--text-secondary); stroke-width: 1; opacity: .5; }\n.chart .axis { fill: var(--text-secondary); font-size: 11px; }\n.chart .bar-1 { fill: var(--series-1); }\n.chart .bar-2 { fill: var(--series-2); }\n.chart .hit { fill: transparent; cursor: default; }\n.chart .hit:hover { fill: color-mix(in srgb, var(--text-primary) 5%, transparent); }\ndetails { margin-top: 8px; }\nsummary { cursor: pointer; color: var(--text-secondary); font-size: 12.5px; }\n\n.tooltip { position: fixed; z-index: 20; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; box-shadow: 0 6px 20px rgba(0,0,0,.15); min-width: 140px; }\n.tooltip b { display: block; margin-bottom: 4px; }\n.tooltip .tr { display: flex; justify-content: space-between; gap: 14px; align-items: center; }\n.tooltip .tr span:first-child { display: flex; align-items: center; gap: 6px; }\n\n.tablewrap { overflow-x: auto; }\ntable { width: 100%; border-collapse: collapse; font-size: 13px; }\nth { text-align: left; font-weight: 600; color: var(--text-secondary); font-size: 12px; padding: 8px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; cursor: default; }\nth[data-sort] { cursor: pointer; }\ntd { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }\ntd.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }\ntd input { width: 86px; padding: 4px 6px; text-align: right; }\ntd input.note { width: 140px; text-align: left; }\ntd img { width: 34px; height: 34px; object-fit: cover; border-radius: 6px; display: block; background: var(--grid); }\n.pos { color: var(--good); font-weight: 600; }\n.neg { color: var(--critical); font-weight: 600; }\n.pill { font-size: 11px; padding: 2px 7px; border-radius: 99px; background: var(--grid); color: var(--text-secondary); white-space: nowrap; }\n.pill.cancelled { background: color-mix(in srgb, var(--critical) 15%, transparent); color: var(--critical); }\n.pill.completed { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }\n.link { background: none; border: none; color: var(--critical); cursor: pointer; font: inherit; }\n.list { display: flex; flex-direction: column; }\n.list .li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); }\n.list .li:last-child { border-bottom: none; }\n.list .li .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.empty { color: var(--text-secondary); padding: 18px 0; text-align: center; }\n\n.addform { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; align-items: end; padding: 12px; margin-bottom: 10px; border: 1px dashed var(--border); border-radius: 10px; }\n.addform label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); }\n\n.logs { max-height: 380px; overflow-y: auto; font-size: 12.5px; display: flex; flex-direction: column; gap: 3px; }\n.log { padding: 5px 8px; border-radius: 6px; background: var(--surface-0); }\n.log time { color: var(--text-secondary); margin-right: 8px; }\n.log.error { color: var(--critical); }\n\n",
+    html: "<header class=\"top\">\n    <div class=\"brand\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"30\" height=\"30\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect width=\"32\" height=\"32\" rx=\"9\" fill=\"#5A2D7A\"/><g color=\"#FFFFFF\" transform=\"translate(3.2 4) scale(.8)\"><path d=\"M16 13.4v-2.1A3.3 3.3 0 1 0 12.7 8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\"/><path d=\"M10.6 6.9l2.1 2.4 2.2-2.3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M16 13.4L4.6 21.4c-1.1.8-.6 2.5.8 2.5h21.2c1.4 0 1.9-1.7.8-2.5L16 13.4z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linejoin=\"round\"/></g></svg><b>VintPilot</b> <span>tableau de bord</span></div>\n    <nav id=\"nav\">\n      <button data-view=\"overview\" class=\"active\">Vue d'ensemble</button>\n      <button data-view=\"sales\">Ventes</button>\n      <button data-view=\"stock\">Stock</button>\n      <button data-view=\"activity\">Activité</button>\n    </nav>\n    <div class=\"sync\">\n      <span id=\"lastSync\" class=\"muted\"></span>\n      <button id=\"syncBtn\" class=\"btn primary\">Synchroniser</button>\n    </div>\n  </header>\n\n  <div id=\"banner\" class=\"banner hidden\"></div>\n\n  <main>\n    <div class=\"filters\" id=\"filters\">\n      <label>Période\n        <select id=\"period\">\n          <option value=\"month\">Ce mois-ci</option>\n          <option value=\"lastMonth\">Mois dernier</option>\n          <option value=\"30d\">30 derniers jours</option>\n          <option value=\"year\">Cette année</option>\n          <option value=\"lastYear\">Année dernière</option>\n          <option value=\"all\">Tout</option>\n        </select>\n      </label>\n    </div>\n\n    <section id=\"view-overview\" class=\"view\">\n      <div class=\"tiles\" id=\"kpis\"></div>\n      <div class=\"card\">\n        <div class=\"card-head\">\n          <h2>Chiffre d'affaires et marge par mois</h2>\n          <div class=\"legend\"><span class=\"sw s1\"></span>CA <span class=\"sw s2\"></span>Marge</div>\n        </div>\n        <div id=\"chart\" class=\"chart\"></div>\n        <details><summary>Voir en tableau</summary><div id=\"chartTable\"></div></details>\n      </div>\n      <div class=\"grid2\">\n        <div class=\"card\">\n          <h2>Dernières ventes</h2>\n          <div id=\"recentSales\"></div>\n        </div>\n        <div class=\"card\">\n          <h2>À republier</h2>\n          <p class=\"muted small\">Articles en ligne depuis le plus longtemps, avec peu de favoris.</p>\n          <div id=\"stale\"></div>\n        </div>\n      </div>\n    </section>\n\n    <section id=\"view-sales\" class=\"view hidden\">\n      <div class=\"card\">\n        <div class=\"card-head\">\n          <h2>Ventes <span id=\"salesCount\" class=\"muted\"></span></h2>\n          <div class=\"row\">\n            <input id=\"salesSearch\" type=\"search\" placeholder=\"Rechercher un article…\" />\n            <button id=\"addSaleBtn\" class=\"btn\">+ Vente manuelle</button>\n            <button id=\"exportSales\" class=\"btn\">Exporter CSV</button>\n          </div>\n        </div>\n        <form id=\"addSaleForm\" class=\"addform hidden\">\n          <label>Date<input type=\"date\" name=\"date\" required /></label>\n          <label>Article<input name=\"title\" required /></label>\n          <label>Prix de vente (€)<input name=\"price\" type=\"number\" step=\"0.01\" min=\"0\" required /></label>\n          <label>Prix d'achat (€)<input name=\"purchasePrice\" type=\"number\" step=\"0.01\" min=\"0\" /></label>\n          <label>Frais (€)<input name=\"extraCosts\" type=\"number\" step=\"0.01\" min=\"0\" /></label>\n          <button class=\"btn primary\">Ajouter</button>\n        </form>\n        <p class=\"muted small\">Saisis le prix d'achat et les frais (emballage, transport…) directement dans le tableau : la marge se recalcule toute seule.</p>\n        <div class=\"tablewrap\"><table id=\"salesTable\"></table></div>\n      </div>\n    </section>\n\n    <section id=\"view-stock\" class=\"view hidden\">\n      <div class=\"tiles\" id=\"stockKpis\"></div>\n      <div class=\"card\">\n        <div class=\"card-head\">\n          <h2>Articles en ligne</h2>\n          <div class=\"row\">\n            <input id=\"stockSearch\" type=\"search\" placeholder=\"Rechercher…\" />\n            <button id=\"exportStock\" class=\"btn\">Exporter CSV</button>\n          </div>\n        </div>\n        <p class=\"muted small\">Le prix d'achat saisi ici est reporté automatiquement sur la vente quand l'article part.</p>\n        <div class=\"tablewrap\"><table id=\"stockTable\"></table></div>\n      </div>\n    </section>\n\n    <section id=\"view-activity\" class=\"view hidden\">\n      <div class=\"tiles\" id=\"activityKpis\"></div>\n      <div class=\"card\">\n        <h2>Activité des 30 derniers jours</h2>\n        <div class=\"tablewrap\"><table id=\"activityTable\"></table></div>\n      </div>\n      <div class=\"card\">\n        <h2>Journal</h2>\n        <div id=\"logs\" class=\"logs\"></div>\n      </div>\n    </section>\n  </main>\n\n  <div id=\"tooltip\" class=\"tooltip hidden\"></div>",
+    css: ":host {\n  --surface-0: #f7f5f9;\n  --surface-1: #ffffff;\n  --border: #e7e2ec;\n  --text-primary: #211d27;\n  --text-secondary: #6b6574;\n  --grid: #e9edf0;\n  --brand: #5a2d7a;\n  --series-1: #5a2d7a; /* CA */\n  --series-2: #d39a1c; /* Marge */\n  --good: #0f7b3d;\n  --critical: #c1272d;\n  color-scheme: light;\n}\n@media (prefers-color-scheme: dark) {\n  :host {\n    --surface-0: #1c1a20;\n    --surface-1: #26232b;\n    --border: #34303b;\n    --text-primary: #efefef;\n    --text-secondary: #9c9c9c;\n    --grid: #2a2d31;\n    --brand: #b98ee0;\n    --series-1: #b98ee0;\n    --series-2: #e9b949;\n    --good: #3cbf6e;\n    --critical: #f0656b;\n    color-scheme: dark;\n  }\n}\n\n* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }\n.page-root { margin: 0; background: var(--surface-0); color: var(--text-primary); font: 14px/1.45 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n.hidden { display: none !important; }\n.muted { color: var(--text-secondary); }\n.small { font-size: 12.5px; margin: 0 0 10px; }\n\n.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 24px; padding: 12px 28px; background: var(--surface-1); border-bottom: 1px solid var(--border); }\n.brand { display: flex; align-items: center; gap: 10px; font: 700 18px ui-rounded, \"SF Pro Rounded\", system-ui, sans-serif; color: var(--text-primary); white-space: nowrap; }\n.brand svg { flex: none; }\n.brand span { font: 400 14px system-ui, -apple-system, sans-serif; color: var(--text-secondary); }\nnav { display: flex; gap: 4px; flex: 1; }\nnav button { background: none; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; color: var(--text-secondary); font: inherit; }\nnav button.active { background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand); font-weight: 600; }\n.sync { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }\n\n.banner { margin: 16px 28px 0; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--critical) 12%, var(--surface-1)); color: var(--text-primary); }\n.banner.ok { background: color-mix(in srgb, var(--good) 14%, var(--surface-1)); }\n\nmain { padding: 18px 28px 40px; max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }\n.filters { display: flex; gap: 12px; }\n.filters label { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); }\nselect, input { font: inherit; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; }\n.view { display: flex; flex-direction: column; gap: 16px; }\n\n.btn { font: inherit; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); border-radius: 8px; padding: 7px 12px; cursor: pointer; }\n.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }\n.btn:disabled { opacity: .55; cursor: progress; }\n.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }\n\n.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }\n.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }\n.tile .label { color: var(--text-secondary); font-size: 12.5px; }\n.tile .value { font-size: 26px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }\n.tile .sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }\n\n.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }\n.card h2 { font-size: 15px; margin: 0 0 10px; }\n.card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }\n.card-head h2 { margin: 0; }\n.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }\n@media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } .top { flex-wrap: wrap; } }\n\n.legend { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 12.5px; }\n.sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-left: 8px; }\n.sw.s1 { background: var(--series-1); }\n.sw.s2 { background: var(--series-2); }\n\n.chart { width: 100%; height: 280px; }\n.chart svg { display: block; width: 100%; height: 100%; }\n.chart .gridline { stroke: var(--grid); stroke-width: 1; }\n.chart .baseline { stroke: var(--text-secondary); stroke-width: 1; opacity: .5; }\n.chart .axis { fill: var(--text-secondary); font-size: 11px; }\n.chart .bar-1 { fill: var(--series-1); }\n.chart .bar-2 { fill: var(--series-2); }\n.chart .hit { fill: transparent; cursor: default; }\n.chart .hit:hover { fill: color-mix(in srgb, var(--text-primary) 5%, transparent); }\ndetails { margin-top: 8px; }\nsummary { cursor: pointer; color: var(--text-secondary); font-size: 12.5px; }\n\n.tooltip { position: fixed; z-index: 20; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; box-shadow: 0 6px 20px rgba(0,0,0,.15); min-width: 140px; }\n.tooltip b { display: block; margin-bottom: 4px; }\n.tooltip .tr { display: flex; justify-content: space-between; gap: 14px; align-items: center; }\n.tooltip .tr span:first-child { display: flex; align-items: center; gap: 6px; }\n\n.tablewrap { overflow-x: auto; }\ntable { width: 100%; border-collapse: collapse; font-size: 13px; }\nth { text-align: left; font-weight: 600; color: var(--text-secondary); font-size: 12px; padding: 8px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; cursor: default; }\nth[data-sort] { cursor: pointer; }\ntd { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }\ntd.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }\ntd input { width: 86px; padding: 4px 6px; text-align: right; }\ntd input.note { width: 140px; text-align: left; }\ntd img { width: 34px; height: 34px; object-fit: cover; border-radius: 6px; display: block; background: var(--grid); }\n.pos { color: var(--good); font-weight: 600; }\n.neg { color: var(--critical); font-weight: 600; }\n.pill { font-size: 11px; padding: 2px 7px; border-radius: 99px; background: var(--grid); color: var(--text-secondary); white-space: nowrap; }\n.pill.cancelled { background: color-mix(in srgb, var(--critical) 15%, transparent); color: var(--critical); }\n.pill.completed { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }\n.link { background: none; border: none; color: var(--critical); cursor: pointer; font: inherit; }\n.list { display: flex; flex-direction: column; }\n.list .li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); }\n.list .li:last-child { border-bottom: none; }\n.list .li .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.empty { color: var(--text-secondary); padding: 18px 0; text-align: center; }\n\n.addform { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; align-items: end; padding: 12px; margin-bottom: 10px; border: 1px dashed var(--border); border-radius: 10px; }\n.addform label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); }\n\n.logs { max-height: 380px; overflow-y: auto; font-size: 12.5px; display: flex; flex-direction: column; gap: 3px; }\n.log { padding: 5px 8px; border-radius: 6px; background: var(--surface-0); }\n.log time { color: var(--text-secondary); margin-right: 8px; }\n.log.error { color: var(--critical); }\n@media (prefers-color-scheme: dark) { .btn.primary { color: #1c1222; } }\n\n",
     init: function (document, window, chrome) {
 /* VintPilot — tableau de bord perso : ventes, marge, stock, activité */
 const { core, store } = globalThis.VP;
@@ -2920,7 +3195,7 @@ function renderStock() {
   const cols = [
     { label: "" }, { label: "Article", sort: "title" }, { label: "Prix", sort: "price", num: true },
     { label: "Prix d'achat", num: true }, { label: "Marge potentielle", sort: "potential", num: true },
-    { label: "En ligne", sort: "age", num: true }, { label: "❤", sort: "fav", num: true }, { label: "👁", sort: "views", num: true },
+    { label: "En ligne", sort: "age", num: true }, { label: "Favoris", sort: "fav", num: true }, { label: "Vues", sort: "views", num: true },
   ];
   $("stockTable").innerHTML = header("stock", cols, st) + (rows.length ? rows.map((i) => `<tr data-id="${esc(i.id)}">
       <td>${i.thumb ? `<img src="${esc(i.thumb)}" alt="">` : ""}</td>
@@ -3009,7 +3284,7 @@ $("syncBtn").onclick = async () => {
     else banner((r && r.error) || "Synchro impossible.");
   } finally {
     btn.disabled = false;
-    btn.textContent = "↻ Synchroniser";
+    btn.textContent = "Synchroniser";
   }
 };
 
@@ -3028,8 +3303,8 @@ load();
     },
   },
   options: {
-    html: "<h1>⚡ VintPilot — Options</h1>\n\n  <h2>Rythme</h2>\n  <p class=\"muted\">Délai aléatoire entre deux actions. Il n'y a aucune limite par jour ; le délai sert seulement à ne pas se faire repérer par Vinted. Plus il est court, plus le risque de blocage du compte augmente.</p>\n  <div class=\"grid\">\n    <label>Délai min entre actions (s)<input type=\"number\" id=\"minDelaySec\" min=\"1\" /></label>\n    <label>Délai max entre actions (s)<input type=\"number\" id=\"maxDelaySec\" min=\"1\" /></label>\n  </div>\n\n  <h2>Compte Vinted</h2>\n  <label>Identifiant de membre (seulement si la détection automatique échoue — le nombre dans l'URL de ton profil /member/123456)\n    <input type=\"text\" id=\"manualUserId\" placeholder=\"détection automatique\" /></label>\n\n  <h2>Assistant IA (Claude)</h2>\n  <p class=\"muted\">Sert à rédiger tes annonces et à répondre aux acheteurs. Crée une clé sur console.anthropic.com (Settings → API Keys) et ajoute quelques euros de crédit : chaque appel coûte environ 1 à 3 centimes. La clé reste sur cet appareil et n'est envoyée qu'à api.anthropic.com.</p>\n  <div class=\"grid\">\n    <label>Clé API<input type=\"password\" id=\"aiKey\" placeholder=\"sk-ant-…\" autocomplete=\"off\" /></label>\n    <label>Modèle\n      <select id=\"aiModel\">\n        <option value=\"claude-opus-5-5\">Claude Opus 5.5 (meilleure qualité)</option>\n        <option value=\"claude-sonnet-5-5\">Claude Sonnet 5.5 (2× moins cher)</option>\n        <option value=\"claude-haiku-5-5\">Claude Haiku 5.5 (le moins cher)</option>\n      </select></label>\n  </div>\n  <label style=\"margin-top:12px\">Ton profil de vendeur : ce que l'IA doit savoir pour répondre à ta place\n    <textarea id=\"aiProfile\" rows=\"4\" placeholder=\"Ex. : j'envoie sous 48 h via Mondial Relay ou Vinted Go. -15 % dès 3 articles. Je ne baisse pas sous 20 % du prix. Je tutoie. Pas d'échange, pas de remise en main propre.\"></textarea></label>\n\n  <h2>Blocs d'annonce</h2>\n  <p class=\"muted\">Textes à ajouter d'un clic à la fin de tes descriptions (onglet 📝 Annonce du panneau).</p>\n  <div id=\"listingTemplates\"></div>\n  <button id=\"addListingTpl\">+ Ajouter un bloc</button>\n\n  <h2>Modèles de réponse</h2>\n  <p class=\"muted\">Variables disponibles : {username} {title} {price}</p>\n  <div id=\"templates\"></div>\n  <button id=\"addTpl\">+ Ajouter un modèle</button>\n\n  <p style=\"margin-top:28px\"><button class=\"primary\" id=\"save\">Enregistrer</button><span id=\"saved\"></span></p>\n\n  <h2>Données</h2>\n  <button id=\"export\">Exporter le journal (CSV)</button>\n  <button id=\"resetSeen\">Oublier les favoris / offres déjà traités</button>",
-    css: "\n\n    .page-root { max-width: 720px; margin: 30px auto; padding: 0 20px; font: 14px -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; color: #1d2329; }\n    h1 { color: #0b7a75; }\n    h2 { margin-top: 28px; font-size: 16px; border-bottom: 1px solid #e6e9ec; padding-bottom: 6px; }\n    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }\n    label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #4b5560; }\n    input, textarea, select { border: 1px solid #cfd6db; border-radius: 6px; padding: 7px; font: inherit; }\n    .tpl { display: grid; grid-template-columns: 160px 1fr 32px; gap: 8px; margin-bottom: 8px; }\n    button { border: 1px solid #cfd6db; background: #fff; border-radius: 8px; padding: 8px 14px; cursor: pointer; font: inherit; }\n    .primary { background: #0b7a75; color: #fff; border-color: #0b7a75; font-weight: 600; }\n    .muted { color: #6b7680; font-size: 13px; }\n    #saved { color: #0b7a75; margin-left: 10px; }\n  ",
+    html: "<div class=\"wrap\">\n  <header class=\"top\">\n    <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"40\" height=\"40\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect width=\"32\" height=\"32\" rx=\"9\" fill=\"#5A2D7A\"/><g color=\"#FFFFFF\" transform=\"translate(3.2 4) scale(.8)\"><path d=\"M16 13.4v-2.1A3.3 3.3 0 1 0 12.7 8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\"/><path d=\"M10.6 6.9l2.1 2.4 2.2-2.3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M16 13.4L4.6 21.4c-1.1.8-.6 2.5.8 2.5h21.2c1.4 0 1.9-1.7.8-2.5L16 13.4z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linejoin=\"round\"/></g></svg>\n    <div><h1>Réglages</h1><p>VintPilot : rythme, compte, assistant IA et textes enregistrés.</p></div>\n  </header>\n\n  <section>\n    <h2>Rythme</h2>\n    <div class=\"card\">\n      <p class=\"muted\">Délai au hasard entre deux actions. Il n'y a pas de limite par jour : le délai sert à rester discret auprès de Vinted. Plus il est court, plus le compte risque d'être bloqué.</p>\n      <div class=\"grid\">\n        <label>Délai minimum entre deux actions (secondes)<input type=\"number\" id=\"minDelaySec\" min=\"1\" inputmode=\"numeric\" /></label>\n        <label>Délai maximum (secondes)<input type=\"number\" id=\"maxDelaySec\" min=\"1\" inputmode=\"numeric\" /></label>\n      </div>\n    </div>\n  </section>\n\n  <section>\n    <h2>Compte Vinted</h2>\n    <div class=\"card\">\n      <label>Numéro de membre, seulement si la détection automatique échoue (le nombre dans l'adresse de ton profil : /member/123456)\n        <input type=\"text\" id=\"manualUserId\" placeholder=\"Détection automatique\" inputmode=\"numeric\" /></label>\n    </div>\n  </section>\n\n  <section>\n    <h2>Assistant IA (Claude)</h2>\n    <div class=\"card\">\n      <p class=\"muted\">Rédige tes annonces et répond aux acheteurs. Crée une clé sur console.anthropic.com (Settings, puis API Keys) et ajoute quelques euros de crédit : chaque appel coûte environ 1 à 3 centimes. La clé reste sur cet appareil et n'est envoyée qu'à api.anthropic.com.</p>\n      <div class=\"grid\">\n        <label>Clé API<input type=\"password\" id=\"aiKey\" placeholder=\"sk-ant-…\" autocomplete=\"off\" /></label>\n        <label>Modèle\n          <select id=\"aiModel\">\n            <option value=\"claude-opus-5-5\">Claude Opus 5.5 (meilleure qualité)</option>\n            <option value=\"claude-sonnet-5-5\">Claude Sonnet 5.5 (2 fois moins cher)</option>\n            <option value=\"claude-haiku-5-5\">Claude Haiku 5.5 (le moins cher)</option>\n          </select></label>\n      </div>\n      <label>Ton profil de vendeuse : ce que l'IA doit savoir pour répondre à ta place\n        <textarea id=\"aiProfile\" rows=\"4\" placeholder=\"Ex. : j'envoie sous 48 h via Mondial Relay ou Vinted Go. −15 % dès 3 articles. Je ne baisse pas de plus de 20 %. Je tutoie. Pas d'échange, pas de remise en main propre.\"></textarea></label>\n    </div>\n  </section>\n\n  <section>\n    <h2>Blocs d'annonce</h2>\n    <div class=\"card\">\n      <p class=\"muted\">Textes à ajouter d'un geste à la fin de tes descriptions (panneau, Annonces, Rédiger).</p>\n      <div id=\"listingTemplates\"></div>\n      <button id=\"addListingTpl\" class=\"add\">Ajouter un bloc</button>\n    </div>\n  </section>\n\n  <section>\n    <h2>Réponses rapides</h2>\n    <div class=\"card\">\n      <p class=\"muted\">Variables : {username} pour le pseudo, {title} pour l'article, {price} pour le prix.</p>\n      <div id=\"templates\"></div>\n      <button id=\"addTpl\" class=\"add\">Ajouter une réponse</button>\n    </div>\n  </section>\n\n  <div class=\"savebar\"><button class=\"primary\" id=\"save\">Enregistrer</button><span id=\"saved\" role=\"status\"></span></div>\n\n  <section>\n    <h2>Données</h2>\n    <div class=\"card\">\n      <div class=\"row\">\n        <button id=\"export\">Exporter le journal (CSV)</button>\n        <button id=\"resetSeen\">Oublier les favoris et offres déjà traités</button>\n      </div>\n    </div>\n  </section>\n </div>",
+    css: "\n\n    :host { --plum: #5a2d7a; --plum-soft: #f2ebf7; --ink: #211d27; --slate: #6b6574; --line: #e7e2ec; --ground: #f7f5f9; --paper: #fff; color-scheme: light; }\n    @media (prefers-color-scheme: dark) { :host { --plum: #b98ee0; --plum-soft: #2f2340; --ink: #f1edf5; --slate: #a69fb1; --line: #34303b; --ground: #1c1a20; --paper: #26232b; color-scheme: dark; } }\n    .page-root { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif; }\n    .wrap { max-width: 720px; margin: 0 auto; padding: 28px 20px 80px; }\n    .top { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }\n    .top svg { flex: none; }\n    h1 { margin: 0; font: 700 26px/1.1 ui-rounded, \"SF Pro Rounded\", system-ui, sans-serif; letter-spacing: -.3px; }\n    h1 + p { margin: 2px 0 0; color: var(--slate); font-size: 14px; }\n    section { margin-top: 26px; }\n    h2 { margin: 0 4px 8px; font: 650 17px/1.2 ui-rounded, \"SF Pro Rounded\", system-ui, sans-serif; }\n    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }\n    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }\n    label { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: var(--slate); font-weight: 500; }\n    input, textarea, select { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 15px; color: var(--ink); background: var(--paper); min-height: 44px; }\n    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--plum); box-shadow: 0 0 0 3px var(--plum-soft); }\n    textarea { resize: vertical; line-height: 1.45; }\n    .tpl { display: grid; grid-template-columns: 170px 1fr 44px; gap: 8px; align-items: start; }\n    @media (max-width: 560px) { .tpl { grid-template-columns: 1fr 44px; } .tpl textarea { grid-column: 1 / -1; grid-row: 2; } }\n    button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 12px; min-height: 44px; padding: 0 16px; cursor: pointer; font: inherit; font-weight: 550; }\n    .tpl button { color: var(--slate); padding: 0; }\n    #templates, #listingTemplates { display: flex; flex-direction: column; gap: 10px; }\n    .add { align-self: flex-start; color: var(--plum); border-style: dashed; }\n    .primary { background: var(--plum); color: #fff; border-color: var(--plum); font-weight: 650; }\n    @media (prefers-color-scheme: dark) { .primary { color: #1c1222; } }\n    .muted { color: var(--slate); font-size: 13.5px; margin: 0; }\n    .savebar { position: sticky; bottom: 0; margin-top: 26px; padding: 14px 0; background: linear-gradient(to top, var(--ground) 70%, transparent); display: flex; align-items: center; gap: 12px; }\n    #saved { color: var(--plum); font-weight: 600; }\n    .row { display: flex; gap: 10px; flex-wrap: wrap; }\n    :focus-visible { outline: 2.5px solid var(--plum); outline-offset: 2px; }\n  ",
     init: function (document, window, chrome) {
 const { store } = globalThis.VP;
 const $ = (id) => document.getElementById(id);
@@ -3039,7 +3314,7 @@ function tplRow(t = { name: "", body: "" }) {
   row.className = "tpl";
   const name = Object.assign(document.createElement("input"), { value: t.name, placeholder: "Nom" });
   const body = Object.assign(document.createElement("textarea"), { value: t.body, rows: 2, placeholder: "Texte du message" });
-  const del = Object.assign(document.createElement("button"), { textContent: "✕", title: "Supprimer", onclick: () => row.remove() });
+  const del = Object.assign(document.createElement("button"), { textContent: "✕", title: "Supprimer", ariaLabel: "Supprimer", onclick: () => row.remove() });
   row.append(name, body, del);
   return row;
 }
@@ -3076,7 +3351,7 @@ $("save").onclick = async () => {
   await store.set("aiKey", $("aiKey").value.trim());
   const uid = $("manualUserId").value.trim();
   await store.set("manualUserId", /^\d+$/.test(uid) ? uid : null);
-  $("saved").textContent = "✓ Enregistré";
+  $("saved").textContent = "Enregistré";
   setTimeout(() => ($("saved").textContent = ""), 2000);
   load();
 };
@@ -3132,7 +3407,7 @@ load();
     const page = VP_PAGES[name];
     const host = document.createElement("div");
     host.id = "vintpilot-page";
-    host.style.cssText = "position:fixed;inset:0;z-index:2147483647;overflow:auto;-webkit-overflow-scrolling:touch;background:#f4f6f8";
+    host.style.cssText = "position:fixed;inset:0;z-index:2147483647;overflow:auto;-webkit-overflow-scrolling:touch;background:#f7f5f9";
     const shadow = host.attachShadow({ mode: "open" });
     globalThis.VP.adoptCss(shadow, page.css + CLOSE_CSS);
     const rootEl = document.createElement("div");
@@ -3142,7 +3417,7 @@ load();
 
     const close = document.createElement("button");
     close.className = "vp-close";
-    close.textContent = "✕ Fermer";
+    close.textContent = "Fermer";
     close.onclick = closePage;
     const slot = shadow.querySelector(".sync");
     if (slot) slot.appendChild(close);
@@ -3178,7 +3453,7 @@ load();
   }
 
   const CLOSE_CSS = `
-    .vp-close { font: inherit; font-size: 13px; border: 1px solid #cfd6db; background: #fff; color: #1d2329; border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+    .vp-close { font: 600 14px system-ui, -apple-system, sans-serif; border: 1px solid #e7e2ec; background: #fff; color: #5a2d7a; border-radius: 12px; min-height: 40px; padding: 0 14px; cursor: pointer; box-shadow: 0 2px 8px rgba(33,18,44,.1); }
     .vp-closebar { height: 0; }
     .page-root > .vp-close { position: fixed; top: 12px; right: 16px; z-index: 10; }
     .page-root { min-height: 100%; }
@@ -3190,7 +3465,7 @@ load();
     const host = document.createElement("div");
     host.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:2147483647";
     const sh = host.attachShadow({ mode: "open" });
-    globalThis.VP.adoptCss(sh, `.t{font:14px -apple-system,sans-serif;background:#1d2329;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:90vw}.t b{display:block;margin-bottom:2px}`);
+    globalThis.VP.adoptCss(sh, `.t{font:14px -apple-system,sans-serif;background:#211d27;color:#fff;padding:12px 16px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:90vw}.t b{display:block;margin-bottom:2px}`);
     const t = document.createElement("div");
     t.className = "t";
     t.innerHTML = "<b></b><span></span>";

@@ -1,28 +1,28 @@
 :root {
-  --surface-0: #f4f6f8;
+  --surface-0: #f7f5f9;
   --surface-1: #ffffff;
-  --border: #e3e7eb;
-  --text-primary: #1d2329;
-  --text-secondary: #5f6b76;
+  --border: #e7e2ec;
+  --text-primary: #211d27;
+  --text-secondary: #6b6574;
   --grid: #e9edf0;
-  --brand: #0b7a75;
-  --series-1: #257de0; /* CA */
-  --series-2: #f47230; /* Marge */
+  --brand: #5a2d7a;
+  --series-1: #5a2d7a; /* CA */
+  --series-2: #d39a1c; /* Marge */
   --good: #0f7b3d;
   --critical: #c1272d;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --surface-0: #111315;
-    --surface-1: #191919;
-    --border: #2c3035;
+    --surface-0: #1c1a20;
+    --surface-1: #26232b;
+    --border: #34303b;
     --text-primary: #efefef;
     --text-secondary: #9c9c9c;
     --grid: #2a2d31;
-    --brand: #19a39c;
-    --series-1: #338ced;
-    --series-2: #e76624;
+    --brand: #b98ee0;
+    --series-1: #b98ee0;
+    --series-2: #e9b949;
     --good: #3cbf6e;
     --critical: #f0656b;
     color-scheme: dark;
@@ -36,8 +36,9 @@ body { margin: 0; background: var(--surface-0); color: var(--text-primary); font
 .small { font-size: 12.5px; margin: 0 0 10px; }
 
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 24px; padding: 12px 28px; background: var(--surface-1); border-bottom: 1px solid var(--border); }
-.brand { font-weight: 700; font-size: 17px; color: var(--brand); white-space: nowrap; }
-.brand span { font-weight: 400; color: var(--text-secondary); font-size: 14px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 700 18px ui-rounded, "SF Pro Rounded", system-ui, sans-serif; color: var(--text-primary); white-space: nowrap; }
+.brand svg { flex: none; }
+.brand span { font: 400 14px system-ui, -apple-system, sans-serif; color: var(--text-secondary); }
 nav { display: flex; gap: 4px; flex: 1; }
 nav button { background: none; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; color: var(--text-secondary); font: inherit; }
 nav button.active { background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand); font-weight: 600; }
@@ -120,3 +121,4 @@ td img { width: 34px; height: 34px; object-fit: cover; border-radius: 6px; displ
 .log { padding: 5px 8px; border-radius: 6px; background: var(--surface-0); }
 .log time { color: var(--text-secondary); margin-right: 8px; }
 .log.error { color: var(--critical); }
+@media (prefers-color-scheme: dark) { .btn.primary { color: #1c1222; } }
