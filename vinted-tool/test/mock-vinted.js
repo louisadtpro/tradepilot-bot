@@ -1,5 +1,6 @@
 /* Faux vinted.fr pour les tests (pages + API) */
 const calls = [];
+const mode = { notifApi404: false };
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
 
 const page404 = `<!doctype html><html><head><meta name="csrf-token" content="tok123"></head>
@@ -27,6 +28,7 @@ function api(route) {
     return json({ item: { id: 101 } });
   }
   if (p === "/api/v2/items/1/delete") return json({ code: 0 });
+  if (mode.notifApi404 && /notifications/.test(p)) return route.fulfill({ status: 404, body: "{}" });
   if (p === "/api/v2/notifications" || p === "/api/v3/notifications/feed") return json({ notifications: [{ id: 7, entry_type: 20, body: "marie a ajouté ton article en favori", link: "https://www.vinted.fr/items/1-pull", user_id: 77, subject_id: 1 }] });
   if (p === "/api/v2/conversations" && req.method() === "POST") return json({ conversation: { id: 555, transaction: { id: 888 } } });
   if (p === "/api/v2/conversations/555/replies") return json({ ok: 1 });
@@ -84,4 +86,8 @@ function demoOrders() {
 // Page « Notifications » dont le propre code appelle une adresse différente de celle prévue
 const notifPage = page404.replace("</body>", `<script>fetch("/api/v3/notifications/feed?page=1&per_page=20")</script></body>`);
 
-module.exports = { api, calls, PNG, page404, demoOrders, notifPage };
+// Page Notifications rendue côté serveur (Next.js) : les données sont dans self.__next_f.push
+const rsc = '2:["$","div",null,{"notifications":[{"id":81,"entry_type":20,"body":"melmnrc a ajouté ton article Écharpe à ses favoris.","link":"https://www.vinted.fr/items/1-echarpe","user_id":91,"subject_id":1}]}]';
+const notifSsrPage = page404.replace("</body>", `<script>self.__next_f.push([1,${JSON.stringify(rsc)}])</script></body>`);
+
+module.exports = { api, calls, PNG, page404, demoOrders, notifPage, notifSsrPage, mode };

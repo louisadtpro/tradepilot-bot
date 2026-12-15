@@ -11,7 +11,7 @@ const os = require("os");
 const fs = require("fs");
 
 const EXT = path.resolve(__dirname, "..");
-const { api, calls, PNG, page404, demoOrders, notifPage } = require("./mock-vinted");
+const { api, calls, PNG, page404, demoOrders, notifPage, notifSsrPage, mode } = require("./mock-vinted");
 const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-anthropic");
 
 (async () => {
@@ -28,7 +28,7 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   await ctx.route("https://www.vinted.fr/**", (route) => {
     const u = new URL(route.request().url());
     if (u.pathname.startsWith("/api/")) return api(route);
-    return route.fulfill({ status: 200, contentType: "text/html", body: u.pathname === "/items/new" ? sellPage : u.pathname === "/notifications" ? notifPage : page404 });
+    return route.fulfill({ status: 200, contentType: "text/html", body: u.pathname === "/items/new" ? sellPage : u.pathname === "/notifications" ? (mode.notifApi404 ? notifSsrPage : notifPage) : page404 });
   });
 
   let [sw] = ctx.serviceWorkers();
@@ -137,6 +137,24 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   await shadow(".tab", { hasText: "Journal" }).click();
   await shadow(".diag summary").click();
   assert((await shadow(".diag pre").textContent()).includes("/api/v3/notifications/feed"), "diagnostic");
+
+  // Plan B : l'API des notifications répond 404 → lecture de la page Notifications (rendue côté serveur)
+  mode.notifApi404 = true;
+  await sw.evaluate(() => chrome.storage.local.set({ learnedEndpoints: {} }));
+  await page.goto("https://www.vinted.fr/");
+  await page.waitForSelector("#vintpilot-host", { state: "attached" });
+  await shadow(".fab").click();
+  await shadow(".tab", { hasText: "Favoris" }).click();
+  const convBefore = calls.filter((c) => c.startsWith("POST /api/v2/conversations ")).length;
+  await shadow("button", { hasText: "Traiter les favoris" }).click();
+  await page.waitForTimeout(4000); if (process.env.DBG) console.log("LOGS", JSON.stringify((await sw.evaluate(() => chrome.storage.local.get("logs"))).logs.slice(0, 4)));
+  await shadow(".log.ok", { hasText: "melmnrc" }).waitFor({ timeout: 15000 });
+  assert(calls.filter((c) => c.startsWith("POST /api/v2/conversations ")).length === convBefore + 1, "message envoyé via la page");
+  await shadow(".tab", { hasText: "Journal" }).click();
+  await shadow(".diag summary").click();
+  await shadow("button", { hasText: "Analyser la page Notifications" }).click();
+  await page.waitForFunction(() => /Objets de notification trouvés : 1/.test(document.getElementById("vintpilot-host").shadowRoot.querySelector(".diag pre").textContent));
+  mode.notifApi404 = false;
 
   // Messages après vente : activés depuis 5 jours → remerciement aux ventes récentes uniquement
   const since = Date.now() - 5 * 86400000;

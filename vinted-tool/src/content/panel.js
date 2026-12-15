@@ -454,8 +454,13 @@
       el("summary", {}, "🔧 Diagnostic des adresses Vinted"),
       el("pre", {}, text),
       el("div", { class: "row" },
-        el("button", { class: "btn small", onclick: () => copy(text) }, "📋 Copier"),
-        el("button", { class: "btn small", onclick: async () => { await api.forget(); flash("Adresses oubliées"); render(); } }, "Oublier les adresses apprises")));
+        el("button", { class: "btn small", onclick: (e) => copy(e.target.closest(".diag").querySelector("pre").textContent) }, "📋 Copier"),
+        el("button", { class: "btn small", onclick: async () => { await api.forget(); flash("Adresses oubliées"); render(); } }, "Oublier les adresses apprises"),
+        el("button", { class: "btn small", onclick: async (e) => {
+          const pre = e.target.closest(".diag").querySelector("pre");
+          pre.textContent = "Analyse en cours…";
+          try { pre.textContent = await api.analyzeNotificationsPage(); } catch (err) { pre.textContent = "Erreur : " + err.message; }
+        } }, "🔍 Analyser la page Notifications")));
   }
 
   /* ───────── Petits composants ───────── */
