@@ -88,6 +88,18 @@
       await log("error", `Lecture des favoris impossible : ${e.message}`);
       return 0;
     }
+    // Favoris lus à l'écran : on retrouve l'article par son titre
+    if (favs.some((f) => !f.itemId && f.title)) {
+      const norm = (t) => String(t || "").toLowerCase().replace(/\s+/g, " ").trim();
+      const mine = await safeItems();
+      for (const f of favs) {
+        if (f.itemId || !f.title) continue;
+        const t = norm(f.title).replace(/…$/, "");
+        const hit = mine.find((i) => norm(i.title) === t) || mine.find((i) => t.length > 12 && norm(i.title).startsWith(t.slice(0, 40)));
+        if (hit) f.itemId = hit.id;
+      }
+      favs = favs.filter((f) => f.itemId);
+    }
     const fresh = [];
     for (const f of favs) if (!(await store.seen("fav", `${f.itemId}:${f.userId}`))) fresh.push(f);
     if (!fresh.length) {

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         VintPilot — Automatisation Vinted
 // @namespace    vintpilot
-// @version      0.4.3
+// @version      0.4.4
 // @description  Republication, messages aux favoris, offres automatiques, bordereaux en un clic, messages après vente et assistant IA, depuis un panneau intégré à Vinted.
 // @match        https://www.vinted.fr/*
 // @match        https://www.vinted.be/*
@@ -568,26 +568,125 @@ globalThis.VP.panelCss = ":host { all: initial; }\n* { box-sizing: border-box; f
     }
     return out;
   }
-  async function notificationsFromPage() {
-    const { text } = await fetchPageText("/notifications");
+  /* La vraie page Notifications n'est pas forcément /notifications : on retient celle
+   * où des notifications de favoris ont été vues à l'écran. */
+  const FAV_LINE = /^\s*(\S+)\s+a ajouté ton article\s+([\s\S]+?)\s+à ses favoris/i;
+  let notifPagePath = null;
+  root.VP.store.get("notifPagePath", null).then((v) => { if (v) notifPagePath = v; });
+  function pageCandidates() {
+    return [...new Set([notifPagePath, "/member/notifications", "/notifications"].filter(Boolean))];
+  }
+  async function fetchNotifPage() {
+    let last;
+    for (const path of pageCandidates()) {
+      last = await fetchPageText(path).catch(() => null);
+      if (last && last.status < 400) return { path, ...last };
+    }
+    return { path: pageCandidates().pop(), ...(last || { status: 0, html: "", text: "" }) };
+  }
+  function objectsIn(text) {
     for (const key of ["entry_type", "subject_id", "notification_type"]) {
       const objs = extractObjects(text, key);
       if (objs.length) return objs;
     }
     return [];
   }
+  async function notificationsFromPage() {
+    for (const path of pageCandidates()) {
+      const r = await fetchPageText(path).catch(() => null);
+      if (!r || r.status >= 400) continue;
+      const objs = objectsIn(r.text);
+      if (objs.length) return objs;
+    }
+    return [];
+  }
+
+  /** Favoris lus directement dans l'affichage d'une page de notifications */
+  function favoritesFromDom(doc) {
+    const out = [], rows = new Set();
+    if (!doc || !doc.body) return out;
+    const walker = doc.createTreeWalker(doc.body, 4 /* NodeFilter.SHOW_TEXT */);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!/a ajouté ton article/i.test(node.nodeValue || "")) continue;
+      // Remonte jusqu'à la ligne : le plus grand bloc qui ne contient qu'une notification
+      let row = node.parentElement;
+      for (let up = 0; up < 8 && row.parentElement; up++) {
+        const parentText = row.parentElement.textContent || "";
+        if ((parentText.match(/a ajouté ton article/gi) || []).length > 1) break;
+        row = row.parentElement;
+      }
+      if (rows.has(row)) continue;
+      rows.add(row);
+      const text = (row.textContent || "").replace(/\s+/g, " ").trim();
+      const m = text.match(FAV_LINE);
+      if (!m) continue;
+      const hrefs = [row, ...row.querySelectorAll("a[href]")].map((a) => a.getAttribute && a.getAttribute("href")).filter(Boolean);
+      const find = (re) => { for (const h of hrefs) { const x = h.match(re); if (x) return x[1]; } return null; };
+      out.push({
+        username: m[1].replace(/[^\w.\-]/g, ""),
+        title: m[2].trim(),
+        itemId: find(/items\/(\d+)/),
+        userId: find(/member\/(\d+)/),
+        hrefs,
+        body: text.slice(0, 300),
+      });
+    }
+    return out;
+  }
+  // Quand la page de notifications est ouverte, on garde ce qu'elle affiche
+  async function captureDomFavorites() {
+    const found = favoritesFromDom(document);
+    if (!found.length) return found;
+    if (notifPagePath !== location.pathname) {
+      notifPagePath = location.pathname;
+      await root.VP.store.set("notifPagePath", notifPagePath);
+      root.VP.store.log("ok", `Page des notifications reconnue : ${notifPagePath}`);
+    }
+    await root.VP.store.set("domFavorites", { at: Date.now(), list: found.map(({ hrefs, ...f }) => f) });
+    return found;
+  }
+  if (typeof document !== "undefined") {
+    for (const ms of [2500, 8000, 20000]) setTimeout(() => captureDomFavorites().catch(() => {}), ms);
+  }
+  // Retrouve l'identifiant d'un membre à partir de son pseudo (/member/pseudo redirige vers /member/123-pseudo)
+  const userIdCache = {};
+  async function userIdFromName(name) {
+    if (!name) return null;
+    if (name in userIdCache) return userIdCache[name];
+    let id = null;
+    try {
+      const path = `/member/${encodeURIComponent(name)}`;
+      ownCalls.add(path);
+      const res = await fetch(path, { credentials: "include", headers: { Accept: "text/html" } });
+      const m = (res.url || "").match(/member\/(\d+)/);
+      if (m) id = m[1];
+      else if (res.ok) {
+        const html = await res.text();
+        const x = html.match(new RegExp(`member\\/(\\d+)-${name.replace(/[.\-]/g, "\\$&")}`, "i"));
+        if (x) id = x[1];
+      }
+    } catch (_) {}
+    return (userIdCache[name] = id);
+  }
+
   /** Rapport sur la page Notifications, à copier pour me l'envoyer si les favoris ne marchent pas */
   async function analyzeNotificationsPage() {
-    const { status, html, text } = await fetchPageText("/notifications");
+    const lines = [`Page ouverte : ${location.pathname}`];
+    const dom = favoritesFromDom(document);
+    lines.push(`Favoris visibles à l'écran : ${dom.length}`);
+    if (dom[0]) lines.push("1er favori : " + JSON.stringify(dom[0]).slice(0, 600));
+    if (dom.length) await captureDomFavorites();
+    const res = performance.getEntriesByType("resource").map((e) => e.name).filter((n) => /notif/i.test(n));
+    lines.push(`Appels « notif » vus : ${res.length ? [...new Set(res.map((n) => n.split("?")[0]))].slice(0, 8).join(" · ") : "aucun"}`);
+    const { path, status, html, text } = await fetchNotifPage();
+    lines.push(`Page ${path} → ${status}, HTML ${html.length} car., données décodées ${text.length} car.`);
+    lines.push(`__NEXT_DATA__ : ${/__NEXT_DATA__/.test(html) ? "oui" : "non"} · blocs next_f : ${(html.match(/self\.__next_f\.push/g) || []).length}`);
     const objs = await notificationsFromPage().catch(() => []);
-    const i = text.search(/ajouté ton article|a ajouté|favori/i);
-    return [
-      `Page /notifications → ${status}, HTML ${html.length} car., données décodées ${text.length} car.`,
-      `__NEXT_DATA__ : ${/__NEXT_DATA__/.test(html) ? "oui" : "non"} · blocs next_f : ${(html.match(/self\.__next_f\.push/g) || []).length}`,
-      `Objets de notification trouvés : ${objs.length}`,
-      objs[0] ? "Exemple : " + JSON.stringify(objs[0]).slice(0, 700) : "",
-      i >= 0 ? "Autour de « ajouté » : " + text.slice(Math.max(0, i - 400), i + 300) : "Texte « ajouté » introuvable dans la page.",
-    ].filter(Boolean).join("\n");
+    lines.push(`Objets de notification trouvés : ${objs.length}`);
+    if (objs[0]) lines.push("Exemple : " + JSON.stringify(objs[0]).slice(0, 700));
+    if (!dom.length && !objs.length) lines.push("→ Ouvre la page Notifications de Vinted (la cloche 🔔 puis « Voir tout »), attends qu'elle s'affiche, puis relance l'analyse.");
+    return lines.join("\n");
   }
 
   /** Premier tableau trouvé dans une réponse (le nom de la clé change selon les versions de l'API) */
@@ -810,19 +909,16 @@ globalThis.VP.panelCss = ":host { all: initial; }\n* { box-sizing: border-box; f
   /* ───────── Favoris ───────── */
 
   async function recentFavorites() {
-    let list;
+    let list, apiError = null;
     try {
       list = firstArray(await call("GET", ENDPOINTS.notifications(1)), ["notifications"]);
     } catch (e) {
       if (!(e.status === 404 || e.status === 401 || e.status === 403)) throw e;
+      apiError = e;
       // Plan B : lire les notifications dans la page de Vinted
       list = await notificationsFromPage().catch(() => []);
-      if (!list.length) {
-        e.message += " — et rien trouvé dans la page Notifications. Journal > 🔧 Diagnostic > « Analyser la page Notifications », puis envoie le résultat.";
-        throw e;
-      }
     }
-    return list
+    const favs = list
       .filter((n) => FAVORITE_ENTRY_TYPES.includes(n.entry_type) || FAVORITE_TEXT.test(n.body || ""))
       .map((n) => {
         const itemMatch = (n.link || n.url || "").match(/items\/(\d+)/);
@@ -834,8 +930,22 @@ globalThis.VP.panelCss = ":host { all: initial; }\n* { box-sizing: border-box; f
           username: (n.body || "").split(/\s/)[0].replace(/[^\w.\-]/g, "") || "",
           body: n.body,
         };
-      })
-      .filter((f) => f.userId && f.itemId);
+      });
+    if (apiError && !favs.length) {
+      // Plan C : ce que la page Notifications affiche (à l'écran, ou gardé de la dernière visite)
+      let dom = favoritesFromDom(document);
+      if (dom.length) await captureDomFavorites();
+      else {
+        const saved = await root.VP.store.get("domFavorites", null);
+        if (saved && Date.now() - saved.at < 3 * 24 * 3600e3) dom = saved.list || [];
+      }
+      if (!dom.length) {
+        apiError.message += " — et rien trouvé dans la page Notifications. Ouvre la page Notifications de Vinted (cloche 🔔 > Voir tout), puis relance. Sinon : Journal > 🔧 Diagnostic > « Analyser la page Notifications », et envoie le résultat.";
+        throw apiError;
+      }
+      for (const f of dom) favs.push({ ...f, userId: f.userId || (await userIdFromName(f.username)) });
+    }
+    return favs.filter((f) => f.userId && (f.itemId || f.title));
   }
 
   async function openConversation(itemId, userId) {
@@ -1609,6 +1719,18 @@ Règles :
     } catch (e) {
       await log("error", `Lecture des favoris impossible : ${e.message}`);
       return 0;
+    }
+    // Favoris lus à l'écran : on retrouve l'article par son titre
+    if (favs.some((f) => !f.itemId && f.title)) {
+      const norm = (t) => String(t || "").toLowerCase().replace(/\s+/g, " ").trim();
+      const mine = await safeItems();
+      for (const f of favs) {
+        if (f.itemId || !f.title) continue;
+        const t = norm(f.title).replace(/…$/, "");
+        const hit = mine.find((i) => norm(i.title) === t) || mine.find((i) => t.length > 12 && norm(i.title).startsWith(t.slice(0, 40)));
+        if (hit) f.itemId = hit.id;
+      }
+      favs = favs.filter((f) => f.itemId);
     }
     const fresh = [];
     for (const f of favs) if (!(await store.seen("fav", `${f.itemId}:${f.userId}`))) fresh.push(f);

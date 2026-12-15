@@ -11,7 +11,7 @@ const os = require("os");
 const fs = require("fs");
 
 const EXT = path.resolve(__dirname, "..");
-const { api, calls, PNG, page404, demoOrders, notifPage, notifSsrPage, mode } = require("./mock-vinted");
+const { api, calls, PNG, page404, demoOrders, notifPage, notifSsrPage, notifDomPage, memberPage, mode } = require("./mock-vinted");
 const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-anthropic");
 
 (async () => {
@@ -28,7 +28,9 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   await ctx.route("https://www.vinted.fr/**", (route) => {
     const u = new URL(route.request().url());
     if (u.pathname.startsWith("/api/")) return api(route);
-    return route.fulfill({ status: 200, contentType: "text/html", body: u.pathname === "/items/new" ? sellPage : u.pathname === "/notifications" ? (mode.notifApi404 ? notifSsrPage : notifPage) : page404 });
+    if (u.pathname === "/member/notifications") return route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: notifDomPage });
+    if (u.pathname === "/member/jules_b") return route.fulfill({ status: 200, contentType: "text/html", body: memberPage("jules_b") });
+    return route.fulfill({ status: 200, contentType: "text/html", body: u.pathname === "/items/new" ? sellPage : u.pathname === "/notifications" ? (mode.notifSsrEmpty ? page404 : mode.notifApi404 ? notifSsrPage : notifPage) : page404 });
   });
 
   let [sw] = ctx.serviceWorkers();
@@ -155,6 +157,25 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   await shadow(".diag summary").click();
   await shadow("button", { hasText: "Analyser la page Notifications" }).click();
   await page.waitForFunction(() => /Objets de notification trouvés : 1/.test(document.getElementById("vintpilot-host").shadowRoot.querySelector(".diag pre").textContent));
+
+  // Plan C : rien dans le HTML, mais la page Notifications ouverte affiche les favoris
+  mode.notifSsrEmpty = true;
+  await page.goto("https://www.vinted.fr/member/notifications");
+  await page.waitForSelector("#vintpilot-host", { state: "attached" });
+  const recognized = () => sw.evaluate(() => chrome.storage.local.get("notifPagePath").then((r) => r.notifPagePath));
+  for (let i = 0; i < 40 && !(await recognized()); i++) await page.waitForTimeout(250);
+  assert((await recognized()) === "/member/notifications", "page des notifications reconnue");
+  await shadow(".fab").click();
+  await shadow(".tab", { hasText: "Favoris" }).click();
+  await shadow("button", { hasText: "Traiter les favoris" }).click();
+  const sentJules = () => sw.evaluate(() => chrome.storage.local.get("logs").then(({ logs }) => logs.some((l) => /Message envoyé à jules_b \(Pull rayé\)/.test(l.text))));
+  for (let i = 0; i < 80 && !(await sentJules()); i++) await page.waitForTimeout(250);
+  assert(await sentJules(), "favori lu à l'écran (article retrouvé par son titre, membre par son pseudo)");
+  await shadow(".tab", { hasText: "Journal" }).click();
+  if (!(await shadow(".diag").getAttribute("open") !== null)) await shadow(".diag summary").click();
+  await shadow("button", { hasText: "Analyser la page Notifications" }).click();
+  await page.waitForFunction(() => /Favoris visibles à l'écran : 2/.test(document.getElementById("vintpilot-host").shadowRoot.querySelector(".diag pre").textContent));
+  mode.notifSsrEmpty = false;
   mode.notifApi404 = false;
 
   // Messages après vente : activés depuis 5 jours → remerciement aux ventes récentes uniquement

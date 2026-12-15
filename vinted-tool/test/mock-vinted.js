@@ -90,4 +90,11 @@ const notifPage = page404.replace("</body>", `<script>fetch("/api/v3/notificatio
 const rsc = '2:["$","div",null,{"notifications":[{"id":81,"entry_type":20,"body":"melmnrc a ajouté ton article Écharpe à ses favoris.","link":"https://www.vinted.fr/items/1-echarpe","user_id":91,"subject_id":1}]}]';
 const notifSsrPage = page404.replace("</body>", `<script>self.__next_f.push([1,${JSON.stringify(rsc)}])</script></body>`);
 
-module.exports = { api, calls, PNG, page404, demoOrders, notifPage, notifSsrPage, mode };
+// Vraie page Notifications : la liste est dessinée par le navigateur (rien dans le HTML)
+const notifDomPage = page404.replace("</body>", `<ul id="n"></ul><script>setTimeout(() => {
+  document.getElementById("n").innerHTML = '<li><a href="/items/1-pull"><img src="x.png"></a><div><span><a href="/items/1-pull">jules_b a ajouté ton article Pull rayé à ses favoris.</a></span><span>il y a 1 heure</span></div></li>'
+    + '<li><div>emma a ajouté ton article Article inconnu à ses favoris.</div></li>';
+}, 300)</script></body>`);
+const memberPage = (name) => page404.replace("</body>", `<a href="/member/93-${name}">${name}</a></body>`);
+
+module.exports = { api, calls, PNG, page404, demoOrders, notifPage, notifSsrPage, notifDomPage, memberPage, mode };
