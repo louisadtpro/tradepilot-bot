@@ -197,35 +197,57 @@
   async function captureDomFavorites() {
     const found = favoritesFromDom(document);
     if (!found.length) return found;
-    if (notifPagePath !== location.pathname) {
+    if (/notif/i.test(location.pathname) && notifPagePath !== location.pathname) {
       notifPagePath = location.pathname;
       await root.VP.store.set("notifPagePath", notifPagePath);
       root.VP.store.log("ok", `Page des notifications reconnue : ${notifPagePath}`);
     }
-    await root.VP.store.set("domFavorites", { at: Date.now(), list: found.map(({ hrefs, ...f }) => f) });
+    const prev = (await root.VP.store.get("domFavorites", null)) || { list: [] };
+    const key = (f) => `${f.username}|${f.itemId || f.title}`;
+    const fresh = found.map(({ hrefs, ...f }) => ({ ...f, hrefs: hrefs.slice(0, 6), at: Date.now() }));
+    const merged = [...fresh, ...(prev.list || []).filter((f) => !fresh.some((n) => key(n) === key(f)) && Date.now() - (f.at || 0) < 3 * 24 * 3600e3)].slice(0, 100);
+    await root.VP.store.set("domFavorites", { at: Date.now(), list: merged });
     return found;
   }
   if (typeof document !== "undefined") {
     for (const ms of [2500, 8000, 20000]) setTimeout(() => captureDomFavorites().catch(() => {}), ms);
+    // La cloche 🔔 ouvre une liste sur n'importe quelle page : on la lit dès qu'elle apparaît
+    let pending = null;
+    const watch = () => {
+      try {
+        new MutationObserver(() => {
+          if (pending) return;
+          pending = setTimeout(() => { pending = null; captureDomFavorites().catch(() => {}); }, 1500);
+        }).observe(document.body, { childList: true, subtree: true });
+      } catch (_) {}
+    };
+    if (document.body) watch(); else document.addEventListener("DOMContentLoaded", watch);
   }
   // Retrouve l'identifiant d'un membre à partir de son pseudo (/member/pseudo redirige vers /member/123-pseudo)
   const userIdCache = {};
   async function userIdFromName(name) {
     if (!name) return null;
-    if (name in userIdCache) return userIdCache[name];
+    if (userIdCache[name] !== undefined) return userIdCache[name];
+    const esc = name.replace(/[.\-]/g, "\\$&");
+    const inHtml = (html) => { const x = html.match(new RegExp(`member\\/(\\d+)-${esc}(?![\\w.\\-])`, "i")); return x && x[1]; };
     let id = null;
+    // 1) l'API de recherche de membres
     try {
-      const path = `/member/${encodeURIComponent(name)}`;
-      ownCalls.add(path);
-      const res = await fetch(path, { credentials: "include", headers: { Accept: "text/html" } });
-      const m = (res.url || "").match(/member\/(\d+)/);
-      if (m) id = m[1];
-      else if (res.ok) {
-        const html = await res.text();
-        const x = html.match(new RegExp(`member\\/(\\d+)-${name.replace(/[.\-]/g, "\\$&")}`, "i"));
-        if (x) id = x[1];
-      }
+      const data = await call("GET", `/api/v2/users?page=1&per_page=20&search_text=${encodeURIComponent(name)}`);
+      const u = firstArray(data, ["users"]).find((x) => String(x.login || "").toLowerCase() === name.toLowerCase());
+      if (u) id = String(u.id);
     } catch (_) {}
+    // 2) les pages du site (profil par pseudo, recherche de membres)
+    for (const path of [`/member/${encodeURIComponent(name)}`, `/member/general/search?search_text=${encodeURIComponent(name)}`]) {
+      if (id) break;
+      try {
+        ownCalls.add(path);
+        const res = await fetch(path, { credentials: "include", headers: { Accept: "text/html" } });
+        const m = (res.url || "").match(/member\/(\d+)/);
+        if (m && !/general/.test(res.url)) id = m[1];
+        else if (res.ok) { const html = await res.text(); id = inHtml(html) || inHtml(decodePagePayload(html)); }
+      } catch (_) {}
+    }
     return (userIdCache[name] = id);
   }
 
@@ -504,7 +526,7 @@
       }
       for (const f of dom) favs.push({ ...f, userId: f.userId || (await userIdFromName(f.username)) });
     }
-    return favs.filter((f) => f.userId && (f.itemId || f.title));
+    return favs.filter((f) => f.itemId || f.title);
   }
 
   async function openConversation(itemId, userId) {

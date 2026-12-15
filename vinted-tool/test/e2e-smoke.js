@@ -29,6 +29,7 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
     const u = new URL(route.request().url());
     if (u.pathname.startsWith("/api/")) return api(route);
     if (u.pathname === "/member/notifications") return route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: notifDomPage });
+    if (u.pathname === "/member/items/favourite_list") return route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: page404.replace("</body>", `<div id="bell"></div><script>setTimeout(() => { document.getElementById("bell").innerHTML = '<a href="/items/2-jean"><img src="x.png"><span>zoe a ajouté ton article Jean slim à ses favoris.</span><span>il y a 4 minutes</span></a><a href="/items/9-x">autre</a>' }, 400)</script></body>`) });
     if (u.pathname === "/member/jules_b") return route.fulfill({ status: 200, contentType: "text/html", body: memberPage("jules_b") });
     return route.fulfill({ status: 200, contentType: "text/html", body: u.pathname === "/items/new" ? sellPage : u.pathname === "/notifications" ? (mode.notifSsrEmpty ? page404 : mode.notifApi404 ? notifSsrPage : notifPage) : page404 });
   });
@@ -171,10 +172,23 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   const sentJules = () => sw.evaluate(() => chrome.storage.local.get("logs").then(({ logs }) => logs.some((l) => /Message envoyé à jules_b \(Pull rayé\)/.test(l.text))));
   for (let i = 0; i < 80 && !(await sentJules()); i++) await page.waitForTimeout(250);
   assert(await sentJules(), "favori lu à l'écran (article retrouvé par son titre, membre par son pseudo)");
+  const hasLog = (re) => sw.evaluate((src) => chrome.storage.local.get("logs").then(({ logs }) => logs.some((l) => new RegExp(src).test(l.text))), re.source);
+  assert(await hasLog(/Favori de emma ignoré : article « Article inconnu » introuvable/), "favori ignoré expliqué");
+
+  // La cloche 🔔 ouverte sur une autre page (ici « Articles favoris ») : lue aussi, sans changer la page apprise
+  await page.goto("https://www.vinted.fr/member/items/favourite_list");
+  await page.waitForSelector("#vintpilot-host", { state: "attached" });
+  await page.waitForTimeout(2500);
+  await shadow(".fab").click();
+  await shadow(".tab", { hasText: "Favoris" }).click();
+  await shadow("button", { hasText: "Traiter les favoris" }).click();
+  for (let i = 0; i < 80 && !(await hasLog(/Favori de zoe ignoré : membre zoe introuvable/)); i++) await page.waitForTimeout(250);
+  assert(await hasLog(/Favori de zoe ignoré : membre zoe introuvable \(liens vus : \/items\/2-jean/), "favori de la cloche lu, membre introuvable expliqué");
+  assert((await recognized()) === "/member/notifications", "page apprise inchangée");
   await shadow(".tab", { hasText: "Journal" }).click();
   if (!(await shadow(".diag").getAttribute("open") !== null)) await shadow(".diag summary").click();
   await shadow("button", { hasText: "Analyser la page Notifications" }).click();
-  await page.waitForFunction(() => /Favoris visibles à l'écran : 2/.test(document.getElementById("vintpilot-host").shadowRoot.querySelector(".diag pre").textContent));
+  await page.waitForFunction(() => /Favoris visibles à l'écran : 1/.test(document.getElementById("vintpilot-host").shadowRoot.querySelector(".diag pre").textContent));
   mode.notifSsrEmpty = false;
   mode.notifApi404 = false;
 

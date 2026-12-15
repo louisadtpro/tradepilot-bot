@@ -98,8 +98,19 @@
         const hit = mine.find((i) => norm(i.title) === t) || mine.find((i) => t.length > 12 && norm(i.title).startsWith(t.slice(0, 40)));
         if (hit) f.itemId = hit.id;
       }
-      favs = favs.filter((f) => f.itemId);
     }
+    // Favoris impossibles à traiter : on dit pourquoi (une seule fois par favori)
+    const usable = [];
+    for (const f of favs) {
+      const why = !f.itemId ? `article « ${f.title} » introuvable dans ton dressing` : !f.userId ? `membre ${f.username} introuvable (liens vus : ${(f.hrefs || []).join(" ") || "aucun"})` : "";
+      if (!why) { usable.push(f); continue; }
+      const k = `${f.username}|${f.itemId || f.title}`;
+      if (manual || !(await store.seen("favskip", k))) {
+        await log("error", `Favori de ${f.username || "?"} ignoré : ${why}`);
+        await store.markSeen("favskip", k);
+      }
+    }
+    favs = usable;
     const fresh = [];
     for (const f of favs) if (!(await store.seen("fav", `${f.itemId}:${f.userId}`))) fresh.push(f);
     if (!fresh.length) {
