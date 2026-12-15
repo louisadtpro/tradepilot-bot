@@ -173,6 +173,8 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   for (let i = 0; i < 80 && !(await sentJules()); i++) await page.waitForTimeout(250);
   assert(await sentJules(), "favori lu à l'écran (article retrouvé par son titre, membre par son pseudo)");
   const hasLog = (re) => sw.evaluate((src) => chrome.storage.local.get("logs").then(({ logs }) => logs.some((l) => new RegExp(src).test(l.text))), re.source);
+  for (let i = 0; i < 40 && !(await hasLog(/Message envoyé à dambo79/)); i++) await page.waitForTimeout(250);
+  assert(await hasLog(/Message envoyé à dambo79 \(Jean slim\)/), "favori lu avec le lien want_it (receiver_id, item_id)");
   assert(await hasLog(/Favori de emma ignoré : article « Article inconnu » introuvable/), "favori ignoré expliqué");
 
   // La cloche 🔔 ouverte sur une autre page (ici « Articles favoris ») : lue aussi, sans changer la page apprise

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         VintPilot — Automatisation Vinted
 // @namespace    vintpilot
-// @version      0.4.5
+// @version      0.4.6
 // @description  Republication, messages aux favoris, offres automatiques, bordereaux en un clic, messages après vente et assistant IA, depuis un panneau intégré à Vinted.
 // @match        https://www.vinted.fr/*
 // @match        https://www.vinted.be/*
@@ -622,12 +622,12 @@ globalThis.VP.panelCss = ":host { all: initial; }\n* { box-sizing: border-box; f
       const m = text.match(FAV_LINE);
       if (!m) continue;
       const hrefs = [row, ...row.querySelectorAll("a[href]")].map((a) => a.getAttribute && a.getAttribute("href")).filter(Boolean);
-      const find = (re) => { for (const h of hrefs) { const x = h.match(re); if (x) return x[1]; } return null; };
+      const find = (re) => { for (const h of hrefs) { const x = h.match(re); if (x) return x[1] || x[2]; } return null; };
       out.push({
         username: m[1].replace(/[^\w.\-]/g, ""),
         title: m[2].trim(),
-        itemId: find(/items\/(\d+)/),
-        userId: find(/member\/(\d+)/),
+        itemId: find(/items\/(\d+)|[?&]item_id=(\d+)/),
+        userId: find(/member\/(\d+)|[?&]receiver_id=(\d+)/),
         hrefs,
         body: text.slice(0, 300),
       });
@@ -943,12 +943,13 @@ globalThis.VP.panelCss = ":host { all: initial; }\n* { box-sizing: border-box; f
     const favs = list
       .filter((n) => FAVORITE_ENTRY_TYPES.includes(n.entry_type) || FAVORITE_TEXT.test(n.body || ""))
       .map((n) => {
-        const itemMatch = (n.link || n.url || "").match(/items\/(\d+)/);
-        const userMatch = (n.link || n.url || "").match(/(?:member|user)[s]?\/(\d+)/) || null;
+        const link = n.link || n.url || n.path || "";
+        const itemMatch = link.match(/items\/(\d+)|[?&]item_id=(\d+)/);
+        const userMatch = link.match(/(?:member|user)[s]?\/(\d+)|[?&]receiver_id=(\d+)/);
         return {
           id: n.id,
-          userId: n.user_id || (n.user && n.user.id) || (userMatch && userMatch[1]),
-          itemId: n.subject_id || n.item_id || (itemMatch && itemMatch[1]),
+          userId: n.user_id || (n.user && n.user.id) || (userMatch && (userMatch[1] || userMatch[2])),
+          itemId: n.subject_id || n.item_id || (itemMatch && (itemMatch[1] || itemMatch[2])),
           username: (n.body || "").split(/\s/)[0].replace(/[^\w.\-]/g, "") || "",
           body: n.body,
         };

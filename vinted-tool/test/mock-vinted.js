@@ -93,6 +93,7 @@ const notifSsrPage = page404.replace("</body>", `<script>self.__next_f.push([1,$
 // Vraie page Notifications : la liste est dessinée par le navigateur (rien dans le HTML)
 const notifDomPage = page404.replace("</body>", `<ul id="n"></ul><script>setTimeout(() => {
   document.getElementById("n").innerHTML = '<li><a href="/items/1-pull"><img src="x.png"></a><div><span><a href="/items/1-pull">jules_b a ajouté ton article Pull rayé à ses favoris.</a></span><span>il y a 1 heure</span></div></li>'
+    + '<li><a href="/inbox/want_it?receiver_id=3222335098&item_id=2"><img src="x.png"><div>dambo79 a ajouté ton article Écharpe noire à ses favoris.</div><div>il y a 3 heures</div></a></li>'
     + '<li><div>emma a ajouté ton article Article inconnu à ses favoris.</div></li>';
 }, 300)</script></body>`);
 const memberPage = (name) => page404.replace("</body>", `<a href="/member/93-${name}">${name}</a></body>`);
