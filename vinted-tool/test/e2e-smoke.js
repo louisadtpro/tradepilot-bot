@@ -11,7 +11,7 @@ const os = require("os");
 const fs = require("fs");
 
 const EXT = path.resolve(__dirname, "..");
-const { api, calls, PNG, page404, demoOrders, notifPage, notifSsrPage, notifDomPage, memberPage, wantItPage, mode } = require("./mock-vinted");
+const { soldPage, apiHost, api, calls, PNG, page404, demoOrders, notifPage, notifSsrPage, notifDomPage, memberPage, wantItPage, mode } = require("./mock-vinted");
 const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-anthropic");
 
 (async () => {
@@ -25,9 +25,11 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   await ctx.route("https://images.example/a.jpg", (r) => r.fulfill({ status: 200, contentType: "image/png", body: PNG }));
   await ctx.route("https://api.anthropic.com/**", anthropic);
   await ctx.route("https://labels.example/**", async (r) => r.fulfill({ status: 200, contentType: "application/pdf", body: await labelPdf(r.request().url().split("/").pop()) }));
+  await ctx.route("https://api.vinted.fr/**", apiHost);
   await ctx.route("https://www.vinted.fr/**", (route) => {
     const u = new URL(route.request().url());
     if (u.pathname.startsWith("/api/")) return api(route);
+    if (u.pathname === "/my_orders/sold") return route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: soldPage() });
     if (u.pathname === "/inbox/want_it") return route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: wantItPage });
     if (u.pathname === "/member/notifications") return route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: notifDomPage });
     if (u.pathname === "/member/items/favourite_list") return route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: page404.replace("</body>", `<div id="bell"></div><script>setTimeout(() => { document.getElementById("bell").innerHTML = '<a href="/items/2-jean"><img src="x.png"><span>zoe a ajouté ton article Jean slim à ses favoris.</span><span>il y a 4 minutes</span></a><a href="/items/9-x">autre</a>' }, 400)</script></body>`) });
@@ -276,6 +278,29 @@ const { anthropic, aiCalls, solidPng, sellPage, labelPdf } = require("./mock-ant
   await dash.hover("#chart .hit >> nth=11");
   await dash.waitForSelector("#tooltip:not(.hidden)");
   if (process.env.SHOT4) await dash.screenshot({ path: process.env.SHOT4 });
+
+  // Ventes : l'API my_orders répond 404 → VintPilot lit la page « Vendus » dans un cadre caché
+  mode.ordersApi404 = true;
+  await sw.evaluate(() => chrome.storage.local.set({ sales: [], learnedEndpoints: {} }));
+  const syncNow = () => sw.evaluate(async () => {
+    const [t] = await chrome.tabs.query({ url: "https://www.vinted.fr/*" });
+    return chrome.tabs.sendMessage(t.id, { type: "vp:syncSales" });
+  });
+  let sync = await syncNow();
+  assert(sync.ok && sync.total === 2, "ventes lues dans la page Vendus : " + JSON.stringify(sync));
+  const pageSales = await sw.evaluate(() => chrome.storage.local.get("sales").then(({ sales }) => sales));
+  const robe = pageSales.find((x) => x.title === "Robe fleurie"), sac = pageSales.find((x) => x.title === "Sac en cuir");
+  assert(robe && robe.price === 18.5 && robe.conversationId === "4321" && robe.status === "completed" && new Date(robe.date).getDate() === 12, "vente lue : " + JSON.stringify(robe));
+  assert(sac && sac.price === 1234 && sac.status === "pending" && sac.dateGuessed, "vente lue : " + JSON.stringify(sac));
+  // La page appelle l'API des ventes sur api.vinted.fr : adresse apprise puis réutilisée
+  mode.soldPageCallsApi = true;
+  sync = await syncNow();
+  const learnedSold = await sw.evaluate(() => chrome.storage.local.get("learnedEndpoints").then((r) => r.learnedEndpoints.soldOrders));
+  assert(learnedSold === "https://api.vinted.fr/orders/v1/sold?page={page}", "adresse des ventes apprise : " + learnedSold);
+  const veste = await sw.evaluate(() => chrome.storage.local.get("sales").then(({ sales }) => sales.find((x) => x.title === "Veste en jean")));
+  assert(sync.ok && veste && veste.price === 32 && veste.id === "7001", "ventes lues par l'API apprise : " + JSON.stringify(sync));
+  mode.ordersApi404 = false;
+  mode.soldPageCallsApi = false;
 
   const expect = [
     "POST /api/v2/photos csrf=tok123",

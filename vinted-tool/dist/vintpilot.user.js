@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         VintPilot — Automatisation Vinted
 // @namespace    vintpilot
-// @version      0.5.0
+// @version      0.5.1
 // @description  Republication, messages aux favoris, offres automatiques, bordereaux en un clic, messages après vente et assistant IA, depuis un panneau intégré à Vinted.
 // @match        https://www.vinted.fr/*
 // @match        https://www.vinted.be/*
@@ -366,6 +366,8 @@ globalThis.VP.panelCss = "/* VintPilot — panneau intégré à Vinted (Shadow D
       if (prev) {
         const kept = {};
         for (const f of USER_SALE_FIELDS) if (prev[f] !== undefined) kept[f] = prev[f];
+        // Date inconnue (vente lue dans la page) : on garde celle déjà enregistrée
+        if (s.dateGuessed && prev.date) { kept.date = prev.date; kept.dateGuessed = prev.dateGuessed; }
         byId.set(String(s.id), { ...s, ...kept });
       } else {
         byId.set(String(s.id), s);
@@ -550,7 +552,7 @@ globalThis.VP.panelCss = "/* VintPilot — panneau intégré à Vinted (Shadow D
   const LEARN = {
     notifications: /\/api\/[^?]*notification/i,
     label: /\/api\/[^?]*label/i,
-    soldOrders: /\/api\/[^?]*(my_orders|orders)[^?]*\?.*sold|\/api\/[^?]*sold[^?]*(orders|transactions)/i,
+    soldOrders: /(my_orders|orders|transactions)[^?]*\?(.*&)?(type|status|filter|kind|role)=(sold|sell|seller)|\/(sold|sales)[^a-z]|(my_orders|orders)\/(sold|sales)/i,
   };
   let learned = {};
   const ownCalls = new Set(); // nos propres requêtes ne doivent pas être « apprises »
@@ -567,15 +569,14 @@ globalThis.VP.panelCss = "/* VintPilot — panneau intégré à Vinted (Shadow D
       if (external) {
         const short = u.host + u.pathname.replace(/\d{3,}/g, "…");
         if (!seenApi.includes(short)) { seenApi.unshift(short); seenApi.length = Math.min(seenApi.length, 40); }
-        continue;
-      }
-      if (u.origin !== location.origin || !u.pathname.includes("/api/")) continue;
-      const path = u.pathname + u.search;
+      } else if (u.origin !== location.origin || !u.pathname.includes("/api/")) continue;
+      // Les adresses sur api.vinted.fr sont retenues en entier (autre domaine)
+      const path = external ? u.href : u.pathname + u.search;
       if (ownCalls.has(path)) continue;
-      const short = u.pathname;
-      if (!seenApi.includes(short)) { seenApi.unshift(short); seenApi.length = Math.min(seenApi.length, 40); }
+      if (!external && !seenApi.includes(u.pathname)) { seenApi.unshift(u.pathname); seenApi.length = Math.min(seenApi.length, 40); }
       for (const [kind, re] of Object.entries(LEARN)) {
-        if (!re.test(path)) continue;
+        if (!re.test(external ? u.pathname + u.search : path)) continue;
+        if (kind === "notifications" && /unread|count/i.test(u.pathname)) continue;
         const tpl = path.replace(/([?&]page=)\d+/, "$1{page}")
           .replace(/(shipments\/)\d+/, "$1{sid}").replace(/(transactions\/)\d+/, "$1{tid}");
         if (kind === "label" && !/\{(sid|tid)\}/.test(tpl)) continue;
@@ -839,10 +840,16 @@ globalThis.VP.panelCss = "/* VintPilot — panneau intégré à Vinted (Shadow D
 
   async function call(method, path, body, isForm) {
     const headers = { Accept: "application/json, text/plain, */*" };
-    const csrf = csrfToken();
-    if (csrf) headers["X-CSRF-Token"] = csrf;
-    const anon = readCookie("anon_id");
-    if (anon) headers["X-Anon-Id"] = anon;
+    const external = /^https?:\/\//.test(path) && !path.startsWith(location.origin);
+    if (!external) {
+      const csrf = csrfToken();
+      if (csrf) headers["X-CSRF-Token"] = csrf;
+      const anon = readCookie("anon_id");
+      if (anon) headers["X-Anon-Id"] = anon;
+    } else {
+      const tok = readCookie("access_token_web");
+      if (tok) headers.Authorization = `Bearer ${tok}`;
+    }
     if (body && !isForm) headers["Content-Type"] = "application/json";
     ownCalls.add(path);
     const res = await fetch(path, {
@@ -1019,7 +1026,8 @@ globalThis.VP.panelCss = "/* VintPilot — panneau intégré à Vinted (Shadow D
       list = await notificationsFromPage().catch(() => []);
     }
     const favs = list
-      .filter((n) => FAVORITE_ENTRY_TYPES.includes(n.entry_type) || FAVORITE_TEXT.test(n.body || ""))
+      .map((n) => (n && !n.body ? { ...n, body: n.message || n.text || n.title || "" } : n))
+      .filter((n) => n && (FAVORITE_ENTRY_TYPES.includes(n.entry_type) || FAVORITE_TEXT.test(n.body || "")))
       .map((n) => {
         const link = n.link || n.url || n.path || "";
         const itemMatch = link.match(/items\/(\d+)|[?&]item_id=(\d+)/);
@@ -1032,7 +1040,7 @@ globalThis.VP.panelCss = "/* VintPilot — panneau intégré à Vinted (Shadow D
           body: n.body,
         };
       });
-    if (apiError && !favs.length) {
+    if (!favs.length) {
       // Plan C : ce que la page Notifications affiche (à l'écran, ou gardé de la dernière visite)
       let dom = favoritesFromDom(document);
       if (dom.length) await captureDomFavorites();
@@ -1040,6 +1048,7 @@ globalThis.VP.panelCss = "/* VintPilot — panneau intégré à Vinted (Shadow D
         const saved = await root.VP.store.get("domFavorites", null);
         if (saved && Date.now() - saved.at < 3 * 24 * 3600e3) dom = saved.list || [];
       }
+      if (!dom.length && !apiError) return [];
       if (!dom.length) {
         apiError.message += " — et rien trouvé dans la page Notifications. Ouvre la page Notifications de Vinted (cloche 🔔 > Voir tout), puis relance. Sinon : Journal > 🔧 Diagnostic > « Analyser la page Notifications », et envoie le résultat.";
         throw apiError;
@@ -1194,19 +1203,33 @@ globalThis.VP.panelCss = "/* VintPilot — panneau intégré à Vinted (Shadow D
     return isNaN(t) ? Date.now() : t;
   }
 
-  /** Toutes les ventes du compte : [{id, date, title, price, currency, status, thumb, itemId}] */
+  /** Toutes les ventes du compte : [{id, date, title, price, currency, status, thumb, itemId}]
+   * 1) l'API (adresse connue ou apprise) ; 2) sinon on ouvre la page « Vendus » en arrière-plan :
+   * Vinted y appelle sa propre API (VintPilot apprend l'adresse et la réutilise) et, à défaut,
+   * on lit les ventes affichées. */
   async function listSoldOrders(maxPages = 40) {
+    let apiErr;
+    try {
+      return await soldOrdersFromApi(maxPages);
+    } catch (e) {
+      if (e.status === 429) throw e;
+      apiErr = e;
+    }
+    const before = learned.soldOrders;
+    const fromPage = await soldOrdersFromPage().catch((e) => ({ rows: [], error: e }));
+    if (learned.soldOrders && learned.soldOrders !== before) {
+      try { return await soldOrdersFromApi(maxPages); } catch (_) { /* on garde la lecture de la page */ }
+    }
+    if (fromPage.rows.length) return fromPage.rows;
+    apiErr.message += " — et la page « Vendus » de Vinted n'a rien donné" + (fromPage.error ? ` (${fromPage.error.message})` : "")
+      + ". Journal > Diagnostic > « Analyser la page Vendus », puis envoie le résultat.";
+    throw apiErr;
+  }
+
+  async function soldOrdersFromApi(maxPages) {
     const out = [];
     for (let page = 1; page <= maxPages; page++) {
-      let data;
-      try {
-        data = await call("GET", ENDPOINTS.soldOrders(page));
-      } catch (e) {
-        if (page === 1 && (e.status === 404 || e.status === 401 || e.status === 403)) {
-          e.message += " — Ouvre une fois Mon profil > Mes commandes > Vendus sur Vinted : VintPilot apprendra la bonne adresse.";
-        }
-        throw e;
-      }
+      const data = await call("GET", ENDPOINTS.soldOrders(page));
       const orders = firstArray(data, ["my_orders", "orders", "transactions"]);
       for (const o of orders) {
         const priceObj = o.price && typeof o.price === "object" ? o.price : null;
@@ -1217,7 +1240,7 @@ globalThis.VP.panelCss = "/* VintPilot — panneau intégré à Vinted (Shadow D
           title: o.title || (o.item && o.item.title) || "Article",
           price: Number(priceObj ? priceObj.amount : o.price) || 0,
           currency: (priceObj && priceObj.currency_code) || "EUR",
-          status: /annul|cancel|rembours|refund/.test(statusText) ? "cancelled" : /termin|complet|finali/.test(statusText) ? "completed" : "pending",
+          status: saleStatus(statusText),
           statusText: o.status || "",
           thumb: (o.photo && (o.photo.url || (o.photo.thumbnails && o.photo.thumbnails[0] && o.photo.thumbnails[0].url))) || "",
           itemId: o.item_id || (o.item && o.item.id) || null,
@@ -1227,8 +1250,137 @@ globalThis.VP.panelCss = "/* VintPilot — panneau intégré à Vinted (Shadow D
       }
       const pag = data && data.pagination;
       if (!orders.length || (pag && page >= pag.total_pages)) break;
+      if (!/\{page\}/.test(learned.soldOrders || "{page}")) break; // adresse apprise sans pagination
     }
     return out;
+  }
+  function saleStatus(text) {
+    const t = String(text || "").toLowerCase();
+    return /annul|cancel|rembours|refund/.test(t) ? "cancelled" : /termin|complet|finalis/.test(t) ? "completed" : "pending";
+  }
+
+  /* ── Ventes lues dans l'affichage de la page « Vendus » ── */
+  const SOLD_PAGES = ["/my_orders/sold", "/my_orders?type=sold", "/my_orders"];
+  const PRICE_RE = /(\d[\d   .]*(?:,\d{1,2})?|\d+\.\d{1,2})\s*(?:€|EUR)/i;
+  const STATUS_RE = /termin|finalis|annul|rembours|envoy|expédi|livr|bordereau|en cours|en attente|colis|paiement|commande|vendu/i;
+  const DATE_RE = /(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})/;
+
+  function soldFromDom(doc) {
+    if (!doc || !doc.body) return [];
+    const rows = [];
+    const walker = doc.createTreeWalker(doc.body, 4 /* texte */);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!PRICE_RE.test(node.nodeValue || "")) continue;
+      // On remonte jusqu'à la ligne de la commande : un lien ou un bloc avec une photo
+      let row = node.parentElement;
+      for (let i = 0; row && i < 8; i++, row = row.parentElement) {
+        if (row.matches("a[href], li, [role=listitem], [data-testid*=order], [data-testid*=transaction]")) break;
+        if (row.querySelector("img") && (row.innerText || row.textContent || "").length < 400) break;
+      }
+      if (!row || row === doc.body || rows.includes(row)) continue;
+      if (row.closest("header, nav, footer")) continue;
+      if (!row.querySelector("img") && !row.closest("a[href]") && !row.querySelector("a[href]")) continue;
+      rows.push(row);
+    }
+    // Un bloc qui en contient un autre n'est pas une ligne
+    const leaves = rows.filter((r) => !rows.some((o) => o !== r && r.contains(o)));
+    const out = [], seen = new Set();
+    for (const row of leaves) {
+      const text = (row.innerText || row.textContent || "").trim();
+      if (!text || text.length > 600) continue;
+      const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+      const priceLine = lines.find((l) => PRICE_RE.test(l));
+      const pm = priceLine && priceLine.match(PRICE_RE);
+      const price = pm ? Number(pm[1].replace(/[   ]/g, "").replace(/\.(?=\d{3}\b)/g, "").replace(",", ".")) || 0 : 0;
+      const a = row.closest("a[href]") || row.querySelector("a[href]");
+      const href = a ? a.getAttribute("href") || "" : "";
+      const img = row.querySelector("img");
+      const statusText = lines.find((l) => l !== priceLine && STATUS_RE.test(l) && l.length < 90) || "";
+      const title = (img && img.alt && img.alt.trim().length > 1 && img.alt.trim())
+        || lines.find((l) => l !== priceLine && l !== statusText && !DATE_RE.test(l) && l.length > 1) || "Article";
+      const dm = text.match(DATE_RE);
+      const date = dm ? new Date(+(dm[3].length === 2 ? "20" + dm[3] : dm[3]), +dm[2] - 1, +dm[1]).getTime() : null;
+      const tm = href.match(/transactions?\/(\d+)/), cm = href.match(/inbox\/(\d+)/), im = href.match(/items\/(\d+)/);
+      const id = tm ? tm[1] : cm ? "conv-" + cm[1] : "page-" + (title + "|" + price).toLowerCase().replace(/\s+/g, " ");
+      if (seen.has(id)) continue;
+      seen.add(id);
+      out.push({
+        id, date: date || Date.now(), dateGuessed: !date, title: title.slice(0, 120), price, currency: "EUR",
+        status: saleStatus(statusText), statusText, thumb: (img && img.src) || "",
+        itemId: im ? im[1] : null, conversationId: cm ? cm[1] : null, buyer: "", fromPage: true,
+      });
+    }
+    return out;
+  }
+
+  /** Ouvre une page de Vinted dans un cadre caché ; `check(doc, win)` dit quand c'est prêt */
+  async function loadInFrame(path, check, { timeout = 25000 } = {}) {
+    const frame = document.createElement("iframe");
+    frame.setAttribute("aria-hidden", "true");
+    frame.style.cssText = "position:fixed;left:-12000px;top:0;width:1024px;height:1400px;opacity:0;pointer-events:none;border:0";
+    frame.src = path;
+    document.body.appendChild(frame);
+    const calls = new Set();
+    try {
+      let doc, win, res;
+      for (const t0 = Date.now(); Date.now() - t0 < timeout; ) {
+        await wait(800);
+        try { doc = frame.contentDocument; win = frame.contentWindow; } catch (_) { doc = null; }
+        if (!doc) throw new Error("Vinted refuse d'ouvrir la page en arrière-plan");
+        try {
+          const entries = win.performance.getEntriesByType("resource");
+          scanEntries(entries);
+          for (const e of entries) if (/\/api\/|^https:\/\/api\./.test(e.name)) calls.add(e.name.replace(/\?.*/, "").replace(/\d{3,}/g, "…"));
+        } catch (_) {}
+        res = check(doc, win, false);
+        if (res) break;
+      }
+      if (!res) res = check(doc, win, true);
+      return { ...res, path: (win && win.location.pathname + win.location.search) || path, calls: [...calls] };
+    } finally {
+      frame.remove();
+    }
+  }
+
+  async function soldOrdersFromPage() {
+    let last = { rows: [] };
+    for (const path of SOLD_PAGES) {
+      let prevCount = -1, stable = 0;
+      const before = learned.soldOrders;
+      last = await loadInFrame(path, (doc, win, final) => {
+        const rows = soldFromDom(doc);
+        if (learned.soldOrders !== before) return { rows, learnedApi: true };
+        if (final) return { rows };
+        if (rows.length && rows.length === prevCount) stable++; else stable = 0;
+        prevCount = rows.length;
+        try { win.scrollTo(0, doc.body.scrollHeight); } catch (_) {} // charge la suite de la liste
+        return stable >= 3 ? { rows } : null;
+      });
+      if (last.rows.length || last.learnedApi) break;
+    }
+    return last;
+  }
+
+  /** Rapport sur la page « Vendus », à copier si la synchro des ventes ne marche pas */
+  async function analyzeSoldPage() {
+    const lines = [];
+    try {
+      await soldOrdersFromApi(1);
+      lines.push(`API des ventes : OK (${learned.soldOrders || "adresse par défaut"})`);
+    } catch (e) { lines.push(`API des ventes : ${e.message}`); }
+    const r = await soldOrdersFromPage().catch((e) => ({ rows: [], calls: [], error: e }));
+    if (r.error) lines.push(`Page Vendus : ${r.error.message}`);
+    else {
+      lines.push(`Page ouverte : ${r.path}`);
+      lines.push(`Ventes lues à l'écran : ${r.rows.length}`);
+      if (r.rows[0]) lines.push("1re vente : " + JSON.stringify({ ...r.rows[0], thumb: undefined }).slice(0, 500));
+      const interesting = (r.calls || []).filter((c) => /order|sold|transaction|sale/i.test(c));
+      lines.push(`Appels de la page (ventes) : ${interesting.length ? interesting.slice(0, 8).join(" · ") : "aucun"}`);
+      lines.push(`Tous les appels de la page : ${(r.calls || []).slice(0, 14).join(" · ") || "aucun"}`);
+    }
+    lines.push(`Adresse apprise : ${learned.soldOrders || "aucune"}`);
+    return lines.join("\n");
   }
 
   /* ───────── Bordereaux d'envoi ───────── */
@@ -1358,7 +1510,7 @@ globalThis.VP.panelCss = "/* VintPilot — panneau intégré à Vinted (Shadow D
     pendingOffers, acceptOffer, rejectOffer, listSoldOrders,
     getConversation, inboxConversations, itemDetails,
     shippingLabelUrl, downloadLabel,
-    analyzeNotificationsPage,
+    analyzeNotificationsPage, analyzeSoldPage, soldFromDom,
     learned: () => ({ ...learned }), seenApi: () => seenApi.slice(),
     forget: async () => { learned = {}; await root.VP.store.set("learnedEndpoints", {}); },
   };
@@ -2772,6 +2924,12 @@ Règles :
           try { diagReport = await api.analyzeNotificationsPage(); } catch (err) { diagReport = "Erreur : " + err.message; }
           render();
         } }, "Analyser la page Notifications"),
+        el("button", { class: "btn small", disabled: !!jobs.state.running, onclick: async () => {
+          diagReport = "Analyse de la page Vendus en cours (jusqu'à 1 minute)…";
+          render();
+          try { diagReport = await api.analyzeSoldPage(); } catch (err) { diagReport = "Erreur : " + err.message; }
+          render();
+        } }, "Analyser la page Vendus"),
         diagReport ? el("button", { class: "btn small", onclick: () => { diagReport = ""; render(); } }, "Revenir aux adresses") : null,
         el("button", { class: "btn ghost small", onclick: async () => { await api.forget(); flash("Adresses oubliées"); render(); } }, "Oublier les adresses apprises")));
   }

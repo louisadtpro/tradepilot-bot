@@ -1,6 +1,6 @@
 /* Faux vinted.fr pour les tests (pages + API) */
 const calls = [];
-const mode = { notifApi404: false, convApi404: false };
+const mode = { notifApi404: false, convApi404: false, ordersApi404: false, soldPageCallsApi: false };
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
 
 const page404 = `<!doctype html><html><head><meta name="csrf-token" content="tok123"></head>
@@ -54,6 +54,7 @@ function api(route) {
     if (m[1] === "9003") return route.fulfill({ status: 404, body: "{}" });
     return json({ label_url: `https://labels.example/${m[1]}.pdf` });
   }
+  if (mode.ordersApi404 && p === "/api/v2/my_orders") return route.fulfill({ status: 404, body: "{}" });
   if (p === "/api/v2/my_orders") {
     const page = Number(url.searchParams.get("page"));
     const all = demoOrders();
@@ -111,4 +112,24 @@ const wantItPage = page404.replace("</body>", `<div id="c"></div><script>setTime
   };
 }, 500)</script></body>`);
 
-module.exports = { wantItPage, api, calls, PNG, page404, demoOrders, notifPage, notifSsrPage, notifDomPage, memberPage, mode };
+// Page « Vendus » : la liste est dessinée par le navigateur ; selon le mode, la page appelle
+// aussi l'API des ventes sur api.vinted.fr (autre domaine)
+const soldPage = () => page404.replace("</body>", `<main id="o"></main><script>setTimeout(() => {
+  document.getElementById("o").innerHTML = '<a href="/inbox/4321"><img alt="Robe fleurie" src="x.png"><div><p>Robe fleurie</p><p>18,50 €</p><p>Commande terminée</p><p>12/12/2026</p></div></a>'
+    + '<a href="/inbox/4322"><img src="x.png" alt=""><div><p>Sac en cuir</p><p>1 234,00 €</p><p>Bordereau d&#39;envoi envoyé</p></div></a>';
+  ${mode.soldPageCallsApi ? 'fetch("https://api.vinted.fr/orders/v1/sold?page=1", { credentials: "include" });' : ""}
+}, 300)</script></body>`);
+function apiHost(route) {
+  const req = route.request();
+  const url = new URL(req.url());
+  calls.push(`${req.method()} api.vinted.fr${url.pathname}`);
+  const headers = { "Access-Control-Allow-Origin": "https://www.vinted.fr", "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "accept, authorization" };
+  if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+  if (url.pathname === "/orders/v1/sold") return route.fulfill({ status: 200, headers, contentType: "application/json", body: JSON.stringify({
+    orders: [{ transaction_id: 7001, title: "Veste en jean", price: { amount: "32.0", currency_code: "EUR" }, status: "Commande terminée", date: "2026-12-10T10:00:00Z", conversation_id: 4400 }],
+    pagination: { total_pages: 1 },
+  }) });
+  return route.fulfill({ status: 404, headers, body: "{}" });
+}
+
+module.exports = { soldPage, apiHost, wantItPage, api, calls, PNG, page404, demoOrders, notifPage, notifSsrPage, notifDomPage, memberPage, mode };

@@ -187,6 +187,8 @@
       if (prev) {
         const kept = {};
         for (const f of USER_SALE_FIELDS) if (prev[f] !== undefined) kept[f] = prev[f];
+        // Date inconnue (vente lue dans la page) : on garde celle déjà enregistrée
+        if (s.dateGuessed && prev.date) { kept.date = prev.date; kept.dateGuessed = prev.dateGuessed; }
         byId.set(String(s.id), { ...s, ...kept });
       } else {
         byId.set(String(s.id), s);

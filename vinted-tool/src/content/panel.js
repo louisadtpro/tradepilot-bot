@@ -572,6 +572,12 @@
           try { diagReport = await api.analyzeNotificationsPage(); } catch (err) { diagReport = "Erreur : " + err.message; }
           render();
         } }, "Analyser la page Notifications"),
+        el("button", { class: "btn small", disabled: !!jobs.state.running, onclick: async () => {
+          diagReport = "Analyse de la page Vendus en cours (jusqu'à 1 minute)…";
+          render();
+          try { diagReport = await api.analyzeSoldPage(); } catch (err) { diagReport = "Erreur : " + err.message; }
+          render();
+        } }, "Analyser la page Vendus"),
         diagReport ? el("button", { class: "btn small", onclick: () => { diagReport = ""; render(); } }, "Revenir aux adresses") : null,
         el("button", { class: "btn ghost small", onclick: async () => { await api.forget(); flash("Adresses oubliées"); render(); } }, "Oublier les adresses apprises")));
   }
