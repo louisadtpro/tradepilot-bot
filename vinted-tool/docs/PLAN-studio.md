@@ -2,6 +2,15 @@
 
 > Statut : **préparation uniquement, rien n'est codé.** On attend le feu vert.
 
+## Décisions prises
+
+- **Téléphone : iPhone.** On cible l'app « Userscripts » dans Safari, comme sur l'iPad, et on n'optimise pas pour Android.
+- **Pas de service payant pour les photos.** Seule la retouche gratuite sur l'appareil est prévue. La photo « portée » générée par IA et le défroissage sont retirés.
+- **SKU : pas d'habitude pour l'instant.** La référence est facultative :
+  - VintPilot en crée une courte tout seul (ex. `A042`), discrète en fin de description, et désactivable ;
+  - si une étiquette écrite à la main apparaît sur une photo, l'IA la lit et l'utilise à la place ;
+  - elle sert à relier l'annonce, la vente, le prix d'achat et l'emplacement de rangement.
+
 ## Objectif
 
 Une seule appli qui réunit les deux :
@@ -53,7 +62,7 @@ Elle doit marcher sur **téléphone, iPad et PC**, avec une interface soignée. 
 ## Photos retouchées
 
 - **Sans service payant**, directement sur l'appareil : recadrage droit, luminosité et contraste auto, balance des blancs. Le détourage sur fond uni, plus lourd, se fait sur l'appareil s'il est assez puissant (PC, iPad récent).
-- **Photo « portée » et défroissage par IA** : Claude ne génère pas d'images, il faut un service en plus, payé à l'usage avec ta propre clé. C'est une option désactivée par défaut, et il faudra choisir le service.
+- ~~Photo « portée » et défroissage par IA~~ : abandonnés (décision : pas de service payant).
 
 ## Idées en plus (au-delà de Kavis et Bleam)
 
@@ -95,5 +104,5 @@ Elle doit marcher sur **téléphone, iPad et PC**, avec une interface soignée. 
 2. Profil de style, regroupement IA et rédaction complète (mesures, SKU, mots-clés).
 3. Correspondance avec les listes Vinted et publication en file, avec le formulaire en secours.
 4. Prix conseillé par comparaison, puis doublons, dictée et modèles de mesures.
-5. Retouche photo sur l'appareil, puis l'option IA payante.
+5. Retouche photo sur l'appareil (gratuite).
 6. Refonte de l'appli complète en « Studio » plein écran, avec le panneau flottant en raccourci.
