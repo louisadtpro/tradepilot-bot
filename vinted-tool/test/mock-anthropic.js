@@ -20,7 +20,33 @@ function anthropic(route) {
 
   const schema = body.output_config && body.output_config.format && body.output_config.format.schema;
   let data;
-  if (schema && schema.properties.title) {
+  const nImages = (body.messages[0].content || []).filter((c) => c.type === "image").length;
+  if (schema && schema.properties.items && schema.properties.items.type === "array") {
+    // Rangement : deux articles (première moitié, seconde moitié)
+    const half = Math.ceil(nImages / 2);
+    const nums = Array.from({ length: nImages }, (_, i) => i + 1);
+    data = { items: [
+      { photos: nums.slice(0, half), cover: 1, label: "jean Levi's bleu" },
+      { photos: nums.slice(half), cover: half + 1, label: "pull marine" },
+    ].filter((g) => g.photos.length) };
+  } else if (schema && schema.properties.style) {
+    data = { style: "Titres courts, marque en premier. Tutoiement. Mesures à plat. 3 hashtags." };
+  } else if (schema && schema.properties.category_path) {
+    const transcript = JSON.stringify(body.messages);
+    const jean = /jean/i.test(transcript);
+    data = jean ? {
+      title: "Jean Levi's 501 bleu brut W32 L32", description: "Jean Levi's 501 coupe droite, bleu brut.\nTrès bon état.\n#levis #501 #jean",
+      brand: "Levi's", gender: "Hommes", category_path: "Hommes > Vêtements > Jeans > Jeans droits", size: "W32",
+      condition: "Très bon état", colors: ["Bleu"], material: "Coton", measurements: [{ name: "Tour de taille", cm: 41 }],
+      missing_measurements: ["Entrejambe"], defects: [], sku_seen: "", uncertain: ["size"],
+      price_low: 18, price_suggested: 25, price_high: 32, search_query: "levi's 501", package_size: "moyen", tips: "",
+    } : {
+      title: "Pull marine en laine", description: "Pull bleu marine en laine.\nBon état.",
+      brand: "Marque Inconnue", gender: "Femmes", category_path: "Femmes > Vêtements > Pulls", size: "M",
+      condition: "Bon état", colors: ["Marine"], material: "", measurements: [], missing_measurements: [], defects: ["Petite bouloche"],
+      sku_seen: "B7", uncertain: [], price_low: 8, price_suggested: 12, price_high: 15, search_query: "", package_size: "petit", tips: "Ajoute une photo de l'étiquette.",
+    };
+  } else if (schema && schema.properties.title) {
     data = {
       title: "Pull Zara laine mérinos bleu marine M",
       description: "Pull Zara en laine mérinos, bleu marine, taille M.\nPorté deux fois, très bon état.\n#zara #pull #laine",

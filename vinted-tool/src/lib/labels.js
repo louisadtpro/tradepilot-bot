@@ -34,7 +34,7 @@
   /** Texte de repère imprimé sous le bordereau */
   function captionOf(sale, i, n) {
     const price = sale.price ? `${String(sale.price).replace(".", ",")} EUR` : "";
-    return [`${i + 1}/${n}`, sale.title, sale.buyer && `pour ${sale.buyer}`, price].filter(Boolean).join("  ·  ");
+    return [`${i + 1}/${n}`, sale.location && `[${sale.location}]`, sale.title, sale.buyer && `pour ${sale.buyer}`, price].filter(Boolean).join("  ·  ");
   }
 
   /** Les polices PDF standard ne connaissent que l'alphabet latin : on retire emojis et symboles */
@@ -75,6 +75,13 @@
    * @returns {Promise<{bytes: Uint8Array|null, ok: Array<{sale, n}>, failed: Array<{sale, error}>}>}
    */
   async function buildPdf(sales, { layout = "thermal", region = "full", caption = true, onProgress } = {}) {
+    // Emplacement de rangement saisi dans le Studio : imprimé sur la légende pour retrouver l'article vite
+    const reg = Object.values((await store.get("skuRegistry", {})) || {});
+    const key = (t) => String(t || "").toLowerCase().replace(/\s+/g, " ").trim();
+    sales = sales.map((s) => {
+      const hit = reg.find((r) => r.location && ((r.vintedId && String(r.vintedId) === String(s.itemId)) || key(r.title) === key(s.title)));
+      return hit ? { ...s, location: hit.location } : s;
+    });
     const { PDFDocument, StandardFonts, degrees } = root.VP.PDFLib;
     const L = LAYOUTS[layout] || LAYOUTS.thermal;
     const R = (REGIONS[region] || REGIONS.full).box;

@@ -421,7 +421,10 @@
   }
 
   async function reuploadPhoto(url, tempUuid) {
-    const blob = await downloadPhoto(url);
+    return uploadPhotoBlob(await downloadPhoto(url), tempUuid);
+  }
+  /** Envoie une photo (Blob JPEG) à Vinted ; renvoie son identifiant */
+  async function uploadPhotoBlob(blob, tempUuid) {
     const fd = new FormData();
     fd.append("photo[type]", "item");
     fd.append("photo[temp_uuid]", tempUuid);
@@ -993,7 +996,8 @@
     ENDPOINTS, call, currentUserId, listMyItems, republishItem,
     recentFavorites, openConversation, sendMessage, sendOffer, messageAboutItem, sendViaPage,
     pendingOffers, acceptOffer, rejectOffer, listSoldOrders,
-    getConversation, inboxConversations, itemDetails,
+    getConversation, inboxConversations, itemDetails, uploadPhotoBlob,
+    itemRaw: async (id) => (await call("GET", ENDPOINTS.itemUpload(id))).item || null,
     shippingLabelUrl, downloadLabel,
     analyzeNotificationsPage, analyzeSoldPage, soldFromDom,
     learned: () => ({ ...learned }), seenApi: () => seenApi.slice(),

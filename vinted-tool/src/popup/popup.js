@@ -35,6 +35,14 @@ async function init() {
     }
     window.close();
   };
+  document.getElementById("studio").onclick = async () => {
+    if (tab && VINTED.test(tab.url || "")) {
+      chrome.tabs.sendMessage(tab.id, { type: "vp:openStudio" }).catch(() => chrome.tabs.update(tab.id, { url: "https://www.vinted.fr/#vintpilot-studio" }));
+    } else {
+      chrome.tabs.create({ url: "https://www.vinted.fr/#vintpilot-studio" });
+    }
+    window.close();
+  };
   document.getElementById("dashboard").onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL("src/dashboard/dashboard.html") });
   document.getElementById("options").onclick = () => chrome.runtime.openOptionsPage();
 }

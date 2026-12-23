@@ -42,6 +42,19 @@
       profile: "",          // infos et règles du vendeur : délais d'envoi, lots, remises, tutoiement…
       autoReply: false,     // répondre seul aux messages des acheteurs (sinon : suggestions à la demande)
     },
+    // Studio : création d'annonces à partir de photos
+    studio: {
+      style: "",              // style d'écriture appris sur tes annonces (modifiable)
+      styleLearnedAt: null,
+      enhance: true,          // retouche automatique des photos (lumière, contraste)
+      sku: true,              // ajoute une référence courte (ex. A042) en fin de description
+      skuPrefix: "A",
+      skuNext: 1,
+      footer: "",             // nom d'un bloc de texte à ajouter en fin de description ("" = aucun)
+      priceMode: "balanced",  // fast | balanced | high
+      paceMode: "now",        // now (délais au hasard) | spread (une toutes les N minutes)
+      spreadMinutes: 20,
+    },
     // Blocs de texte à insérer dans les annonces
     // Bordereaux : format d'impression, zone à garder, légende « 1/3 · article · acheteur »
     labels: { layout: "thermal", region: "full", caption: true },

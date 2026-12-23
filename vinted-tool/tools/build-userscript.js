@@ -64,18 +64,22 @@ window.__vintpilotLoaded = true;
 ${read("src/userscript/runtime-pre.js")}
 
 globalThis.VP.panelCss = ${JSON.stringify(read("src/content/panel.css"))};
+globalThis.VP.studioCss = ${JSON.stringify(read("src/content/studio.css"))};
 
 ${read("src/lib/core.js")}
 ${read("src/lib/brand.js")}
 ${read("src/lib/store.js")}
 ${read("src/lib/vinted-api.js")}
+${read("src/lib/photos.js")}
 ${read("src/lib/pdf-lib.bundle.js")}
 ${read("src/lib/labels.js")}
 ${read("src/lib/anthropic.bundle.js")}
 ${read("src/lib/ai-core.js")}
 ${read("src/lib/ai.js")}
+${read("src/lib/catalog.js")}
 ${read("src/content/jobs.js")}
 ${read("src/content/panel.js")}
+${read("src/content/studio.js")}
 
 const VP_PAGES = {
   dashboard: ${page("src/dashboard/dashboard.html", read("src/dashboard/dashboard.css"), "src/dashboard/dashboard.js")},

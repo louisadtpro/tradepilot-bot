@@ -8,6 +8,25 @@ Aucune limite d'usage, aucun compte ni abonnement : tout reste dans ton navigate
 
 ![Panneau](docs/panel.png) ![Journal](docs/journal.png) ![Annonce par IA](docs/annonce-ia.png)
 
+## Studio : des photos aux annonces (0.6)
+
+Bouton **Créer des annonces** (accueil du panneau, onglet Annonces, fenêtre de l'extension).
+Plein écran au-dessus de Vinted, pensé pour iPhone, iPad et ordinateur :
+
+1. **Photos** : tout un lot d'un coup (glisser-déposer et dossiers sur ordinateur). Elles restent sur l'appareil (IndexedDB).
+2. **Trier** : l'IA range les photos par article (ou sans IA, par heure de prise). On corrige en touchant
+   des photos puis « Déplacer ici », « Nouvel article », « Couverture », « Tourner », ou en glissant.
+   Notes par article, dictée au micro.
+3. **Vérifier** : l'IA rédige titre, description, catégorie, marque, taille, état, couleurs, mesures, défauts,
+   dans ton style (appris sur tes annonces). Catégorie, marque, taille et couleurs sont cherchées dans les listes
+   de Vinted ; les champs douteux sont surlignés « à vérifier ». Prix conseillé d'après les annonces semblables
+   en ligne (vendre vite / médiane / patient). Alerte doublon. Référence automatique (ex. A001) ou lue sur la photo.
+   Rangement (imprimé sur le bordereau) et prix d'achat (marge du tableau de bord).
+4. **Publier** : une par une avec les pauses au hasard, ou étalées (une toutes les N minutes), ou en brouillons
+   Vinted. En cas de refus : « Ouvrir dans Vinted » pré-remplit le formulaire de vente.
+
+Retouche photo automatique (lumière, contraste) faite sur l'appareil, gratuite, désactivable.
+
 ## Fonctionnalités (MVP)
 
 | Module | Ce qu'il fait |
@@ -68,6 +87,9 @@ Pour mettre à jour : dans l'app Userscripts, appuie sur « Rechercher les mises
 Pour regénérer le script après une modification : `node tools/build-userscript.js`.
 
 ## Tests
+
+`npm run test:studio` : parcours complet du Studio sur iPhone simulé (faux Vinted, fausse IA).
+
 
 ```bash
 npm install                                # SDK Anthropic + esbuild (pour regénérer src/lib/anthropic.bundle.js)

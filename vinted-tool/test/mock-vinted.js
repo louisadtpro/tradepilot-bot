@@ -1,5 +1,6 @@
 /* Faux vinted.fr pour les tests (pages + API) */
 const calls = [];
+const studio = { on: false, created: [] };
 const mode = { notifApi404: false, convApi404: false, ordersApi404: false, soldPageCallsApi: false };
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
 
@@ -22,6 +23,20 @@ function api(route) {
   });
   if (p === "/api/v2/item_upload/items/1") return json({ item: { id: 1, title: "Pull rayé", description: "d", catalog_id: 5, status_id: 2, price: { amount: "20.0", currency_code: "EUR" }, package_size_id: 1, color1_id: 3, photos: [{ full_size_url: "https://images.example/a.jpg", orientation: 0 }] } });
   if (p === "/api/v2/photos") return json({ id: 999 });
+  // Studio : listes de Vinted
+  if (p === "/api/v2/catalogs") return json({ catalogs: [
+    { id: 1, title: "Femmes", catalogs: [{ id: 10, title: "Vêtements", catalogs: [{ id: 196, title: "Pulls" }, { id: 197, title: "Robes" }] }] },
+    { id: 2, title: "Hommes", catalogs: [{ id: 20, title: "Vêtements", catalogs: [{ id: 257, title: "Jeans", catalogs: [{ id: 1816, title: "Jeans droits" }, { id: 1817, title: "Jeans slim" }] }] }] },
+  ] });
+  if (p === "/api/v2/brands") return json({ brands: /levi/i.test(url.searchParams.get("keyword")) ? [{ id: 10, title: "Levi's" }] : [] });
+  if (p === "/api/v2/size_groups") return json({ size_groups: [{ sizes: [{ id: 1201, title: "W31" }, { id: 1202, title: "W32" }, { id: 206, title: "M" }] }] });
+  if (p === "/api/v2/colors") return json({ colors: [{ id: 9, title: "Bleu" }, { id: 27, title: "Marine" }, { id: 1, title: "Noir" }] });
+  if (p === "/api/v2/catalog/items") return json({ items: /levi/i.test(url.searchParams.get("search_text")) ? [20, 22, 24, 26, 28, 30, 35].map((x, i) => ({ id: 900 + i, price: { amount: String(x) } })) : [] });
+  if (p === "/api/v2/item_upload/items" && req.method() === "POST" && studio.on) {
+    const b = JSON.parse(req.postData());
+    studio.created.push(b.item);
+    return json({ item: { id: 3000 + studio.created.length } });
+  }
   if (p === "/api/v2/item_upload/items" && req.method() === "POST") {
     const b = JSON.parse(req.postData());
     if (b.item.assigned_photos[0].id !== 999 || b.item.price !== 19) return route.fulfill({ status: 422, body: "{}" });
@@ -132,4 +147,4 @@ function apiHost(route) {
   return route.fulfill({ status: 404, headers, body: "{}" });
 }
 
-module.exports = { soldPage, apiHost, wantItPage, api, calls, PNG, page404, demoOrders, notifPage, notifSsrPage, notifDomPage, memberPage, mode };
+module.exports = { studio, soldPage, apiHost, wantItPage, api, calls, PNG, page404, demoOrders, notifPage, notifSsrPage, notifDomPage, memberPage, mode };

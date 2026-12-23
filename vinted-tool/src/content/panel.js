@@ -164,6 +164,10 @@
     ].filter(Boolean);
 
     add(body,
+      el("button", { class: "studio-cta", onclick: openStudio },
+        el("span", { class: "cta-art" }, ico("camera", 24)),
+        el("span", { class: "text" }, el("b", {}, "Créer des annonces"), el("span", {}, "Tes photos deviennent des annonces, rédigées par l'IA")),
+        el("span", { class: "go" }, ico("chevron", 18))),
       group("Aujourd'hui", null, el("div", { "data-live": "today" }, todayGrid(q))),
       group("Automatique", null, el("div", { class: "group-body" },
         autoRow("heart", "Favoris", `Un message à chaque nouveau favori, toutes les ${s.favorites.pollMinutes} min`, s.favorites.enabled,
@@ -266,6 +270,10 @@
   async function viewDraft(body) {
     const [s, hasKey] = await Promise.all([store.getSettings(), store.get("aiKey", "").then(Boolean)]);
     const notes = el("textarea", { class: "input", rows: 4, placeholder: "Ex. : écharpe Burberry vintage, 100 % laine d'agneau, 30 × 160 cm, petite tache au bout, achetée 40 €", oninput: (e) => (notesValue = e.target.value) }, notesValue);
+    body.append(el("button", { class: "studio-cta slim", onclick: openStudio },
+      el("span", { class: "cta-art" }, ico("layers", 20)),
+      el("span", { class: "text" }, el("b", {}, "Plusieurs articles ?"), el("span", {}, "Le Studio range tes photos et rédige tout d'un coup")),
+      el("span", { class: "go" }, ico("chevron", 18))));
     const usePhotos = el("input", { type: "checkbox", checked: true, class: "check-input" });
     const btn = el("button", { class: "btn primary wide", disabled: !hasKey, onclick: async () => {
       btn.disabled = true;
@@ -625,6 +633,11 @@
     Promise.resolve(navigator.clipboard && navigator.clipboard.writeText(text)).then(() => flash(msg), () => flash("Copie impossible"));
   }
 
+  function openStudio() {
+    toggle(false);
+    if (root.VP.studio) root.VP.studio.open();
+  }
+
   /* ───────── Petits composants ───────── */
   function iconButton(icon, label, onclick) {
     return el("button", { class: "icon", "aria-label": label, title: label, onclick }, ico(icon, 21));
@@ -712,4 +725,5 @@
   updateBadge();
   chrome.storage.onChanged && chrome.storage.onChanged.addListener((changes) => { if (changes.sales) updateBadge(); });
   chrome.runtime.onMessage.addListener((msg) => { if (msg && msg.type === "vp:openPanel") toggle(true); });
+  root.VP.panel = { open: () => toggle(true), close: () => toggle(false) };
 })(globalThis);

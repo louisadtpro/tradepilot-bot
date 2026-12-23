@@ -106,3 +106,8 @@ Elle doit marcher sur **téléphone, iPad et PC**, avec une interface soignée. 
 4. Prix conseillé par comparaison, puis doublons, dictée et modèles de mesures.
 5. Retouche photo sur l'appareil (gratuite).
 6. Refonte de l'appli complète en « Studio » plein écran, avec le panneau flottant en raccourci.
+
+
+## État (0.6.0)
+
+Construit : étapes 1 à 6 (Studio plein écran, rangement et rédaction par l'IA, correspondance avec les listes Vinted, prix par comparaison, doublons, dictée, retouche sur l'appareil, référence et rangement). Testé sur un faux Vinted ; les adresses de l'API de Vinted pour les catégories, marques, tailles, couleurs et la création d'annonces restent à confirmer sur le vrai site.

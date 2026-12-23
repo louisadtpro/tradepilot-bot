@@ -20,8 +20,8 @@
     .group label + label { border-top: 1px solid var(--line); }
     input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--plum); }
     button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 12px; min-height: 40px; padding: 0 12px; cursor: pointer; font: inherit; font-weight: 550; }
-    #open { background: var(--plum); border-color: var(--plum); color: #fff; font-weight: 650; min-height: 44px; }
-    @media (prefers-color-scheme: dark) { #open { color: #1c1222; } }
+    #studio { background: var(--plum); border-color: var(--plum); color: #fff; font-weight: 650; min-height: 44px; }
+    @media (prefers-color-scheme: dark) { #studio { color: #1c1222; } }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     #running { color: var(--plum); background: var(--plum-soft); padding: 8px 10px; border-radius: 10px; font-weight: 600; display: none; }
   </style>
@@ -35,6 +35,7 @@
       <label for="fav">Messages aux favoris <input type="checkbox" id="fav" /></label>
       <label for="off">Réponses aux offres <input type="checkbox" id="off" /></label>
     </div>
+    <button id="studio">Créer des annonces (Studio)</button>
     <button id="open">Ouvrir le panneau sur Vinted</button>
     <div class="row">
       <button id="dashboard">Tableau de bord</button>
